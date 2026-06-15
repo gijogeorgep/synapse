@@ -41,6 +41,7 @@ const TeacherClassroom = () => {
     const navigate = useNavigate();
 
     const { classroom } = location.state || {};
+    const isEZone = classroom?.programType === "E-Zone";
 
     // Redirect if no classroom data is found
     useEffect(() => {
@@ -370,13 +371,15 @@ const TeacherClassroom = () => {
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                    <button
-                        onClick={() => navigate("/teacher/lesson-tracker")}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-700 font-bold border border-slate-200 shadow-sm hover:shadow-md hover:bg-slate-50 transition-all"
-                    >
-                        <FileSpreadsheet className="w-5 h-5 text-cyan-600" />
-                        Lesson Tracker
-                    </button>
+                    {!isEZone && (
+                        <button
+                            onClick={() => navigate("/teacher/lesson-tracker")}
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-700 font-bold border border-slate-200 shadow-sm hover:shadow-md hover:bg-slate-50 transition-all"
+                        >
+                            <FileSpreadsheet className="w-5 h-5 text-cyan-600" />
+                            Lesson Tracker
+                        </button>
+                    )}
                     {meetLink && (
                         <a href={meetLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-cyan-600 text-white font-bold shadow-lg shadow-cyan-200 hover:bg-cyan-700 hover:scale-[1.02] active:scale-[0.98] transition-all">
                             <Video className="w-5 h-5" />Start Class
@@ -442,7 +445,8 @@ const TeacherClassroom = () => {
                     </section>
 
                     {/* Assignments & Tasks */}
-                    <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
+                    {!isEZone && (
+                        <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                                 <FileCheck className="w-5 h-5 text-emerald-600" />
@@ -627,6 +631,7 @@ const TeacherClassroom = () => {
                             )}
                         </div>
                     </section>
+                    )}
 
                     {/* Grading Modal */}
                     {gradingSubmission && (
@@ -949,7 +954,8 @@ const TeacherClassroom = () => {
 
                 <div className="space-y-8">
                     {/* Classroom Lesson Tracking & Progress */}
-                    <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+                    {!isEZone && (
+                        <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
                         <div>
                             <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                                 <FileSpreadsheet className="w-4 h-4 text-cyan-600" />
@@ -1019,6 +1025,7 @@ const TeacherClassroom = () => {
                             </div>
                         )}
                     </aside>
+                    )}
 
                     {/* Students in class */}
                     <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">

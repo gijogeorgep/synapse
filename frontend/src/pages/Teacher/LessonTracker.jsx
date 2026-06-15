@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   FileSpreadsheet,
   FileText,
@@ -137,6 +137,12 @@ const LessonTracker = () => {
   const [currentReportId, setCurrentReportId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [dateRange, setDateRange] = useState({ from: '', to: '' });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, activeClassroom, dateRange.from, dateRange.to, itemsPerPage]);
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo')) || {};
   const isAdmin = ['admin', 'superadmin'].includes(userInfo.role);
@@ -324,11 +330,11 @@ const LessonTracker = () => {
   };
 
   const exportToExcel = () => {
-    if (reports.length === 0) {
+    if (filteredReports.length === 0) {
       toast.error('No data to export');
       return;
     }
-    const ws = XLSX.utils.json_to_sheet(reports.map(r => ({
+    const ws = XLSX.utils.json_to_sheet(filteredReports.map(r => ({
       DATE: new Date(r.date).toLocaleDateString('en-GB'),
       SUBJECT: r.subject,
       FACULTY: r.faculty,
@@ -346,7 +352,7 @@ const LessonTracker = () => {
   };
 
   const exportToPDF = () => {
-    if (reports.length === 0) {
+    if (filteredReports.length === 0) {
       toast.error('No data to export');
       return;
     }
@@ -360,7 +366,7 @@ const LessonTracker = () => {
     doc.text(`Classroom: ${activeClassroom}`, 14, 22);
     doc.text(`Exported on: ${new Date().toLocaleDateString('en-GB')}`, 240, 22);
 
-    const tableData = reports.map(r => [
+    const tableData = filteredReports.map(r => [
       new Date(r.date).toLocaleDateString('en-GB'),
       r.subject,
       r.faculty,
@@ -410,6 +416,19 @@ const LessonTracker = () => {
 
     return matchesSearch && matchesDate;
   });
+
+  const paginatedReports = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredReports.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredReports, currentPage, itemsPerPage]);
+
+  const totalPages = Math.ceil(filteredReports.length / itemsPerPage);
+
+  const handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1600px] mx-auto">
@@ -865,7 +884,7 @@ const LessonTracker = () => {
                   </td>
                 </tr>
               ) : (
-                filteredReports.map((report) => (
+                paginatedReports.map((report) => (
                   <tr key={report._id} className="hover:bg-cyan-50/30 transition-all group">
                     <td className="px-3 py-3 border border-slate-100 whitespace-nowrap">
                       {new Date(report.date).toLocaleDateString('en-GB')}
@@ -943,7 +962,7 @@ const LessonTracker = () => {
               No entries found.
             </div>
           ) : (
-            filteredReports.map((report) => (
+            paginatedReports.map((report) => (
               <div key={report._id} className="p-4 space-y-4 hover:bg-slate-50 transition-colors">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -1003,6 +1022,69 @@ const LessonTracker = () => {
                 </div>
               </div>
             ))
+          )}
+        </div>
+
+        {/* Pagination Controls */}
+        <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-100 gap-3">
+          {/* Left: info + rows per page */}
+          <div className="flex items-center gap-3 flex-wrap">
+            <p className="text-sm text-slate-500">
+              Showing <span className="font-semibold text-slate-700">{filteredReports.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}</span>–<span className="font-semibold text-slate-700">{Math.min(currentPage * itemsPerPage, filteredReports.length)}</span> of <span className="font-semibold text-slate-700">{filteredReports.length}</span> entries
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-400 font-medium">Rows per page:</span>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
+                className="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer"
+              >
+                {[10, 25, 50, 100].map(n => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {/* Right: page navigation */}
+          {totalPages > 1 && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <div className="flex items-center gap-1">
+                {[...Array(Math.min(5, totalPages))].map((_, idx) => {
+                  let pageNum = idx + 1;
+                  if (totalPages > 5) {
+                    if (currentPage > 3) pageNum = currentPage - 3 + idx + 1;
+                    if (currentPage + 2 > totalPages) pageNum = totalPages - 5 + idx + 1;
+                  }
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => handlePageChange(pageNum)}
+                      className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                        currentPage === pageNum
+                          ? "bg-cyan-600 text-white shadow-sm"
+                          : "border border-slate-200 text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
           )}
         </div>
       </div>

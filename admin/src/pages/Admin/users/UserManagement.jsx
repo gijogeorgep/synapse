@@ -52,7 +52,7 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState({ type: "", message: "" });
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const showToast = (type, message) => {
     const errorMsg =
@@ -78,7 +78,7 @@ const UserManagement = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, roleFilter, classFilter, programFilter, statusFilter]);
+  }, [searchTerm, roleFilter, classFilter, programFilter, statusFilter, itemsPerPage]);
 
   const fetchUsers = async () => {
     try {
@@ -999,15 +999,27 @@ const UserManagement = () => {
             </table>
 
             {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-100">
-                <div className="text-sm text-slate-500">
-                  Showing <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> to{" "}
-                  <span className="font-medium">
-                    {Math.min(currentPage * itemsPerPage, filteredUsers.length)}
-                  </span>{" "}
-                  of <span className="font-medium">{filteredUsers.length}</span> users
+            <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-100 gap-3">
+              {/* Left: info + rows per page */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <p className="text-sm text-slate-500">
+                  Showing <span className="font-semibold text-slate-700">{filteredUsers.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}</span>–<span className="font-semibold text-slate-700">{Math.min(currentPage * itemsPerPage, filteredUsers.length)}</span> of <span className="font-semibold text-slate-700">{filteredUsers.length}</span> users
+                </p>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-400 font-medium">Rows per page:</span>
+                  <select
+                    value={itemsPerPage}
+                    onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
+                    className="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer"
+                  >
+                    {[10, 25, 50, 100].map(n => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
                 </div>
+              </div>
+              {/* Right: page navigation */}
+              {totalPages > 1 && (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handlePageChange(currentPage - 1)}
@@ -1018,24 +1030,18 @@ const UserManagement = () => {
                   </button>
                   <div className="flex items-center gap-1">
                     {[...Array(Math.min(5, totalPages))].map((_, idx) => {
-                      // Logic for showing a sliding window of max 5 pages
                       let pageNum = idx + 1;
                       if (totalPages > 5) {
-                        if (currentPage > 3) {
-                          pageNum = currentPage - 3 + idx + 1;
-                        }
-                        if (currentPage + 2 > totalPages) {
-                          pageNum = totalPages - 5 + idx + 1;
-                        }
+                        if (currentPage > 3) pageNum = currentPage - 3 + idx + 1;
+                        if (currentPage + 2 > totalPages) pageNum = totalPages - 5 + idx + 1;
                       }
-                      
                       return (
                         <button
                           key={pageNum}
                           onClick={() => handlePageChange(pageNum)}
                           className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                             currentPage === pageNum
-                              ? "bg-cyan-600 text-white border-cyan-600 shadow-sm"
+                              ? "bg-cyan-600 text-white shadow-sm"
                               : "border border-slate-200 text-slate-600 hover:bg-slate-100"
                           }`}
                         >
@@ -1052,8 +1058,8 @@ const UserManagement = () => {
                     <ChevronRight className="w-5 h-5" />
                   </button>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         )}
       </div>

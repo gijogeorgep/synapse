@@ -744,20 +744,20 @@ const StudentExams = () => {
             )}
 
             {activeExam && questions.length > 0 && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300">
-                    <div className="bg-white w-full max-w-5xl max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
+                <div className="fixed inset-0 z-[60] flex items-center justify-center sm:p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300">
+                    <div className="bg-white w-full sm:max-w-5xl h-full sm:h-auto sm:max-h-[90vh] sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                         {/* Player Header */}
-                        <div className="px-8 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                            <div className="flex items-center gap-4">
-                                <div className="p-3 bg-cyan-600 text-white rounded-2xl shadow-lg shadow-cyan-600/20">
-                                    <FileText className="w-6 h-6" />
+                        <div className="px-4 md:px-8 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between bg-slate-50/50 gap-4">
+                            <div className="flex items-center justify-center sm:justify-start gap-4 w-full sm:w-auto">
+                                <div className="p-2 md:p-3 bg-cyan-600 text-white rounded-2xl shadow-lg shadow-cyan-600/20">
+                                    <FileText className="w-5 h-5 md:w-6 md:h-6" />
                                 </div>
-                                <div>
-                                    <h2 className="text-lg font-black text-slate-900">{activeExam.title}</h2>
+                                <div className="text-center sm:text-left">
+                                    <h2 className="text-base md:text-lg font-black text-slate-900 line-clamp-1">{activeExam.title}</h2>
                                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">{activeExam.subject}</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-6">
+                            <div className="flex items-center gap-6 w-full sm:w-auto justify-center">
                                 <div className={`flex items-center gap-2 px-4 py-2 rounded-2xl font-black ${timeLeft < 300 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-cyan-50 text-cyan-600'}`}>
                                     <Clock className="w-5 h-5" />
                                     <span className="text-lg">{formatTime(timeLeft)}</span>
@@ -766,7 +766,7 @@ const StudentExams = () => {
                         </div>
 
                         {activeExam.sections && activeExam.sections.length > 0 && !examResult && (
-                            <div className="px-8 py-4 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center gap-4">
+                            <div className="px-4 md:px-8 py-4 bg-slate-50 border-b border-slate-100 flex overflow-x-auto items-center gap-4 custom-scrollbar">
                                 {activeExam.sections.map((section) => {
                                     const attemptedCount = Object.keys(selectedAnswers).filter(qId => {
                                         const q = questions.find(qu => qu._id === qId);
@@ -794,7 +794,7 @@ const StudentExams = () => {
                         )}
 
                         {/* Player Body */}
-                        <div className="flex-1 overflow-y-auto p-8">
+                        <div className="flex-1 overflow-y-auto p-4 md:p-8">
                             {examResult ? (
                                 <div className="max-w-md mx-auto py-10 text-center space-y-8 animate-in zoom-in-95 duration-500">
                                     <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto shadow-inner">
@@ -948,35 +948,38 @@ const StudentExams = () => {
 
                         {/* Player Footer */}
                         {!examResult && (
-                            <div className="px-8 py-6 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-                                <div className="flex gap-4">
+                            <div className="px-2 md:px-8 py-3 md:py-6 border-t border-slate-100 flex flex-wrap md:flex-nowrap items-center justify-between bg-slate-50/50 gap-2 md:gap-4">
+                                <div className="flex gap-2 w-full md:w-auto order-2 md:order-1">
                                     <button
                                         disabled={currentQuestionIndex === 0}
                                         onClick={() => setCurrentQuestionIndex(prev => prev - 1)}
-                                        className="flex items-center gap-2 px-6 py-3 rounded-full font-black text-slate-400 hover:text-cyan-600 disabled:opacity-30 transition-all"
+                                        className="flex-1 md:flex-none h-10 md:h-12 flex items-center justify-center gap-1 md:gap-2 px-2 md:px-6 rounded-full font-black text-slate-400 hover:text-cyan-600 disabled:opacity-30 transition-all text-[11px] md:text-sm"
                                     >
-                                        <ChevronLeft className="w-5 h-5" />
-                                        Previous
+                                        <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
+                                        <span className="hidden sm:inline">Previous</span>
+                                        <span className="sm:hidden">Prev</span>
                                     </button>
-
+                                    
                                     <button
                                         onClick={() => {
                                             clearCurrentAnswer();
                                         }}
                                         disabled={selectedAnswers[questions[currentQuestionIndex]._id] === undefined}
-                                        className="px-6 py-3 rounded-full font-black text-xs text-rose-500 hover:bg-rose-50 disabled:opacity-0 transition-all"
+                                        className="flex-1 md:flex-none h-10 md:h-12 px-2 md:px-6 rounded-full font-black text-[11px] md:text-sm text-rose-500 hover:bg-rose-50 disabled:opacity-0 transition-all"
                                     >
-                                        Clear Choice
+                                        <span className="hidden sm:inline">Clear Choice</span>
+                                        <span className="sm:hidden">Clear</span>
                                     </button>
                                 </div>
 
-                                <div className="flex gap-4">
+                                <div className="flex gap-2 w-full md:w-auto order-1 md:order-2">
                                     {currentQuestionIndex < questions.length - 1 && (
                                         <button
                                             onClick={skipAndNext}
-                                            className="px-8 py-3 rounded-full border-2 border-slate-200 text-slate-500 font-black hover:bg-slate-100 transition-all text-xs"
+                                            className="flex-1 md:flex-none h-10 md:h-12 px-2 md:px-8 rounded-full border-2 border-slate-200 text-slate-500 font-black hover:bg-slate-100 transition-all text-[11px] md:text-sm"
                                         >
-                                            Skip & Next
+                                            <span className="hidden sm:inline">Skip & Next</span>
+                                            <span className="sm:hidden">Skip</span>
                                         </button>
                                     )}
 
@@ -984,35 +987,43 @@ const StudentExams = () => {
                                         <>
                                             <button
                                                 onClick={markCurrentForReview}
-                                                className="flex items-center gap-2 px-8 py-3 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/20"
+                                                className="flex-1 md:flex-none flex items-center justify-center gap-1 md:gap-2 h-10 md:h-12 px-2 md:px-8 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/20 text-[11px] md:text-sm"
                                             >
-                                                Mark for Review
+                                                <span className="hidden sm:inline">Mark for Review</span>
+                                                <span className="sm:hidden">Review</span>
                                             </button>
                                             <button
                                                 onClick={() => handleSubmitExam("Normal")}
                                                 disabled={isSubmitting}
-                                                className="px-10 py-3 rounded-full bg-emerald-600 text-white font-black shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 hover:scale-105 transition-all disabled:opacity-50"
+                                                className="flex-[1.5] md:flex-none flex items-center justify-center h-10 md:h-12 px-2 md:px-10 rounded-full bg-emerald-600 text-white font-black shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 hover:scale-105 transition-all disabled:opacity-50 text-[11px] md:text-sm"
                                             >
-                                                {isSubmitting ? 'Submitting...' : 'Finish & Submit Exam'}
+                                                {isSubmitting ? 'Submitting...' : (
+                                                    <>
+                                                        <span className="hidden sm:inline">Finish & Submit Exam</span>
+                                                        <span className="sm:hidden">Submit</span>
+                                                    </>
+                                                )}
                                             </button>
                                         </>
                                     ) : (
                                         <>
-                                            <button
-                                                onClick={markForReviewAndNext}
-                                                className="flex items-center gap-2 px-8 py-3 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/20"
-                                            >
-                                                Mark for Review
-                                                <ChevronRight className="w-5 h-5" />
-                                            </button>
+                                        <button
+                                            onClick={markForReviewAndNext}
+                                            className="flex-1 md:flex-none flex items-center justify-center gap-1 md:gap-2 h-10 md:h-12 px-2 md:px-8 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/20 text-[11px] md:text-sm"
+                                        >
+                                            <span className="hidden sm:inline">Mark for Review</span>
+                                            <span className="sm:hidden">Review</span>
+                                            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 hidden sm:block" />
+                                        </button>
 
-                                            <button
-                                                onClick={goToNextQuestion}
-                                                className="flex items-center gap-2 px-8 py-3 rounded-full bg-slate-900 text-white font-black hover:bg-cyan-600 transition-all shadow-xl"
-                                            >
-                                                Next Question
-                                                <ChevronRight className="w-5 h-5" />
-                                            </button>
+                                        <button
+                                            onClick={goToNextQuestion}
+                                            className="flex-1 md:flex-none flex items-center justify-center gap-1 md:gap-2 h-10 md:h-12 px-2 md:px-8 rounded-full bg-slate-900 text-white font-black hover:bg-cyan-600 transition-all shadow-xl text-[11px] md:text-sm"
+                                        >
+                                            <span className="hidden sm:inline">Next Question</span>
+                                            <span className="sm:hidden">Next</span>
+                                            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 hidden sm:block" />
+                                        </button>
                                         </>
                                     )}
                                 </div>

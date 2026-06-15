@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   CreditCard,
   Search,
@@ -21,7 +21,14 @@ import {
   Receipt,
   Wallet,
   Pencil,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  FileSpreadsheet,
 } from "lucide-react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
 import {
   getAdminPayments,
   getAdminPaymentStats,
@@ -74,6 +81,12 @@ const PaymentsManagement = () => {
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, activeTab, itemsPerPage]);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -349,6 +362,158 @@ const PaymentsManagement = () => {
     }
   }, [searchQuery, statusFilter, activeTab]);
 
+  const paginatedPayments = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return payments.slice(startIndex, startIndex + itemsPerPage);
+  }, [payments, currentPage, itemsPerPage]);
+
+  const totalPaymentsPages = Math.ceil(payments.length / itemsPerPage);
+
+  const paginatedExpenses = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return expenses.slice(startIndex, startIndex + itemsPerPage);
+  }, [expenses, currentPage, itemsPerPage]);
+
+  const totalExpensesPages = Math.ceil(expenses.length / itemsPerPage);
+
+  const paginatedSubscriptions = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return subscriptions.slice(startIndex, startIndex + itemsPerPage);
+  }, [subscriptions, currentPage, itemsPerPage]);
+
+  const totalSubscriptionsPages = Math.ceil(subscriptions.length / itemsPerPage);
+
+  const exportPDF = () => {
+    if (activeTab === "transactions") {
+      if (payments.length === 0) {
+        setStatus({ type: "error", message: "No transaction records to export." });
+        return;
+      }
+      const doc = new jsPDF("l", "mm", "a4");
+      doc.text("Payments Transaction Report", 14, 15);
+      const tableColumn = ["Date", "Student", "Email", "Class", "Amount", "Method", "Pay ID", "Status"];
+      const tableRows = payments.map((p) => [
+        new Date(p.paymentDate || p.createdAt).toLocaleString("en-IN", { dateStyle: "medium" }),
+        p.student?.name || p.studentName || "Unregistered Student",
+        p.student?.email || "N/A",
+        p.classLevel || "—",
+        `Rs. ${p.amount}`,
+        p.paymentMethod || "online",
+        p.paymentId || "N/A",
+        p.status || "N/A",
+      ]);
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 20,
+        styles: { fontSize: 8 },
+      });
+      doc.save(`payments_report_${new Date().toISOString().split("T")[0]}.pdf`);
+    } else if (activeTab === "expenses") {
+      if (expenses.length === 0) {
+        setStatus({ type: "error", message: "No expense records to export." });
+        return;
+      }
+      const doc = new jsPDF();
+      doc.text("Expenses Report", 14, 15);
+      const tableColumn = ["Date", "Title", "Category", "Amount", "Description"];
+      const tableRows = expenses.map((exp) => [
+        new Date(exp.expenseDate || exp.createdAt).toLocaleDateString("en-IN", { dateStyle: "medium" }),
+        exp.title,
+        exp.category,
+        `Rs. ${exp.amount}`,
+        exp.description || "—",
+      ]);
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 20,
+        styles: { fontSize: 8 },
+      });
+      doc.save(`expenses_report_${new Date().toISOString().split("T")[0]}.pdf`);
+    } else {
+      if (subscriptions.length === 0) {
+        setStatus({ type: "error", message: "No subscription records to export." });
+        return;
+      }
+      const doc = new jsPDF();
+      doc.text("Subscriptions Report", 14, 15);
+      const tableColumn = ["Student", "Email", "Scope", "Resource", "Expiry Date", "Status"];
+      const tableRows = subscriptions.map((s) => [
+        s.student?.name || "Deleted User",
+        s.student?.email || "N/A",
+        s.type === "full-access" ? "Full Access" : "Material Access",
+        s.type === "full-access" ? "Entire Library" : s.material?.title || "Deleted Resource",
+        s.expiryDate ? new Date(s.expiryDate).toLocaleDateString("en-IN") : "Lifetime",
+        (s.expiryDate && new Date(s.expiryDate) < new Date()) ? "Expired" : s.status || "Active",
+      ]);
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 20,
+        styles: { fontSize: 8 },
+      });
+      doc.save(`subscriptions_report_${new Date().toISOString().split("T")[0]}.pdf`);
+    }
+  };
+
+  const exportCSV = () => {
+    if (activeTab === "transactions") {
+      if (payments.length === 0) {
+        setStatus({ type: "error", message: "No transaction records to export." });
+        return;
+      }
+      const tableData = payments.map((p) => ({
+        Date: new Date(p.paymentDate || p.createdAt).toLocaleString("en-IN"),
+        Student: p.student?.name || p.studentName || "Unregistered Student",
+        Email: p.student?.email || "N/A",
+        Class: p.classLevel || "",
+        Amount: p.amount,
+        Method: p.paymentMethod || "online",
+        "Payment ID": p.paymentId || "N/A",
+        Status: p.status,
+        Remarks: p.remarks || "",
+      }));
+      const ws = XLSX.utils.json_to_sheet(tableData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Transactions");
+      XLSX.writeFile(wb, `payments_report_${new Date().toISOString().split("T")[0]}.csv`);
+    } else if (activeTab === "expenses") {
+      if (expenses.length === 0) {
+        setStatus({ type: "error", message: "No expense records to export." });
+        return;
+      }
+      const tableData = expenses.map((exp) => ({
+        Date: new Date(exp.expenseDate || exp.createdAt).toLocaleDateString("en-IN"),
+        Title: exp.title,
+        Category: exp.category,
+        Amount: exp.amount,
+        Description: exp.description || "",
+      }));
+      const ws = XLSX.utils.json_to_sheet(tableData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Expenses");
+      XLSX.writeFile(wb, `expenses_report_${new Date().toISOString().split("T")[0]}.csv`);
+    } else {
+      if (subscriptions.length === 0) {
+        setStatus({ type: "error", message: "No subscription records to export." });
+        return;
+      }
+      const tableData = subscriptions.map((s) => ({
+        Student: s.student?.name || "Deleted User",
+        Email: s.student?.email || "N/A",
+        Scope: s.type === "full-access" ? "Full Access" : "Material Access",
+        Resource: s.type === "full-access" ? "Entire Library" : s.material?.title || "Deleted Resource",
+        "Expiry Date": s.expiryDate ? new Date(s.expiryDate).toLocaleDateString("en-IN") : "Lifetime",
+        Status: (s.expiryDate && new Date(s.expiryDate) < new Date()) ? "Expired" : s.status || "Active",
+      }));
+      const ws = XLSX.utils.json_to_sheet(tableData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Subscriptions");
+      XLSX.writeFile(wb, `subscriptions_report_${new Date().toISOString().split("T")[0]}.csv`);
+    }
+  };
+
   const openGrantModal = async () => {
     setIsModalOpen(true);
     try {
@@ -435,6 +600,22 @@ const PaymentsManagement = () => {
             title="Refresh Data"
           >
             <RefreshCw className="w-5 h-5" />
+          </button>
+          <button
+            onClick={exportPDF}
+            className="flex items-center space-x-2 bg-slate-50 hover:bg-slate-100 text-slate-700 px-4 py-2.5 rounded-xl font-bold transition-all border border-slate-200 text-sm shadow-sm"
+            title="Export PDF"
+          >
+            <FileText className="w-4 h-4 text-rose-600" />
+            <span>Export PDF</span>
+          </button>
+          <button
+            onClick={exportCSV}
+            className="flex items-center space-x-2 bg-slate-50 hover:bg-slate-100 text-slate-700 px-4 py-2.5 rounded-xl font-bold transition-all border border-slate-200 text-sm shadow-sm"
+            title="Export CSV"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            <span>Export CSV</span>
           </button>
           <button
             onClick={openManualPaymentModal}
@@ -697,7 +878,7 @@ const PaymentsManagement = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 text-sm">
-                  {payments.map((p) => (
+                  {paginatedPayments.map((p) => (
                     <tr key={p._id} className="hover:bg-slate-50/50 transition-colors">
                       <td className="px-6 py-4 text-slate-500 font-medium">
                         {new Date(p.paymentDate || p.createdAt).toLocaleString("en-IN", {
@@ -792,7 +973,7 @@ const PaymentsManagement = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 text-sm">
-                  {expenses.map((exp) => (
+                  {paginatedExpenses.map((exp) => (
                     <tr key={exp._id} className="hover:bg-slate-50/50 transition-colors">
                       <td className="px-6 py-4 text-slate-500 font-medium">
                         {new Date(exp.expenseDate || exp.createdAt).toLocaleDateString("en-IN", {
@@ -866,7 +1047,7 @@ const PaymentsManagement = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 text-sm">
-                  {subscriptions.map((s) => {
+                  {paginatedSubscriptions.map((s) => {
                     const isExpired = s.expiryDate && new Date(s.expiryDate) < new Date();
                     return (
                       <tr key={s._id} className="hover:bg-slate-50/50 transition-colors">
@@ -921,6 +1102,94 @@ const PaymentsManagement = () => {
                 </tbody>
               </table>
             )}
+          </div>
+        )}
+
+        {/* Pagination Controls */}
+        {((activeTab === "transactions" && payments.length > 0) ||
+          (activeTab === "expenses" && expenses.length > 0) ||
+          (activeTab === "subscriptions" && subscriptions.length > 0)) && (
+          <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-100 gap-3">
+            {/* Left: info + rows per page */}
+            <div className="flex items-center gap-3 flex-wrap">
+              <p className="text-sm text-slate-500">
+                {(() => {
+                  const totalItems = activeTab === "transactions" ? payments.length : activeTab === "expenses" ? expenses.length : subscriptions.length;
+                  const itemLabel = activeTab === "transactions" ? "transactions" : activeTab === "expenses" ? "expenses" : "subscriptions";
+                  const startIdx = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+                  const endIdx = Math.min(currentPage * itemsPerPage, totalItems);
+                  return (
+                    <>
+                      Showing <span className="font-semibold text-slate-700">{startIdx}</span>–<span className="font-semibold text-slate-700">{endIdx}</span> of <span className="font-semibold text-slate-700">{totalItems}</span> {itemLabel}
+                    </>
+                  );
+                })()}
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-400 font-medium">Rows per page:</span>
+                <select
+                  value={itemsPerPage}
+                  onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
+                  className="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                >
+                  {[10, 25, 50, 100].map(n => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {/* Right: page navigation */}
+            {(() => {
+              const totalPages = activeTab === "transactions" ? totalPaymentsPages : activeTab === "expenses" ? totalExpensesPages : totalSubscriptionsPages;
+              if (totalPages <= 1) return null;
+              
+              const handlePageChange = (newPage) => {
+                if (newPage > 0 && newPage <= totalPages) {
+                  setCurrentPage(newPage);
+                }
+              };
+
+              return (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <div className="flex items-center gap-1">
+                    {[...Array(Math.min(5, totalPages))].map((_, idx) => {
+                      let pageNum = idx + 1;
+                      if (totalPages > 5) {
+                        if (currentPage > 3) pageNum = currentPage - 3 + idx + 1;
+                        if (currentPage + 2 > totalPages) pageNum = totalPages - 5 + idx + 1;
+                      }
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => handlePageChange(pageNum)}
+                          className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                            currentPage === pageNum
+                              ? "bg-indigo-600 text-white shadow-sm"
+                              : "border border-slate-200 text-slate-600 hover:bg-slate-100"
+                          }`}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>

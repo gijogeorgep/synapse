@@ -44,29 +44,47 @@ export const getLessonReports = async (req, res) => {
   try {
     let query = {};
 
-
-    // Support filtering by class (classroom name)
     if (req.user.role === "student") {
+      // Students: only see reports from classrooms they are enrolled in
       const studentClassrooms = await Classroom.find({ students: req.user._id });
       const enrolledClassNames = studentClassrooms.map((c) => c.name);
 
       if (req.query.class) {
-        // If a specific class is requested, check if the student is enrolled in it
         if (enrolledClassNames.includes(req.query.class)) {
           query.class = req.query.class;
         } else {
-          // Student is not enrolled in the requested class
-          return res.json([]); 
+          return res.json([]);
         }
       } else {
-        // No specific class requested, show reports for all enrolled classes
         query.class = { $in: enrolledClassNames };
       }
+
+    } else if (req.user.role === "teacher") {
+      // Teachers: only see reports from classrooms they are assigned to
+      const teacherClassrooms = await Classroom.find({ teachers: req.user._id });
+      const assignedClassNames = teacherClassrooms.map((c) => c.name);
+
+      if (req.query.class) {
+        // Verify the requested class belongs to this teacher
+        const className = req.query.class.trim();
+        const isAssigned = assignedClassNames.some(
+          (n) => n.toLowerCase() === className.toLowerCase()
+        );
+        if (!isAssigned) {
+          return res.json([]);
+        }
+        query.class = { $regex: new RegExp(`^${className.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') };
+      } else {
+        // All tab: restrict to only their assigned classrooms
+        query.class = { $in: assignedClassNames };
+      }
+
     } else if (req.query.class) {
-      // For Teachers/Admins: filter by class if requested (case-insensitive, trimmed)
+      // Admins/SuperAdmins: optionally filter by class
       const className = req.query.class.trim();
       query.class = { $regex: new RegExp(`^${className.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') };
     }
+    // Admins with no class query: return all
 
     const reports = await LessonReport.find(query)
       .populate("teacher", "name")
@@ -77,6 +95,7 @@ export const getLessonReports = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 
 // @desc    Delete a lesson report
 // @route   DELETE /api/lesson-reports/:id
