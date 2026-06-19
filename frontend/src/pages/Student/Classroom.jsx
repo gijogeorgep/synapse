@@ -474,7 +474,129 @@ const StudentClassroom = () => {
           {!isEZone && (
             <div className="mt-8 border-t border-slate-100 pt-6 space-y-4">
               <div className="flex items-center justify-between"><h3 className="text-base font-semibold text-slate-900 flex items-center gap-2"><BookOpen className="w-4 h-4 text-cyan-600" />Assignments & classwork</h3><span className="text-xs font-medium text-slate-400">{assignments?.length || 0} items</span></div>
-              <div className="space-y-4">{loadingAssignments ? <div className="text-center py-4 text-slate-400 text-sm">Loading assignments...</div> : assignments.length === 0 ? <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-100"><p className="text-sm text-slate-400">No assignments posted for this classroom.</p></div> : assignments.map((work) => { const submission = work.userSubmission; const isSubmitted = !!submission; const isGraded = submission?.status === "Graded"; const attachment = Array.isArray(work.attachments) ? work.attachments[0] : null; return <div key={work._id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3"><div className="flex items-start justify-between gap-4"><div className="space-y-1"><p className="text-sm font-bold text-slate-900">{work.title}</p><p className="text-xs text-slate-500 flex items-center gap-1.5"><Calendar className="w-3 h-3" />Due {new Date(work.dueDate).toLocaleDateString()}</p>{typeof work.maxPoints === "number" && <p className="text-[11px] text-slate-400 font-semibold">{work.maxPoints} points</p>}</div><div className="flex items-center gap-2">{isGraded ? <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${isGraded ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700"}`}>{isGraded ? "Graded" : "Submitted"}</span> : <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Pending</span>}{attachment && <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSelectedMaterial({ title: work.title + " - Attachment", fileUrl: attachment.url, isAttachment: true }); }} className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[11px] font-semibold text-cyan-700 border border-cyan-100 hover:bg-cyan-50 transition-colors"><ExternalLink className="w-3.5 h-3.5" /><span>View work</span></button>}</div></div>{work.description && <p className="text-xs text-slate-600 line-clamp-2">{work.description}</p>}<div className="flex items-center justify-between pt-1"><div className="flex items-center gap-2">{isGraded && <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-emerald-100 shadow-sm"><Award className="w-3.5 h-3.5 text-emerald-600" /><span className="text-xs font-bold text-emerald-700">Result: {submission.grade}</span></div>}</div>{!isSubmitted ? <button type="button" onClick={() => openSubmitModal(work)} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-700 transition-all shadow-sm"><PlayCircle className="w-3.5 h-3.5" /><span>Submit Homework</span></button> : <div className="flex items-center gap-2"><button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setPreviewSubmission(submission); }} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white text-xs font-bold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"><ExternalLink className="w-3.5 h-3.5" /><span>View submission</span></button>{!isGraded && <button type="button" onClick={() => openSubmitModal(work)} className="p-2 rounded-xl bg-slate-200 text-slate-600 hover:bg-slate-300 transition-colors" title="Update Submission"><PlayCircle className="w-3.5 h-3.5" /></button>}</div>}</div>{isGraded && submission.feedback && <div className="p-3 bg-emerald-50/50 rounded-xl border border-emerald-50 text-[11px] text-emerald-800 italic"><strong>Teacher's feedback:</strong> "{submission.feedback}"</div>}</div>; })}</div>
+              <div className="space-y-4">
+                {loadingAssignments ? (
+                  <div className="text-center py-4 text-slate-400 text-sm">Loading assignments...</div>
+                ) : assignments.length === 0 ? (
+                  <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-100">
+                    <p className="text-sm text-slate-400">No assignments posted for this classroom.</p>
+                  </div>
+                ) : (
+                  assignments.map((work) => {
+                    const submission = work.userSubmission;
+                    const isSubmitted = !!submission;
+                    const isGraded = submission?.status === "Graded";
+                    return (
+                      <div key={work._id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="space-y-1">
+                            <p className="text-sm font-bold text-slate-900">{work.title}</p>
+                            <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                              <Calendar className="w-3 h-3" /> Due {new Date(work.dueDate).toLocaleDateString()}
+                            </p>
+                            {typeof work.maxPoints === "number" && (
+                              <p className="text-[11px] text-slate-400 font-semibold">{work.maxPoints} points</p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {isGraded ? (
+                              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700">
+                                Graded
+                              </span>
+                            ) : isSubmitted ? (
+                              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700">
+                                Submitted
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">
+                                Pending
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        {work.description && (
+                          <p className="text-xs text-slate-600 line-clamp-2">{work.description}</p>
+                        )}
+                        {work.attachments && work.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            {work.attachments.map((att, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setSelectedMaterial({
+                                    _id: att._id,
+                                    assignmentId: work._id,
+                                    title: att.title || `${work.title} - Attachment ${idx + 1}`,
+                                    fileUrl: att.url,
+                                    isAttachment: true
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white text-[11px] font-semibold text-cyan-700 border border-slate-200 hover:border-cyan-300 hover:bg-cyan-50/30 transition-all shadow-sm"
+                              >
+                                <ExternalLink className="w-3 h-3 text-cyan-600" />
+                                <span className="truncate max-w-[150px]">{att.title || `Attachment ${idx + 1}`}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between pt-1">
+                          <div className="flex items-center gap-2">
+                            {isGraded && (
+                              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-emerald-100 shadow-sm">
+                                <Award className="w-3.5 h-3.5 text-emerald-600" />
+                                <span className="text-xs font-bold text-emerald-700">Result: {submission.grade}</span>
+                              </div>
+                            )}
+                          </div>
+                          {!isSubmitted ? (
+                            <button
+                              type="button"
+                              onClick={() => openSubmitModal(work)}
+                              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-700 transition-all shadow-sm"
+                            >
+                              <PlayCircle className="w-3.5 h-3.5" />
+                              <span>Submit Homework</span>
+                            </button>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setPreviewSubmission(submission);
+                                }}
+                                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white text-xs font-bold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                <span>View submission</span>
+                              </button>
+                              {!isGraded && (
+                                <button
+                                  type="button"
+                                  onClick={() => openSubmitModal(work)}
+                                  className="p-2 rounded-xl bg-slate-200 text-slate-600 hover:bg-slate-300 transition-colors"
+                                  title="Update Submission"
+                                >
+                                  <PlayCircle className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        {isGraded && submission.feedback && (
+                          <div className="p-3 bg-emerald-50/50 rounded-xl border border-emerald-50 text-[11px] text-emerald-800 italic">
+                            <strong>Teacher's feedback:</strong> "{submission.feedback}"
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
           )}
         </section>
@@ -652,9 +774,11 @@ const StudentClassroom = () => {
           {(() => {
             const previewUrl = selectedMaterial.isLecture
               ? `${getApiUrl()}/classrooms/view-note/${classroom?._id}/${selectedMaterial._id}?token=${user?.token}`
-              : (selectedMaterial.isAttachment || selectedMaterial.isSubmission)
-                ? selectedMaterial.fileUrl
-                : `${getApiUrl()}/materials/view/${selectedMaterial._id}/preview.pdf?token=${user?.token}`;
+              : selectedMaterial.isAttachment
+                ? `${getApiUrl()}/assignments/${selectedMaterial.assignmentId}/attachments/${selectedMaterial._id}/view?token=${user?.token}`
+                : selectedMaterial.isSubmission
+                  ? selectedMaterial.fileUrl
+                  : `${getApiUrl()}/materials/view/${selectedMaterial._id}/preview.pdf?token=${user?.token}`;
             console.warn("[DEBUG_PREVIEW] Selected Material:", selectedMaterial);
             console.warn("[DEBUG_PREVIEW] Generated URL:", previewUrl);
             return null;
@@ -700,11 +824,13 @@ const StudentClassroom = () => {
 
                 const inferExt = (inputUrl, title) => {
                   const cleaned = (inputUrl || "").split("?")[0];
-                  const fromUrl = (cleaned.split(".").pop() || "").toLowerCase();
-                  if (fromUrl && fromUrl !== cleaned.toLowerCase()) return fromUrl;
+                  const lastSegment = cleaned.split("/").pop() || "";
+                  const fromUrl = lastSegment.includes(".") ? lastSegment.split(".").pop().toLowerCase() : "";
+                  if (fromUrl) return fromUrl;
+
                   const t = (title || "").split("?")[0];
-                  const fromTitle = (t.split(".").pop() || "").toLowerCase();
-                  return fromTitle && fromTitle !== t.toLowerCase() ? fromTitle : "";
+                  const fromTitle = t.includes(".") ? t.split(".").pop().toLowerCase() : "";
+                  return fromTitle;
                 };
 
                 const lectureNoteId = selectedMaterial?._id || selectedMaterial?.id || "";
@@ -738,23 +864,28 @@ const StudentClassroom = () => {
                 const isPdf = urlExt === 'pdf' ||
                   (selectedMaterial.fileType || "").toLowerCase() === 'pdf' ||
                   (selectedMaterial.isPdf) ||
+                  (selectedMaterial.title || "").toLowerCase().endsWith(".pdf") ||
                   (url || rawUrl).toLowerCase().includes('.pdf');
 
                 const isImg = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(urlExt) ||
                   ['image/jpeg', 'image/png', 'image/jpg'].includes(selectedMaterial.fileType) ||
                   (!isPdf && selectedMaterial.isSubmission) ||
-                  /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url || rawUrl);
+                  /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url || rawUrl) ||
+                  /\.(jpe?g|png|gif|webp)$/i.test((selectedMaterial.title || "").split('?')[0]);
 
                 const isOffice = ['ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx'].includes(urlExt) ||
                   (selectedMaterial.fileType || "").toLowerCase().includes('presentation') ||
-                  (selectedMaterial.fileType || "").toLowerCase().includes('wordprocessingml');
+                  (selectedMaterial.fileType || "").toLowerCase().includes('wordprocessingml') ||
+                  /\.(pptx?|docx?|xlsx?)$/i.test((selectedMaterial.title || "").split('?')[0]);
 
                 if (isPdf) {
                   const previewUrl = selectedMaterial.isLecture
                     ? `${getApiUrl()}/classrooms/view-note/${classroom?._id}/${selectedMaterial._id}/preview.pdf?token=${user?.token}`
-                    : (selectedMaterial.isAttachment || selectedMaterial.isSubmission)
-                      ? url
-                      : `${getApiUrl()}/materials/view/${selectedMaterial._id}/preview.pdf?token=${user?.token}`;
+                    : selectedMaterial.isAttachment
+                      ? `${getApiUrl()}/assignments/${selectedMaterial.assignmentId}/attachments/${selectedMaterial._id}/view?token=${user?.token}`
+                      : selectedMaterial.isSubmission
+                        ? url
+                        : `${getApiUrl()}/materials/view/${selectedMaterial._id}/preview.pdf?token=${user?.token}`;
 
                   return (
                     <div className="w-full h-full bg-white relative">
@@ -770,9 +901,11 @@ const StudentClassroom = () => {
                 if (isImg) {
                   const imgSrc = selectedMaterial.isLecture
                     ? lectureProxyUrl
-                    : selectedMaterial.isStudyMaterial && selectedMaterial._id
-                      ? `${getApiUrl()}/materials/view/${selectedMaterial._id}/image.${urlExt || 'jpg'}?token=${user?.token}`
-                      : url;
+                    : selectedMaterial.isAttachment
+                      ? `${getApiUrl()}/assignments/${selectedMaterial.assignmentId}/attachments/${selectedMaterial._id}/view?token=${user?.token}`
+                      : selectedMaterial.isStudyMaterial && selectedMaterial._id
+                        ? `${getApiUrl()}/materials/view/${selectedMaterial._id}/image.${urlExt || 'jpg'}?token=${user?.token}`
+                        : url;
 
                   return (
                     <div className="w-full h-full flex items-center justify-center p-6 bg-white overflow-auto">

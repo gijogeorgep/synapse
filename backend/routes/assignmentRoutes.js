@@ -7,7 +7,8 @@ import {
     gradeSubmission,
     viewSubmissionFile,
     deleteAssignment,
-    getMyAssignments
+    getMyAssignments,
+    viewAssignmentAttachment
 } from "../controllers/assignmentController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
@@ -22,6 +23,7 @@ router.post("/:id/submit", submitAssignment);
 router.get("/:id/submissions", authorize('teacher', 'admin', 'superadmin'), getAssignmentSubmissions);
 router.put("/submissions/:id/grade", authorize('teacher', 'admin', 'superadmin'), gradeSubmission);
 router.get("/submissions/:id/view", viewSubmissionFile);
+router.get("/:id/attachments/:attachmentId/view", viewAssignmentAttachment);
 
 router.get("/my-assignments", getMyAssignments);
 

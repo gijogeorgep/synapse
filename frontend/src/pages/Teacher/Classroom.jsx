@@ -84,8 +84,10 @@ const TeacherClassroom = () => {
         description: "",
         dueDate: "",
         maxPoints: 100,
+        attachments: [],
     });
     const [creatingAction, setCreatingAction] = useState(false);
+    const [uploadingAttachments, setUploadingAttachments] = useState(false);
 
     // Grading state
     const [gradingSubmission, setGradingSubmission] = useState(null);
@@ -253,7 +255,7 @@ const TeacherClassroom = () => {
             setAssignments([data, ...assignments]);
             setSelectedAssignment(data);
             setIsCreatingAssignment(false);
-            setNewAssignment({ title: "", description: "", dueDate: "", maxPoints: 100 });
+            setNewAssignment({ title: "", description: "", dueDate: "", maxPoints: 100, attachments: [] });
             toast.success("Assignment created successfully!");
         } catch (error) {
             console.error("Error creating assignment:", error);
@@ -261,6 +263,46 @@ const TeacherClassroom = () => {
         } finally {
             setCreatingAction(false);
         }
+    };
+
+    const handleAssignmentFileUpload = async (e) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        setUploadingAttachments(true);
+        const uploaded = [...(newAssignment.attachments || [])];
+
+        try {
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const uploadData = await uploadFile(formData);
+                uploaded.push({
+                    title: file.name,
+                    url: uploadData.url
+                });
+            }
+            setNewAssignment(prev => ({
+                ...prev,
+                attachments: uploaded
+            }));
+            toast.success("Attachment(s) uploaded successfully!");
+        } catch (error) {
+            console.error("Error uploading assignment attachment:", error);
+            toast.error("Failed to upload attachment(s)");
+        } finally {
+            setUploadingAttachments(false);
+            e.target.value = "";
+        }
+    };
+
+    const handleRemoveAssignmentAttachment = (indexToRemove) => {
+        setNewAssignment(prev => ({
+            ...prev,
+            attachments: prev.attachments.filter((_, idx) => idx !== indexToRemove)
+        }));
     };
 
     const handleGradeSubmission = async (e) => {
@@ -516,6 +558,44 @@ const TeacherClassroom = () => {
                                         className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm"
                                     />
                                 </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1 block">Attachments (Optional)</label>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition-colors shadow-sm">
+                                            {uploadingAttachments ? (
+                                                <Loader2 className="w-4 h-4 animate-spin text-cyan-600" />
+                                            ) : (
+                                                <Upload className="w-4 h-4 text-cyan-600" />
+                                            )}
+                                            {uploadingAttachments ? "Uploading..." : "Attach Document"}
+                                            <input
+                                                type="file"
+                                                multiple
+                                                accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt"
+                                                className="hidden"
+                                                onChange={handleAssignmentFileUpload}
+                                                disabled={uploadingAttachments}
+                                            />
+                                        </label>
+                                        
+                                        {newAssignment.attachments && newAssignment.attachments.length > 0 && (
+                                            <div className="flex flex-wrap gap-2">
+                                                {newAssignment.attachments.map((att, idx) => (
+                                                    <div key={idx} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-cyan-50/50 border border-cyan-100 text-cyan-800 text-xs font-medium">
+                                                        <span className="truncate max-w-[150px]">{att.title}</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRemoveAssignmentAttachment(idx)}
+                                                            className="text-rose-500 hover:text-rose-700 ml-1 p-0.5 rounded-full hover:bg-rose-50"
+                                                        >
+                                                            <X className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                             </form>
                         )}
 
@@ -566,6 +646,39 @@ const TeacherClassroom = () => {
                                         </button>
                                     </div>
 
+                                    {/* Description and Attachments details */}
+                                    {selectedAssignment.description && (
+                                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Instructions</p>
+                                            <p className="text-sm text-slate-700 whitespace-pre-wrap">{selectedAssignment.description}</p>
+                                        </div>
+                                    )}
+
+                                    {selectedAssignment.attachments && selectedAssignment.attachments.length > 0 && (
+                                        <div className="space-y-2 p-1">
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Reference Attachments</p>
+                                            <div className="flex flex-wrap gap-2">
+                                                {selectedAssignment.attachments.map((att, idx) => (
+                                                    <button
+                                                        key={idx}
+                                                        type="button"
+                                                        onClick={() => setSelectedMaterial({
+                                                            _id: att._id,
+                                                            assignmentId: selectedAssignment._id,
+                                                            title: att.title || `Attachment ${idx + 1}`,
+                                                            fileUrl: att.url,
+                                                            isAttachment: true
+                                                        })}
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-cyan-200 hover:bg-cyan-50/30 text-slate-700 text-xs font-semibold transition-all shadow-sm"
+                                                    >
+                                                        <ExternalLink className="w-3.5 h-3.5 text-cyan-600" />
+                                                        <span className="truncate max-w-[180px]">{att.title || `Attachment ${idx + 1}`}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+ 
                                     <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
                                         {loadingSubmissions ? (
                                             <div className="flex justify-center py-10">
@@ -814,7 +927,7 @@ const TeacherClassroom = () => {
                                 
                                 <div className="flex-1 bg-slate-50 relative overflow-hidden">
                                     {(() => {
-                                        const rawUrl = selectedMaterial.url || "";
+                                        const rawUrl = selectedMaterial.fileUrl || selectedMaterial.url || "";
                                         const token = user?.token || "";
 
                                         const normalizeUrl = (inputUrl) => {
@@ -834,11 +947,13 @@ const TeacherClassroom = () => {
 
                                         const inferExt = (inputUrl, title) => {
                                             const cleaned = (inputUrl || "").split("?")[0];
-                                            const fromUrl = (cleaned.split(".").pop() || "").toLowerCase();
-                                            if (fromUrl && fromUrl !== cleaned.toLowerCase()) return fromUrl;
+                                            const lastSegment = cleaned.split("/").pop() || "";
+                                            const fromUrl = lastSegment.includes(".") ? lastSegment.split(".").pop().toLowerCase() : "";
+                                            if (fromUrl) return fromUrl;
+
                                             const t = (title || "").split("?")[0];
-                                            const fromTitle = (t.split(".").pop() || "").toLowerCase();
-                                            return fromTitle && fromTitle !== t.toLowerCase() ? fromTitle : "";
+                                            const fromTitle = t.includes(".") ? t.split(".").pop().toLowerCase() : "";
+                                            return fromTitle;
                                         };
 
                                         const lectureNoteId = selectedMaterial?._id || selectedMaterial?.id || "";
@@ -869,27 +984,40 @@ const TeacherClassroom = () => {
                                         // Enhanced detection
                                         const isPdf = urlExt === 'pdf' || 
                                                       (selectedMaterial.fileType || "").toLowerCase() === 'pdf' || 
+                                                      (selectedMaterial.title || "").toLowerCase().endsWith(".pdf") ||
                                                       (url || rawUrl).toLowerCase().includes('.pdf');
                                         const isImg = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(urlExt) || 
                                                       ['image/jpeg', 'image/png', 'image/jpg'].includes(selectedMaterial.fileType) ||
-                                                      /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url || rawUrl);
+                                                      /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url || rawUrl) ||
+                                                      /\.(jpe?g|png|gif|webp)$/i.test((selectedMaterial.title || "").split('?')[0]);
                                         const isOffice = ['ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx'].includes(urlExt) ||
                                                          (selectedMaterial.fileType || "").toLowerCase().includes('presentation') ||
-                                                         (selectedMaterial.fileType || "").toLowerCase().includes('wordprocessingml');
+                                                         (selectedMaterial.fileType || "").toLowerCase().includes('wordprocessingml') ||
+                                                         /\.(pptx?|docx?|xlsx?)$/i.test((selectedMaterial.title || "").split('?')[0]);
                                         
                                         if (isPdf) {
+                                            const previewPdfUrl = selectedMaterial.isAttachment
+                                                ? `${getApiUrl()}/assignments/${selectedMaterial.assignmentId}/attachments/${selectedMaterial._id}/view?token=${user?.token}`
+                                                : selectedMaterial.isSubmission
+                                                    ? url
+                                                    : `${getApiUrl()}/classrooms/view-note/${classroom._id}/${selectedMaterial._id}/preview.pdf?token=${user?.token}`;
                                             return (
                                                 <iframe
-                                                    src={`${getApiUrl()}/classrooms/view-note/${classroom._id}/${selectedMaterial._id}/preview.pdf?token=${user?.token}`}
+                                                    src={previewPdfUrl}
                                                     title={selectedMaterial.title}
                                                     className="w-full h-full border-none bg-white"
                                                 />
                                             );
                                         } else if (isImg) {
+                                            const imgSrc = selectedMaterial.isAttachment
+                                                ? `${getApiUrl()}/assignments/${selectedMaterial.assignmentId}/attachments/${selectedMaterial._id}/view?token=${user?.token}`
+                                                : selectedMaterial.isSubmission
+                                                    ? url
+                                                    : lectureProxyUrl || url || `${getApiUrl()}/classrooms/view-note/${classroom._id}/${selectedMaterial._id}?token=${user?.token}`;
                                             return (
                                                 <div className="w-full h-full flex items-center justify-center p-8 bg-white overflow-auto">
                                                     <img 
-                                                        src={lectureProxyUrl || url || `${getApiUrl()}/classrooms/view-note/${classroom._id}/${selectedMaterial._id}?token=${user?.token}`}
+                                                        src={imgSrc}
                                                         alt={selectedMaterial.title}
                                                         className="max-w-full max-h-full object-contain rounded-xl shadow-lg"
                                                     />

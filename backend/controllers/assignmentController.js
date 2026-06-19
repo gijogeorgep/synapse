@@ -297,3 +297,69 @@ export const deleteAssignment = async (req, res) => {
         res.status(500).json({ message: "Server error", error: error.message });
     }
 };
+
+// @desc    View assignment attachment file inline via proxy
+// @route   GET /api/assignments/:id/attachments/:attachmentId/view
+// @access  Private
+export const viewAssignmentAttachment = async (req, res) => {
+    try {
+        const assignment = await Assignment.findById(req.params.id);
+        if (!assignment) {
+            return res.status(404).json({ message: "Assignment not found" });
+        }
+
+        const attachment = assignment.attachments.id(req.params.attachmentId);
+        if (!attachment || !attachment.url) {
+            return res.status(404).json({ message: "Attachment not found" });
+        }
+
+        const url = attachment.url.replace("http://", "https://");
+        console.log(`[VIEW_ATTACHMENT_PROXY] Proxying: ${url}`);
+
+        // Detect extension from suffix or title
+        const urlForExt = (url || "").split('?')[0];
+        const urlExt = urlForExt.split('.').pop().toLowerCase();
+
+        const mimeTypes = {
+            'pdf': 'application/pdf',
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'png': 'image/png',
+            'gif': 'image/gif',
+            'webp': 'image/webp',
+            'ppt': 'application/vnd.ms-powerpoint',
+            'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'doc': 'application/msword',
+            'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls': 'application/vnd.ms-excel',
+            'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        };
+
+        const isPdf = urlExt === 'pdf' || url.toLowerCase().includes('.pdf') || (attachment.title || "").toLowerCase().includes('pdf');
+        let contentType = mimeTypes[urlExt] || (isPdf ? 'application/pdf' : 'image/jpeg');
+
+        // Fetch from Cloudinary
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Cloudinary responded with ${response.status}`);
+        }
+
+        const originalContentType = response.headers.get('content-type');
+        if (originalContentType && originalContentType !== 'application/octet-stream' && originalContentType !== 'binary/octet-stream') {
+            contentType = originalContentType;
+        }
+
+        const arrayBuffer = await response.arrayBuffer();
+
+        // Set headers for inline preview
+        res.setHeader('Content-Type', contentType);
+        res.setHeader('Content-Disposition', `inline; filename="preview.${urlExt || (isPdf ? 'pdf' : 'jpg')}"`);
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+
+        res.send(Buffer.from(arrayBuffer));
+    } catch (error) {
+        console.error("[VIEW_ATTACHMENT_PROXY] Error:", error.message);
+        res.status(500).json({ message: "Error viewing document" });
+    }
+};
