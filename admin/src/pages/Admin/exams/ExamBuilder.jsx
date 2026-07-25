@@ -749,10 +749,10 @@ const ExamBuilder = () => {
 
   return (
     <div className="p-4 md:p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-7xl mx-auto">
-      <div className="w-full flex flex-col relative">
+      <div className="bg-white rounded-[2rem] w-full shadow-xl shadow-slate-200/40 border border-slate-100 flex flex-col relative p-6 md:p-10">
         <form
               onSubmit={handleCreateExam}
-              className="flex flex-col gap-6"
+              className="flex flex-col gap-8"
             >
               {/* Sticky Header */}
               <div className="flex justify-between items-center bg-transparent shrink-0">

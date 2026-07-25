@@ -25,6 +25,10 @@ const teacherProfileSchema = mongoose.Schema(
             type: [String],
             default: [],
         },
+        milestones: {
+            fiftyHours: { type: Boolean, default: false },
+            hundredHours: { type: Boolean, default: false }
+        },
     },
     {
         timestamps: true,

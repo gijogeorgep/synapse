@@ -23,13 +23,16 @@ const logoUrl =
 // const logoPath = path.join(__dirname, '../../assets/logo.png');
 // logoBase64 = fs.readFileSync(logoPath).toString('base64');
 // Simple wrapper around Resend – handles errors and logs
-async function sendViaResend({ to, subject, html }) {
+async function sendViaResend({ from, to, subject, html, replyTo }) {
   try {
+    const defaultFrom = `"Synapse Edu Hub" <${process.env.EMAIL_NOREPLY || 'noreply@synapseeduhub.com'}>`;
+    
     await resend.emails.send({
-      from: `"Synapse Edu Hub" <${process.env.EMAIL_NOREPLY || 'noreply@synapseeduhub.com'}>`,
+      from: from || defaultFrom,
       to,
       subject,
       html,
+      ...(replyTo && { replyTo }),
     });
     console.log(`✉️ Email sent to ${to}`);
   } catch (err) {
@@ -516,5 +519,143 @@ export const sendInvoiceEmail = async (studentEmail, studentName, amount, orderI
     console.log(`Invoice email sent to ${studentEmail}`);
   } catch (error) {
     console.error('Error sending invoice email:', error);
+  }
+};
+
+// 9. Tutor Milestone Email (50/100 Hours)
+export const sendTutorMilestoneEmail = async (teacherEmail, teacherName, hoursAchieved) => {
+  try {
+    if (!teacherEmail) return;
+
+    // Use a custom minimal but premium layout for milestones
+    const customHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f8fafc;
+    margin: 0;
+    padding: 0;
+  }
+  .wrapper {
+    width: 100%;
+    background-color: #f8fafc;
+    padding: 40px 20px;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+  .header {
+    padding: 40px 40px 20px;
+    text-align: center;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .logo {
+    max-width: 140px;
+    margin-bottom: 30px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+  .content {
+    padding: 40px;
+    color: #475569;
+    line-height: 1.6;
+    text-align: left;
+  }
+  .content p {
+    font-size: 15px;
+    margin-top: 0;
+    margin-bottom: 24px;
+  }
+  .milestone-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0284c7;
+    border-radius: 8px;
+    padding: 24px;
+    margin: 32px 0;
+    text-align: center;
+  }
+  .milestone-number {
+    font-size: 42px;
+    font-weight: 800;
+    color: #0369a1;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .milestone-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .footer {
+    background-color: #f8fafc;
+    padding: 32px 40px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    border-top: 1px solid #f1f5f9;
+  }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <img src="${logoUrl}" alt="Synapse EduHub" class="logo">
+        <h1>Teaching Milestone Achieved</h1>
+      </div>
+      <div class="content">
+        <p>Dear <strong>${escapeHtml(teacherName)}</strong>,</p>
+        <p>We are writing to celebrate a significant achievement with you. You have officially reached a major teaching milestone on the Synapse EduHub platform.</p>
+        
+        <div class="milestone-card">
+          <div class="milestone-number">${hoursAchieved}</div>
+          <div class="milestone-label">Hours of Teaching</div>
+        </div>
+
+        <p>Your expertise and dedication are instrumental in shaping the futures of our students. We deeply appreciate the time and effort you invest in our community.</p>
+        <p>Thank you for your outstanding contribution. We look forward to achieving many more milestones together.</p>
+        <p style="margin-top: 32px; margin-bottom: 0;">
+          Best regards,<br>
+          <strong>The Synapse EduHub Team</strong>
+        </p>
+      </div>
+      <div class="footer">
+        &copy; ${new Date().getFullYear()} Synapse EduHub. All rights reserved.<br>
+        This is an automated operational message.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+`;
+
+    await sendViaResend({
+      from: `"Synapse Edu Hub" <${process.env.EMAIL_USER || 'support@synapseeduhub.com'}>`,
+      to: teacherEmail,
+      subject: `🏆 Incredible Achievement: ${hoursAchieved} Teaching Hours!`,
+      html: customHtml,
+    });
+    console.log(`Milestone email sent to teacher: ${teacherEmail} for ${hoursAchieved} hours.`);
+  } catch (error) {
+    console.error('Error sending tutor milestone email:', error);
   }
 };

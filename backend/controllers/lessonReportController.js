@@ -1,5 +1,9 @@
 import LessonReport from "../models/LessonReport.js";
 import Classroom from "../models/Classroom.js";
+import TeacherProfile from "../models/TeacherProfile.js";
+import User from "../models/User.js";
+import Notification from "../models/Notification.js";
+import { sendTutorMilestoneEmail } from "../utils/emailService.js";
 
 // @desc    Create a new lesson report
 // @route   POST /api/lesson-reports
@@ -30,6 +34,52 @@ export const createLessonReport = async (req, res) => {
       class: className,
       teacher: req.user._id,
     });
+
+    // Milestone Check Logic
+    try {
+      const allReports = await LessonReport.find({ teacher: req.user._id }, "duration");
+      let totalMinutes = 0;
+      allReports.forEach((r) => {
+        const d = r.duration || "";
+        const hrMatch = d.match(/(\d+)\s*Hr/i);
+        const minMatch = d.match(/(\d+)\s*Min/i);
+        if (hrMatch) totalMinutes += parseInt(hrMatch[1]) * 60;
+        if (minMatch) totalMinutes += parseInt(minMatch[1]);
+      });
+      const totalHours = totalMinutes / 60;
+
+      const profile = await TeacherProfile.findOne({ user: req.user._id }).populate('user');
+      
+      if (profile) {
+        let milestoneReached = null;
+
+        if (totalHours >= 100 && !profile.milestones?.hundredHours) {
+          milestoneReached = 100;
+          profile.milestones = { ...profile.milestones, hundredHours: true };
+        } else if (totalHours >= 50 && totalHours < 100 && !profile.milestones?.fiftyHours) {
+          milestoneReached = 50;
+          profile.milestones = { ...profile.milestones, fiftyHours: true };
+        }
+
+        if (milestoneReached) {
+          await profile.save();
+          // Send Email
+          if (profile.user?.email) {
+            await sendTutorMilestoneEmail(profile.user.email, profile.user.name, milestoneReached);
+          }
+          // Create In-App Notification
+          await Notification.create({
+            recipient: req.user._id,
+            targetRole: 'teacher',
+            title: '🎉 Incredible Milestone Reached!',
+            message: `Congratulations ${profile.user?.name || 'Tutor'}! You have officially completed ${milestoneReached} hours of teaching on Synapse EduHub. Thank you for your dedication and outstanding support to our students!`,
+            type: 'system',
+          });
+        }
+      }
+    } catch (milestoneErr) {
+      console.error('Error processing teaching milestones:', milestoneErr);
+    }
 
     res.status(201).json(report);
   } catch (error) {
