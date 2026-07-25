@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Award,
   PlusCircle,
@@ -43,6 +44,7 @@ import {
 } from "../../../api/services";
 
 const ExamsManagement = () => {
+  const navigate = useNavigate();
   const [exams, setExams] = useState([]);
   const [classrooms, setClassrooms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -80,6 +82,8 @@ const ExamsManagement = () => {
     programType: "PrimeOne",
     officialPattern: "none",
     sections: [],
+    isNeetPattern: false,
+    isNetPattern: false,
     questions: [
       {
         questionText: "",
@@ -113,6 +117,58 @@ const ExamsManagement = () => {
     date: "",
     setDate: false,
   });
+
+  // Kanban Board States
+  const [viewMode, setViewMode] = useState("list");
+  const [draggedQuestionIndex, setDraggedQuestionIndex] = useState(null);
+  const [expandedQuestions, setExpandedQuestions] = useState({});
+
+  const toggleQuestionExpansion = (index) => {
+    setExpandedQuestions(prev => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
+  const handleDragStart = (e, index) => {
+    setDraggedQuestionIndex(index);
+    e.dataTransfer.setData("text/plain", index);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault(); // Necessary to allow dropping
+  };
+
+  const handleDrop = (e, targetSectionName) => {
+    e.preventDefault();
+    const draggedIdx = Number(e.dataTransfer.getData("text/plain"));
+    if (draggedIdx !== null && !isNaN(draggedIdx)) {
+      handleQuestionChange(draggedIdx, "sectionName", targetSectionName);
+    }
+    setDraggedQuestionIndex(null);
+  };
+
+  const handleAddQuestionToSection = (sectionName) => {
+    if (formData.questions.length >= formData.totalQuestions) {
+      setStatus({
+        type: "error",
+        message: `You have already added the maximum number of questions (${formData.totalQuestions}).`,
+      });
+      return;
+    }
+    const newQuestions = [...formData.questions];
+    newQuestions.push({
+      questionText: "",
+      options: ["", "", "", ""],
+      correctAnswer: 0,
+      explanation: "",
+      imageUrl: "",
+      sectionName: sectionName,
+    });
+    setFormData({ ...formData, questions: newQuestions });
+    // Expand the new question by default
+    setExpandedQuestions(prev => ({ ...prev, [newQuestions.length - 1]: true }));
+  };
 
   const userInfo = JSON.parse(localStorage.getItem("userInfo")) || {};
 
@@ -177,6 +233,8 @@ const ExamsManagement = () => {
           marksPerQuestion: 4,
           negativeMarks: 1,
           hasNegativeMarking: true,
+          isNeetPattern: true,
+          isNetPattern: false,
           sections: [
             { name: "Physics", totalQuestions: 50, attendQuestions: 45 },
             { name: "Chemistry", totalQuestions: 50, attendQuestions: 45 },
@@ -190,11 +248,28 @@ const ExamsManagement = () => {
           marksPerQuestion: 4,
           negativeMarks: 1,
           hasNegativeMarking: true,
+          isNeetPattern: false,
+          isNetPattern: false,
           sections: [
             { name: "Physics", totalQuestions: 30, attendQuestions: 25 },
             { name: "Chemistry", totalQuestions: 30, attendQuestions: 25 },
             { name: "Mathematics", totalQuestions: 30, attendQuestions: 25 },
           ],
+        },
+        NET: {
+          duration: 180,
+          totalMarks: 200,
+          totalQuestions: 145,
+          marksPerQuestion: 2,
+          negativeMarks: 0.5,
+          hasNegativeMarking: true,
+          isNeetPattern: false,
+          isNetPattern: true,
+          sections: [
+            { name: "Part A", totalQuestions: 20, attendQuestions: 15, marksPerQuestion: 2, negativeMarks: 0.5 },
+            { name: "Part B", totalQuestions: 50, attendQuestions: 35, marksPerQuestion: 2, negativeMarks: 0.5 },
+            { name: "Part C", totalQuestions: 75, attendQuestions: 25, marksPerQuestion: 4, negativeMarks: 1 }
+          ]
         },
         PSC: {
           duration: 75,
@@ -203,6 +278,8 @@ const ExamsManagement = () => {
           marksPerQuestion: 1,
           negativeMarks: 0.33,
           hasNegativeMarking: true,
+          isNeetPattern: false,
+          isNetPattern: false,
           sections: [],
         },
       };
@@ -227,9 +304,25 @@ const ExamsManagement = () => {
       setExams(Array.isArray(examData) ? examData : []);
       setClassrooms(Array.isArray(classData) ? classData : []);
       if (Array.isArray(classData) && classData.length > 0) {
-        const defaultClassroomId = classData[0]._id;
-        setFormData((prev) => ({ ...prev, classroom: defaultClassroomId }));
-        await fetchDraftQuestions(defaultClassroomId);
+        const defaultClass = classData[0];
+        let defaultProgramType = 'PrimeOne';
+        let defaultOfficialPattern = 'none';
+        if (defaultClass.programType === 'E-Zone') {
+            defaultProgramType = 'E-Zone';
+            if (['NEET', 'JEE', 'PSC', 'NET'].includes(defaultClass.className)) {
+                defaultOfficialPattern = defaultClass.className;
+            }
+        } else {
+            defaultProgramType = defaultClass.programType || 'PrimeOne';
+        }
+
+        setFormData(prev => ({ 
+            ...prev, 
+            classroom: defaultClass._id,
+            programType: defaultProgramType,
+            officialPattern: defaultOfficialPattern
+        }));
+        await fetchDraftQuestions(defaultClass._id);
       }
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -331,6 +424,30 @@ const ExamsManagement = () => {
     }
   };
 
+  const handleClassroomChange = (classroomId) => {
+    const selectedClass = classrooms.find(c => c._id === classroomId);
+    if (selectedClass) {
+        let updates = { classroom: classroomId };
+        if (selectedClass.programType === 'E-Zone') {
+            updates.programType = 'E-Zone';
+            if (['NEET', 'JEE', 'PSC', 'NET'].includes(selectedClass.className)) {
+                updates.officialPattern = selectedClass.className;
+            } else {
+                updates.officialPattern = 'none';
+            }
+        } else {
+            updates.programType = selectedClass.programType || 'PrimeOne';
+            updates.officialPattern = 'none';
+        }
+        setFormData(prev => ({
+            ...prev,
+            ...updates
+        }));
+    } else {
+        setFormData(prev => ({ ...prev, classroom: classroomId }));
+    }
+  };
+
   const handleCreateExam = async (e) => {
     e.preventDefault();
     try {
@@ -384,6 +501,21 @@ const ExamsManagement = () => {
   };
 
   const resetForm = () => {
+    const defaultClassroom = classrooms[0];
+    let defaultProgramType = 'PrimeOne';
+    let defaultOfficialPattern = 'none';
+
+    if (defaultClassroom) {
+        if (defaultClassroom.programType === 'E-Zone') {
+            defaultProgramType = 'E-Zone';
+            if (['NEET', 'JEE', 'PSC', 'NET'].includes(defaultClassroom.className)) {
+                defaultOfficialPattern = defaultClassroom.className;
+            }
+        } else {
+            defaultProgramType = defaultClassroom.programType || 'PrimeOne';
+        }
+    }
+
     setFormData({
       title: "",
       subject: "",
@@ -396,12 +528,14 @@ const ExamsManagement = () => {
       marksPerQuestion: 4,
       negativeMarks: 1,
       hasNegativeMarking: true,
-      classroom: classrooms[0]?._id || "",
+      classroom: defaultClassroom?._id || "",
       examCategory: "scheduled",
       examType: "subject-wise",
-      programType: "PrimeOne",
-      officialPattern: "none",
+      programType: defaultProgramType,
+      officialPattern: defaultOfficialPattern,
       sections: [],
+      isNeetPattern: false,
+      isNetPattern: false,
       questions: [
         {
           questionText: "",
@@ -417,70 +551,8 @@ const ExamsManagement = () => {
     setEditingExamId(null);
   };
 
-  const openEditModal = async (exam) => {
-    try {
-      setLoading(true);
-      const questions = await getQuestions(exam._id);
-      const classroomId = exam.classroom?._id || exam.classroom; // Handle both populated and unpopulated
-
-      setFormData({
-        title: exam.title,
-        subject: exam.subject,
-        classLevel: exam.classLevel,
-        date: exam.date ? new Date(exam.date).toISOString().slice(0, 16) : "",
-        duration: exam.duration,
-        isTimed: exam.isTimed !== undefined ? exam.isTimed : true,
-        totalMarks: exam.totalMarks,
-        totalQuestions:
-          exam.totalQuestions ||
-          (Array.isArray(questions) ? questions.length : 0),
-        marksPerQuestion: exam.marksPerQuestion || 1,
-        negativeMarks: exam.negativeMarks || 0,
-        hasNegativeMarking: (exam.negativeMarks || 0) > 0,
-        classroom: classroomId,
-        examCategory: exam.examCategory || "scheduled",
-        examType: exam.examType || "subject-wise",
-        programType: exam.programType || "PrimeOne",
-        officialPattern: "none",
-        sections: exam.sections || [],
-        questions:
-          Array.isArray(questions) && questions.length > 0
-            ? questions.map((q) => ({
-                questionText: q.questionText || "",
-                options:
-                  Array.isArray(q.options) && q.options.length === 4
-                    ? q.options
-                    : ["", "", "", ""],
-                correctAnswer: q.correctAnswer || 0,
-                explanation: q.explanation || "",
-                imageUrl: q.imageUrl || "",
-                sectionName: q.sectionName || "",
-              }))
-            : [
-                {
-                  questionText: "",
-                  options: ["", "", "", ""],
-                  correctAnswer: 0,
-                  explanation: "",
-                  imageUrl: "",
-                  sectionName: "",
-                },
-              ],
-      });
-      setIsEditing(true);
-      setEditingExamId(exam._id);
-      setIsModalOpen(true);
-      setCurrentStep(1);
-      setActiveMenu(null);
-    } catch (error) {
-      console.error("Error loading exam for editing:", error);
-      setStatus({
-        type: "error",
-        message: "Failed to load exam questions for editing.",
-      });
-    } finally {
-      setLoading(false);
-    }
+  const openEditModal = (exam) => {
+    navigate(`/admin/exams/edit/${exam._id}`);
   };
 
   const handleDeleteExam = async (examId) => {
@@ -621,10 +693,7 @@ const ExamsManagement = () => {
           </p>
         </div>
         <button
-          onClick={() => {
-            setIsModalOpen(true);
-            setCurrentStep(1);
-          }}
+          onClick={() => navigate("/admin/exams/create")}
           className="flex items-center space-x-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100"
         >
           <PlusCircle className="w-5 h-5" />
@@ -1099,790 +1168,7 @@ const ExamsManagement = () => {
         </div>
       )}
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex justify-center bg-slate-900/40 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl animate-in zoom-in-95 duration-200 my-auto h-fit max-h-[90vh] overflow-hidden">
-            <form
-              onSubmit={handleCreateExam}
-              className="flex flex-col max-h-[90vh]"
-            >
-              {/* Sticky Header */}
-              <div className="flex justify-between items-center p-4 md:p-8 bg-white border-b border-slate-50 shrink-0">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-800">
-                    {isEditing
-                      ? "Edit Exam"
-                      : currentStep === 1
-                        ? "Step 1: Exam Details"
-                        : "Step 2: Add Questions"}
-                  </h2>
-                  <p className="text-sm text-slate-500 font-medium">
-                    {isEditing
-                      ? `Modifying ${formData.title}`
-                      : currentStep === 1
-                        ? "Configure basic exam settings"
-                        : "Create MCQ questions for the exam"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    resetForm();
-                  }}
-                  className="p-2 hover:bg-slate-100 rounded-xl transition-all"
-                >
-                  <X className="w-6 h-6 text-slate-400" />
-                </button>
-              </div>
-
-              {currentStep === 1 ? (
-                <>
-                  <div className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
-                    <div className="grid grid-cols-2 gap-6">
-                      <div className="col-span-2 grid grid-cols-2 gap-4 bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 mb-2">
-                        <div>
-                          <label className="block text-[10px] font-bold text-indigo-400 mb-1 uppercase tracking-widest">
-                            Educational Program
-                          </label>
-                          <select
-                            value={formData.programType}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                programType: e.target.value,
-                                officialPattern: "none",
-                              })
-                            }
-                            className="w-full px-4 py-2.5 bg-white border border-indigo-100 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
-                          >
-                            <option value="PrimeOne">PrimeOne</option>
-                            <option value="Cluster">Cluster</option>
-                            <option value="PlanB">PlanB</option>
-                            <option value="Deep Roots">Deep Roots</option>
-                            <option value="E-Zone">E-Zone (Competitive)</option>
-                          </select>
-                        </div>
-                        {formData.programType === "E-Zone" && (
-                          <div className="animate-in fade-in slide-in-from-left-4 duration-300">
-                            <label className="block text-[10px] font-bold text-indigo-400 mb-1 uppercase tracking-widest">
-                              Official Pattern
-                            </label>
-                            <select
-                              value={formData.officialPattern}
-                              onChange={(e) =>
-                                setFormData({
-                                  ...formData,
-                                  officialPattern: e.target.value,
-                                })
-                              }
-                              className="w-full px-4 py-2.5 bg-white border border-indigo-100 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
-                            >
-                              <option value="none">Custom Pattern</option>
-                              <option value="NEET">NEET Pattern</option>
-                              <option value="JEE">JEE Pattern</option>
-                              <option value="PSC">PSC Pattern</option>
-                            </select>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="col-span-2">
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Exam Title
-                        </label>
-                        <input
-                          name="title"
-                          value={formData.title}
-                          onChange={(e) =>
-                            setFormData({ ...formData, title: e.target.value })
-                          }
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                          required
-                          placeholder="Unit Test 1"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Subject
-                        </label>
-                        <input
-                          name="subject"
-                          value={formData.subject}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              subject: e.target.value,
-                            })
-                          }
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                          required
-                          placeholder="Mathematics"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Classroom
-                        </label>
-                        <select
-                          name="classroom"
-                          value={formData.classroom}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              classroom: e.target.value,
-                            })
-                          }
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                        >
-                          {classrooms.map((c) => (
-                            <option key={c._id} value={c._id}>
-                              {c.name} ({c.className} {c.board})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Exam Category
-                        </label>
-                        <select
-                          name="examCategory"
-                          value={formData.examCategory}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              examCategory: e.target.value,
-                            })
-                          }
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                        >
-                          <option value="scheduled">Scheduled Exam</option>
-                          <option value="practice">Practice Exam</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Enable Timer
-                        </label>
-                        <div className="flex items-center justify-between">
-                          <div className="text-sm text-slate-500">
-                            Require students to finish within a set duration
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setFormData((prev) => ({
-                                ...prev,
-                                isTimed: !prev.isTimed,
-                              }))
-                            }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.isTimed ? "bg-indigo-600" : "bg-slate-300"}`}
-                          >
-                            <span
-                              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isTimed ? "translate-x-6" : "translate-x-1"}`}
-                            />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Duration (mins)
-                        </label>
-                        <input
-                          type="number"
-                          name="duration"
-                          min={1}
-                          value={formData.duration}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              duration: parseInt(e.target.value) || 0,
-                            })
-                          }
-                          disabled={!formData.isTimed}
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                        />
-                      </div>
-                      {formData.examCategory === "practice" && (
-                        <div>
-                          <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                            Practice Type
-                          </label>
-                          <select
-                            name="examType"
-                            value={formData.examType}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                examType: e.target.value,
-                              })
-                            }
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                          >
-                            <option value="subject-wise">Subject-wise</option>
-                            <option value="mock">Full Mock</option>
-                          </select>
-                        </div>
-                      )}
-                      {formData.examCategory === "scheduled" && (
-                        <div>
-                          <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                            Date
-                          </label>
-                          <input
-                            type="datetime-local"
-                            name="date"
-                            value={formData.date}
-                            onChange={(e) =>
-                              setFormData({ ...formData, date: e.target.value })
-                            }
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                            required
-                          />
-                        </div>
-                      )}
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Number of Questions
-                        </label>
-                        <input
-                          type="number"
-                          name="totalQuestions"
-                          value={formData.totalQuestions}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              totalQuestions: parseInt(e.target.value) || 0,
-                            })
-                          }
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                          Total Marks
-                        </label>
-                        <input
-                          type="number"
-                          name="totalMarks"
-                          value={formData.totalMarks}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              totalMarks: parseInt(e.target.value) || 0,
-                            })
-                          }
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                          required
-                        />
-                      </div>
-
-                      <div className="col-span-2 bg-slate-50 p-4 md:p-6 rounded-2xl border border-slate-200 space-y-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div
-                              className={`p-2 rounded-lg ${formData.hasNegativeMarking ? "bg-indigo-100 text-indigo-600" : "bg-slate-200 text-slate-400"}`}
-                            >
-                              <AlertCircle className="w-5 h-5" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-slate-800">
-                                Negative Marking
-                              </p>
-                              <p className="text-xs text-slate-500 font-medium">
-                                Enable for competitive exam patterns
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setFormData((prev) => ({
-                                ...prev,
-                                hasNegativeMarking: !prev.hasNegativeMarking,
-                                negativeMarks: !prev.hasNegativeMarking ? 1 : 0,
-                              }))
-                            }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.hasNegativeMarking ? "bg-indigo-600" : "bg-slate-300"}`}
-                          >
-                            <span
-                              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.hasNegativeMarking ? "translate-x-6" : "translate-x-1"}`}
-                            />
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4 pt-2">
-                          <div>
-                            <label className="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-widest">
-                              Correct Answer Mark
-                            </label>
-                            <input
-                              type="number"
-                              step="0.1"
-                              value={formData.marksPerQuestion}
-                              onChange={(e) =>
-                                setFormData({
-                                  ...formData,
-                                  marksPerQuestion:
-                                    parseFloat(e.target.value) || 0,
-                                })
-                              }
-                              className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-widest">
-                              Wrong Answer Mark
-                            </label>
-                            <input
-                              type="number"
-                              step="0.1"
-                              disabled={!formData.hasNegativeMarking}
-                              value={formData.negativeMarks}
-                              onChange={(e) =>
-                                setFormData({
-                                  ...formData,
-                                  negativeMarks:
-                                    parseFloat(e.target.value) || 0,
-                                })
-                              }
-                              className={`w-full px-4 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold ${!formData.hasNegativeMarking ? "opacity-50 cursor-not-allowed" : ""}`}
-                            />
-                          </div>
-                        </div>
-
-                        {(() => {
-                          const totalAttend =
-                            formData.sections && formData.sections.length > 0
-                              ? formData.sections.reduce(
-                                  (acc, s) =>
-                                    acc + (parseInt(s.attendQuestions) || 0),
-                                  0,
-                                )
-                              : formData.totalQuestions;
-
-                          const hasMismatch =
-                            totalAttend * formData.marksPerQuestion !==
-                            formData.totalMarks;
-
-                          return (
-                            hasMismatch && (
-                              <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl flex items-center gap-2 text-[11px] font-bold text-amber-700 animate-pulse">
-                                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                                <span>
-                                  Calculation Mismatch: {totalAttend} Questions
-                                  to Attend × {formData.marksPerQuestion} Marks
-                                  = {totalAttend * formData.marksPerQuestion}{" "}
-                                  Total Marks. Please correct the fields.
-                                </span>
-                              </div>
-                            )
-                          );
-                        })()}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Sticky Footer for Step 1 */}
-                  <div className="p-4 md:p-8 border-t border-slate-50 bg-slate-50/50 flex gap-4 justify-end shrink-0 mt-4 rounded-b-[2rem]">
-                    <button
-                      type="button"
-                      onClick={handleSaveExamDraft}
-                      disabled={isSavingDraft}
-                      className="px-4 md:px-6 py-2.5 md:py-4 text-amber-600 font-bold border border-amber-200 rounded-xl hover:bg-amber-50 transition-all flex items-center justify-center gap-2"
-                    >
-                      {isSavingDraft ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                      ) : (
-                        <Save className="w-5 h-5" />
-                      )}
-                      Save Draft
-                    </button>
-                    <div className="w-full max-w-xs">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const totalAttend =
-                            formData.sections && formData.sections.length > 0
-                              ? formData.sections.reduce(
-                                  (acc, s) =>
-                                    acc + (parseInt(s.attendQuestions) || 0),
-                                  0,
-                                )
-                              : formData.totalQuestions;
-
-                          if (
-                            totalAttend * formData.marksPerQuestion !==
-                            formData.totalMarks
-                          ) {
-                            setStatus({
-                              type: "error",
-                              message: `Please correct the total marks calculation. Based on sections, students must attend ${totalAttend} questions.`,
-                            });
-                            return;
-                          }
-                          setCurrentStep(2);
-                        }}
-                        className="w-full py-2.5 md:py-4 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 flex items-center justify-center gap-2"
-                      >
-                        Next: Add Questions <ChevronRight className="w-5 h-5" />
-                      </button>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
-                    <div className="space-y-6">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-semibold text-slate-700">
-                          Exam Questions
-                        </h4>
-                        <button
-                          type="button"
-                          onClick={addQuestion}
-                          disabled={
-                            formData.questions.length >= formData.totalQuestions
-                          }
-                          className="flex items-center gap-2 text-indigo-600 font-bold text-sm bg-indigo-50 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <Plus className="w-4 h-4" /> Add Question
-                        </button>
-                      </div>
-
-                      {formData.sections && formData.sections.length > 0 && (
-                        <div className="flex flex-wrap gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200">
-                          {formData.sections.map((section) => {
-                            const sectionCount = formData.questions.filter(
-                              (q) => q.sectionName === section.name,
-                            ).length;
-                            return (
-                              <div
-                                key={section.name}
-                                className="flex flex-col gap-1 min-w-[120px]"
-                              >
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                  {section.name}
-                                </span>
-                                <div className="flex items-center gap-2">
-                                  <div className="h-1.5 flex-1 bg-slate-200 rounded-full overflow-hidden">
-                                    <div
-                                      className={`h-full transition-all duration-500 ${sectionCount > section.totalQuestions ? "bg-rose-500" : "bg-indigo-500"}`}
-                                      style={{
-                                        width: `${Math.min(100, (sectionCount / section.totalQuestions) * 100)}%`,
-                                      }}
-                                    ></div>
-                                  </div>
-                                  <span
-                                    className={`text-[10px] font-black ${sectionCount > section.totalQuestions ? "text-rose-600" : "text-slate-600"}`}
-                                  >
-                                    {sectionCount}/{section.totalQuestions}
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between gap-3">
-                        <h4 className="text-sm font-semibold text-slate-700">
-                          Draft Actions
-                        </h4>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={fetchDraftQuestions}
-                            disabled={isLoadingDrafts}
-                            className="px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50"
-                          >
-                            {isLoadingDrafts ? "Loading..." : "Refresh Drafts"}
-                          </button>
-                        </div>
-                      </div>
-                      <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 max-h-56 overflow-y-auto">
-                        {draftQuestions.length === 0 ? (
-                          <p className="text-xs text-slate-500">
-                            No drafts available for this classroom.
-                          </p>
-                        ) : (
-                          <ul className="space-y-2">
-                            {draftQuestions.map((draft) => (
-                              <li
-                                key={draft._id}
-                                className="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs text-slate-700 truncate">
-                                    {draft.questionText || "Untitled question"}
-                                  </span>
-                                  <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
-                                    Draft
-                                  </span>
-                                </div>
-                                <div className="flex gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleLoadDraftQuestion(draft)
-                                    }
-                                    className="text-[10px] text-cyan-600 font-bold rounded px-2 py-1 border border-cyan-200 hover:bg-cyan-50"
-                                  >
-                                    Load
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleDeleteDraftQuestion(draft._id)
-                                    }
-                                    className="text-[10px] text-rose-600 font-bold rounded px-2 py-1 border border-rose-200 hover:bg-rose-50"
-                                  >
-                                    Delete
-                                  </button>
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    </div>
-                    <div className="space-y-6">
-                      <div className="flex justify-between items-center">
-                        <h3 className="font-bold text-slate-800 uppercase tracking-wider text-sm">
-                          MCQ Questions ({formData.questions.length})
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={addQuestion}
-                          disabled={
-                            formData.questions.length >= formData.totalQuestions
-                          }
-                          className="flex items-center gap-2 text-indigo-600 font-bold text-sm bg-indigo-50 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <Plus className="w-4 h-4" /> Add Question
-                        </button>
-                      </div>
-
-                      <div className="space-y-6 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
-                        {formData.questions.map((q, qIndex) => (
-                          <div
-                            key={qIndex}
-                            className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4 relative group"
-                          >
-                            {formData.questions.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => removeQuestion(qIndex)}
-                                className="absolute top-4 right-4 p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                            <div className="flex gap-4 items-start">
-                              <div className="flex-1 space-y-3">
-                                <div className="flex items-center gap-4">
-                                  <div className="flex-1">
-                                    <label className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
-                                      Question {qIndex + 1}
-                                    </label>
-                                    <textarea
-                                      value={q.questionText}
-                                      onChange={(e) =>
-                                        handleQuestionChange(
-                                          qIndex,
-                                          "questionText",
-                                          e.target.value,
-                                        )
-                                      }
-                                      className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none min-h-[80px]"
-                                      placeholder="Enter question here..."
-                                      required
-                                    />
-                                  </div>
-                                  {formData.sections &&
-                                    formData.sections.length > 0 && (
-                                      <div className="w-40">
-                                        <label className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
-                                          Subject/Section
-                                        </label>
-                                        <select
-                                          value={q.sectionName}
-                                          onChange={(e) =>
-                                            handleQuestionChange(
-                                              qIndex,
-                                              "sectionName",
-                                              e.target.value,
-                                            )
-                                          }
-                                          className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-bold"
-                                          required
-                                        >
-                                          <option value="">
-                                            Select Section
-                                          </option>
-                                          {formData.sections.map((s) => (
-                                            <option key={s.name} value={s.name}>
-                                              {s.name}
-                                            </option>
-                                          ))}
-                                        </select>
-                                      </div>
-                                    )}
-                                </div>
-                              </div>
-                              <div className="w-32 flex flex-col items-center gap-2">
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                  Image
-                                </label>
-                                <div className="relative group/img w-full aspect-square bg-white border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center overflow-hidden">
-                                  {q.imageUrl ? (
-                                    <>
-                                      <img
-                                        src={q.imageUrl}
-                                        alt="Question"
-                                        className="w-full h-full object-cover"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleQuestionChange(
-                                            qIndex,
-                                            "imageUrl",
-                                            "",
-                                          )
-                                        }
-                                        className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center"
-                                      >
-                                        <Trash2 className="w-5 h-5 text-white" />
-                                      </button>
-                                    </>
-                                  ) : (
-                                    <label className="cursor-pointer flex flex-col items-center gap-1">
-                                      {uploadingImage === qIndex ? (
-                                        <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" />
-                                      ) : (
-                                        <>
-                                          <ImageIcon className="w-6 h-6 text-slate-400" />
-                                          <span className="text-[10px] font-bold text-slate-400">
-                                            UPLOAD
-                                          </span>
-                                        </>
-                                      )}
-                                      <input
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={(e) =>
-                                          handleImageUpload(
-                                            qIndex,
-                                            e.target.files[0],
-                                          )
-                                        }
-                                        disabled={uploadingImage === qIndex}
-                                      />
-                                    </label>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                              {q.options.map((option, oIndex) => (
-                                <div
-                                  key={oIndex}
-                                  className="flex flex-col gap-1"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <input
-                                      type="radio"
-                                      name={`correct-${qIndex}`}
-                                      checked={q.correctAnswer === oIndex}
-                                      onChange={() =>
-                                        handleQuestionChange(
-                                          qIndex,
-                                          "correctAnswer",
-                                          oIndex,
-                                        )
-                                      }
-                                      className="accent-indigo-600 w-4 h-4"
-                                    />
-                                    <input
-                                      value={option}
-                                      onChange={(e) =>
-                                        handleOptionChange(
-                                          qIndex,
-                                          oIndex,
-                                          e.target.value,
-                                        )
-                                      }
-                                      className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
-                                      placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
-                                      required
-                                    />
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            <div>
-                              <label className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
-                                Explanation (Optional)
-                              </label>
-                              <input
-                                value={q.explanation}
-                                onChange={(e) =>
-                                  handleQuestionChange(
-                                    qIndex,
-                                    "explanation",
-                                    e.target.value,
-                                  )
-                                }
-                                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
-                                placeholder="Explain why the answer is correct..."
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Sticky Footer for Step 2 */}
-                  <div className="p-4 md:p-8 border-t border-slate-50 bg-slate-50/50 flex gap-4 shrink-0 rounded-b-[2rem]">
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(1)}
-                      className="flex-1 py-2.5 md:py-3.5 text-slate-600 font-bold border border-slate-200 rounded-xl hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
-                    >
-                      <ChevronLeft className="w-5 h-5" /> Back
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSaveExamDraft}
-                      disabled={isSavingDraft}
-                      className="flex-1 py-2.5 md:py-3.5 text-amber-600 font-bold border border-amber-200 rounded-xl hover:bg-amber-50 transition-all flex items-center justify-center gap-2"
-                    >
-                      {isSavingDraft ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                      ) : (
-                        <Save className="w-5 h-5" />
-                      )}
-                      Save Progress
-                    </button>
-                    <button
-                      type="submit"
-                      className="flex-[2] py-2.5 md:py-3.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100"
-                    >
-                      {isEditing ? "Update & Publish" : "Create & Publish"}
-                    </button>
-                  </div>
-                </>
-              )}
-            </form>
-          </div>
-        </div>
-      )}
+      
 
       {/* Enter Results Modal */}
       {isResultModalOpen && (

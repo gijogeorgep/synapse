@@ -14,6 +14,7 @@ import AdminCreateUser from "./pages/Admin/users/CreateUser";
 import AdminAuth from "./pages/Admin/auth/AdminAuth";
 import AdminAnnouncements from "./pages/Admin/content/Announcements";
 import AdminExams from "./pages/Admin/exams/ExamsManagement";
+import AdminExamBuilder from "./pages/Admin/exams/ExamBuilder";
 import AdminPromotions from "./pages/Admin/promotions/Promotions";
 import AdminResources from "./pages/Admin/content/LibraryManagement";
 import AdminSettings from "./pages/Admin/settings/Settings";
@@ -76,6 +77,8 @@ function AppContent() {
               <Route path="/admin/classrooms/:id" element={<AdminClassroomDetails />} />
               <Route path="/admin/announcements" element={<AdminAnnouncements />} />
               <Route path="/admin/exams" element={<AdminExams />} />
+              <Route path="/admin/exams/create" element={<AdminExamBuilder />} />
+              <Route path="/admin/exams/edit/:id" element={<AdminExamBuilder />} />
               <Route path="/admin/reports" element={<AdminReports />} />
               <Route path="/admin/promotions" element={<AdminPromotions />} />
               <Route path="/admin/resources" element={<AdminResources />} />

@@ -170,6 +170,8 @@ export const getAssignments = (classroomId) =>
 export const getMyAssignments = () => apiClient("/assignments/my-assignments");
 export const createAssignment = (assignmentData) =>
   apiClient("/assignments", { method: "POST", body: assignmentData });
+export const updateAssignment = (assignmentId, assignmentData) =>
+  apiClient(`/assignments/${assignmentId}`, { method: "PUT", body: assignmentData });
 export const deleteAssignment = (assignmentId) =>
   apiClient(`/assignments/${assignmentId}`, { method: "DELETE" });
 export const getAssignmentSubmissions = (assignmentId) =>

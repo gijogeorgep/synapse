@@ -298,7 +298,46 @@ export const deleteAssignment = async (req, res) => {
     }
 };
 
-// @desc    View assignment attachment file inline via proxy
+// @desc    Update assignment details
+// @route   PUT /api/assignments/:id
+// @access  Private (Teacher/Admin)
+export const updateAssignment = async (req, res) => {
+    try {
+        const assignment = await Assignment.findById(req.params.id);
+        if (!assignment) {
+            return res.status(404).json({ message: "Assignment not found" });
+        }
+
+        const classroom = await Classroom.findById(assignment.classroom);
+        if (!classroom) {
+            return res.status(404).json({ message: "Classroom not found" });
+        }
+
+        const isTeacher = classroom.teachers.some(t => t.toString() === req.user._id.toString());
+        const isAdmin = ['admin', 'superadmin'].includes(req.user.role);
+        if (!isAdmin && !isTeacher) {
+            return res.status(403).json({ message: "Not authorized to edit this assignment" });
+        }
+
+        const { title, description, dueDate, maxPoints, attachments } = req.body;
+
+        if (title !== undefined) assignment.title = title;
+        if (description !== undefined) assignment.description = description;
+        if (dueDate !== undefined) assignment.dueDate = dueDate;
+        if (maxPoints !== undefined) {
+            const parsed = Number(maxPoints);
+            if (Number.isFinite(parsed) && parsed > 0) assignment.maxPoints = parsed;
+        }
+        if (attachments !== undefined) assignment.attachments = attachments;
+
+        const updated = await assignment.save();
+        res.status(200).json(updated);
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+
 // @route   GET /api/assignments/:id/attachments/:attachmentId/view
 // @access  Private
 export const viewAssignmentAttachment = async (req, res) => {

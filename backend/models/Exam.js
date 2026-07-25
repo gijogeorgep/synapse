@@ -51,6 +51,8 @@ const examSchema = new mongoose.Schema(
         name: String, // e.g., 'Physics', 'Chemistry', 'Botany', 'Zoology'
         totalQuestions: Number,
         attendQuestions: Number,
+        marksPerQuestion: Number,
+        negativeMarks: Number,
       },
     ],
     totalQuestions: {
@@ -81,6 +83,14 @@ const examSchema = new mongoose.Schema(
     isNeetPattern: {
       type: Boolean,
       default: false,
+    },
+    isNetPattern: {
+      type: Boolean,
+      default: false,
+    },
+    officialPattern: {
+      type: String,
+      default: "none",
     },
     status: {
       type: String,

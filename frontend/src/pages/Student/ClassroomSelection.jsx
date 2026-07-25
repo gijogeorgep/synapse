@@ -187,7 +187,11 @@ const ClassroomSelection = () => {
                             <div className="space-y-4 mb-8">
                                 <div className="flex items-center gap-3 text-slate-600">
                                     <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                                    <span className="text-sm">Real neet exam pattern</span>
+                                    <span className="text-sm">
+                                        {cls.programType === 'E-Zone'
+                                            ? `Real ${cls.className} exam pattern`
+                                            : 'Real exam pattern'}
+                                    </span>
                                 </div>
                                 <div className="flex items-center gap-3 text-slate-600">
                                     <CheckCircle2 className="w-5 h-5 text-emerald-500" />

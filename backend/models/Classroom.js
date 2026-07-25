@@ -58,7 +58,7 @@ const classroomSchema = mongoose.Schema(
         },
         type: {
             type: String,
-            enum: ["NEET", "JEE", "PSC", "Other"],
+            enum: ["NEET", "JEE", "PSC", "NET", "Other"],
             default: "Other",
         },
         isPublished: {

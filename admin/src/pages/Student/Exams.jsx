@@ -138,6 +138,8 @@ const StudentExams = () => {
                 setActiveSectionName(exam.sections[0].name);
             } else if (exam.isNeetPattern) {
                 setActiveSectionName("Physics"); // Fallback
+            } else if (exam.isNetPattern) {
+                setActiveSectionName("Part A"); // Fallback
             }
 
             // Request Fullscreen
@@ -957,6 +959,24 @@ const StudentExams = () => {
                                             <p className="text-sm font-black text-slate-900">{pendingExam.totalMarks}</p>
                                         </div>
                                     </div>
+
+                                    {/* ── Section Guidelines ── */}
+                                    {pendingExam.sections && pendingExam.sections.length > 0 && (
+                                        <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-inner">
+                                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Section Guidelines</h3>
+                                            <div className="space-y-2">
+                                                {pendingExam.sections.map((sec) => (
+                                                    <div key={sec.name} className="flex justify-between items-center text-xs font-bold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                                        <span>{sec.name}</span>
+                                                        <span className="text-slate-500 font-semibold">
+                                                            Attempt {sec.attendQuestions}/{sec.totalQuestions} qns
+                                                            {sec.marksPerQuestion !== undefined && sec.marksPerQuestion !== null && ` • +${sec.marksPerQuestion}/-${sec.negativeMarks} Marks`}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
 
                                     <div className="space-y-4 pt-2">
                                         <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-200 pb-2">Proctoring Rules</h3>

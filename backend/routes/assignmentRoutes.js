@@ -1,6 +1,7 @@
 import express from "express";
 import {
     createAssignment,
+    updateAssignment,
     getClassroomAssignments,
     submitAssignment,
     getAssignmentSubmissions,
@@ -18,6 +19,7 @@ router.use(protect);
 
 router.post("/", authorize('teacher', 'admin', 'superadmin'), createAssignment);
 router.delete("/:id", authorize('teacher', 'admin', 'superadmin'), deleteAssignment);
+router.put("/:id", authorize('teacher', 'admin', 'superadmin'), updateAssignment);
 router.get("/classroom/:classroomId", getClassroomAssignments);
 router.post("/:id/submit", submitAssignment);
 router.get("/:id/submissions", authorize('teacher', 'admin', 'superadmin'), getAssignmentSubmissions);

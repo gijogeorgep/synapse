@@ -168,7 +168,7 @@ export const enrollInClassroom = async (req, res) => {
             : classroom.className;  // Class 10, 11, etc. (falls back to 'G' prefix)
 
         const isGeneralId = user.uniqueId && user.uniqueId.startsWith("SSG");
-        const isSpecificProgram = ["NEET", "JEE", "PSC"].includes(classroom.className);
+        const isSpecificProgram = ["NEET", "JEE", "PSC", "NET"].includes(classroom.className);
 
         if (!user.uniqueId || (isGeneralId && isSpecificProgram)) {
             user.uniqueId = await generateUniqueId('student', programName);

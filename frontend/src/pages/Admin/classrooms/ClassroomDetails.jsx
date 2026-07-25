@@ -305,7 +305,7 @@ const AdminClassroomDetails = () => {
         </div>
     );
 
-    const isPublicBatch = ['NEET', 'JEE', 'PSC'].includes(classroom.type);
+    const isPublicBatch = ['NEET', 'JEE', 'PSC', 'NET'].includes(classroom.type);
 
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-7xl mx-auto p-4 md:p-8">

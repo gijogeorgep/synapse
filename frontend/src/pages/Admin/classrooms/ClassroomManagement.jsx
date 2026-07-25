@@ -25,7 +25,7 @@ const ClassroomManagement = () => {
     const SUBJECT_TAGS = {
         State: ['Social Science', 'Chemistry', 'Physics', 'Mathematics', 'Biology', 'English', 'Malayalam', 'Hindi'],
         CBSE: ['Mathematics', 'Science', 'Social Science', 'English', 'Hindi', 'Computer Science'],
-        'E-Zone': ['NEET', 'PSC', 'JEE']
+        'E-Zone': ['NEET', 'PSC', 'JEE', 'NET']
     };
 
     const [formData, setFormData] = useState({
@@ -330,8 +330,8 @@ const ClassroomManagement = () => {
                                 {editFormData.programType === 'E-Zone' ? (
                                     <div>
                                         <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-wider">Exam / Subject Type</label>
-                                        <div className="grid grid-cols-3 gap-2">
-                                            {['NEET', 'JEE', 'PSC'].map(exam => (
+                                        <div className="grid grid-cols-4 gap-2">
+                                            {['NEET', 'JEE', 'PSC', 'NET'].map(exam => (
                                                 <button
                                                     key={exam}
                                                     type="button"
@@ -491,8 +491,8 @@ const ClassroomManagement = () => {
                                 {formData.programType === 'E-Zone' ? (
                                     <div>
                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Exam / Subject Type</label>
-                                        <div className="grid grid-cols-3 gap-3">
-                                            {['NEET', 'JEE', 'PSC'].map(exam => (
+                                        <div className="grid grid-cols-4 gap-3">
+                                            {['NEET', 'JEE', 'PSC', 'NET'].map(exam => (
                                                 <button
                                                     key={exam}
                                                     type="button"

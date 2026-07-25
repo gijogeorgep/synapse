@@ -21,6 +21,8 @@ export const createExam = async (req, res) => {
     examType,
     classroom,
     status,
+    isNeetPattern,
+    isNetPattern,
   } = req.body;
 
   try {
@@ -37,6 +39,8 @@ export const createExam = async (req, res) => {
       examType: examType || "subject-wise",
       teacher: req.user._id,
       status: status || "published",
+      isNeetPattern: isNeetPattern || false,
+      isNetPattern: isNetPattern || false,
     });
 
     if (classroom) {
@@ -176,6 +180,9 @@ export const createExamWithQuestions = async (req, res) => {
     totalQuestions,
     status,
     sections,
+    isNeetPattern,
+    isNetPattern,
+    officialPattern,
   } = req.body;
 
   const isDraft = status === "draft";
@@ -215,22 +222,47 @@ export const createExamWithQuestions = async (req, res) => {
       }
     }
 
-    const mPerQ = parseFloat(marksPerQuestion) || 0;
+    let expectedTotalMarks = 0;
+    let hasSectionSpecificMarks = false;
+
+    if (sections && Array.isArray(sections) && sections.length > 0) {
+      hasSectionSpecificMarks = sections.some(
+        (s) => s.marksPerQuestion !== undefined && s.marksPerQuestion !== null
+      );
+      if (hasSectionSpecificMarks) {
+        expectedTotalMarks = sections.reduce(
+          (acc, s) =>
+            acc +
+            (parseInt(s.attendQuestions || s.totalQuestions || 0) *
+              parseFloat(s.marksPerQuestion || 0)),
+          0,
+        );
+      }
+    }
+
     const tMarks = parseFloat(totalMarks) || 0;
 
-    if (mPerQ <= 0 || tMarks <= 0) {
-      return res
-        .status(400)
-        .json({
+    if (hasSectionSpecificMarks) {
+      if (expectedTotalMarks !== tMarks) {
+        return res.status(400).json({
+          message: `Score mismatch: The sum of section marks (${expectedTotalMarks}) does not match the Total Marks (${tMarks}).`,
+        });
+      }
+    } else {
+      const mPerQ = parseFloat(marksPerQuestion) || 0;
+
+      if (mPerQ <= 0 || tMarks <= 0) {
+        return res.status(400).json({
           message:
             "Marks per question and Total marks must be greater than zero when publishing.",
         });
-    }
+      }
 
-    if (qCountForScoring * mPerQ !== tMarks) {
-      return res.status(400).json({
-        message: `Score mismatch: ${qCountForScoring} questions to attend × ${mPerQ} marks/question = ${qCountForScoring * mPerQ}, but Total Marks is ${tMarks}.`,
-      });
+      if (qCountForScoring * mPerQ !== tMarks) {
+        return res.status(400).json({
+          message: `Score mismatch: ${qCountForScoring} questions to attend × ${mPerQ} marks/question = ${qCountForScoring * mPerQ}, but Total Marks is ${tMarks}.`,
+        });
+      }
     }
 
     if (examCategory !== "practice" && !date) {
@@ -306,6 +338,9 @@ export const createExamWithQuestions = async (req, res) => {
       teacher: req.user._id,
       status: status || "published",
       sections: sections || [],
+      isNeetPattern: isNeetPattern || false,
+      isNetPattern: isNetPattern || false,
+      officialPattern: officialPattern || "none",
     });
 
     const questionsWithExamId = normalizedQuestions.map((question) => ({
@@ -631,9 +666,6 @@ export const submitExam = async (req, res) => {
       return res.status(404).json({ message: "Exam or questions not found" });
     }
 
-    const marksPerQ = exam.marksPerQuestion ?? 1;
-    const negMarks = exam.negativeMarks ?? 0;
-
     let score = 0;
     const processedAnswers = answers.map((ans) => {
       const question = questions.find(
@@ -643,6 +675,23 @@ export const submitExam = async (req, res) => {
         question && question.correctAnswer === ans.selectedOption;
       const isAttempted =
         ans.selectedOption !== null && ans.selectedOption !== undefined;
+
+      let marksPerQ = exam.marksPerQuestion ?? 1;
+      let negMarks = exam.negativeMarks ?? 0;
+
+      if (question && question.sectionName && exam.sections && exam.sections.length > 0) {
+        const questionSection = exam.sections.find(
+          (sec) => sec.name === question.sectionName
+        );
+        if (questionSection) {
+          if (questionSection.marksPerQuestion !== undefined && questionSection.marksPerQuestion !== null) {
+            marksPerQ = questionSection.marksPerQuestion;
+          }
+          if (questionSection.negativeMarks !== undefined && questionSection.negativeMarks !== null) {
+            negMarks = questionSection.negativeMarks;
+          }
+        }
+      }
 
       if (isCorrect) {
         score += marksPerQ;
@@ -808,6 +857,9 @@ export const updateExam = async (req, res) => {
       negativeMarks,
       status,
       sections,
+      isNeetPattern,
+      isNetPattern,
+      officialPattern,
     } = req.body;
     const exam = await Exam.findById(req.params.id);
 
@@ -861,18 +913,46 @@ export const updateExam = async (req, res) => {
         }
       }
 
-      const mPerQ = parseFloat(
-        marksPerQuestion !== undefined
-          ? marksPerQuestion
-          : exam.marksPerQuestion,
-      );
+      let expectedTotalMarks = 0;
+      let hasSectionSpecificMarks = false;
+
+      if (currentSections && Array.isArray(currentSections) && currentSections.length > 0) {
+        hasSectionSpecificMarks = currentSections.some(
+          (s) => s.marksPerQuestion !== undefined && s.marksPerQuestion !== null
+        );
+        if (hasSectionSpecificMarks) {
+          expectedTotalMarks = currentSections.reduce(
+            (acc, s) =>
+              acc +
+              (parseInt(s.attendQuestions || s.totalQuestions || 0) *
+                parseFloat(s.marksPerQuestion || 0)),
+            0,
+          );
+        }
+      }
+
       const tMarks = parseFloat(totalMarks || exam.totalMarks);
 
-      if (qCountForScoring * mPerQ !== tMarks) {
-        return res.status(400).json({
-          message: `Score mismatch: ${qCountForScoring} questions to attend × ${mPerQ} marks/question = ${qCountForScoring * mPerQ}, but Total Marks is ${tMarks}.`,
-        });
+      if (hasSectionSpecificMarks) {
+        if (expectedTotalMarks !== tMarks) {
+          return res.status(400).json({
+            message: `Score mismatch: The sum of section marks (${expectedTotalMarks}) does not match the Total Marks (${tMarks}).`,
+          });
+        }
+      } else {
+        const mPerQ = parseFloat(
+          marksPerQuestion !== undefined
+            ? marksPerQuestion
+            : exam.marksPerQuestion,
+        );
+
+        if (qCountForScoring * mPerQ !== tMarks) {
+          return res.status(400).json({
+            message: `Score mismatch: ${qCountForScoring} questions to attend × ${mPerQ} marks/question = ${qCountForScoring * mPerQ}, but Total Marks is ${tMarks}.`,
+          });
+        }
       }
+
       // If timer is enabled for this update, ensure duration is present
       if ((isTimed !== undefined ? isTimed : exam.isTimed) && !duration) {
         return res
@@ -931,6 +1011,12 @@ export const updateExam = async (req, res) => {
         : exam.negativeMarks;
     exam.status = status || exam.status;
     exam.sections = sections || exam.sections;
+    exam.isNeetPattern =
+      isNeetPattern !== undefined ? isNeetPattern : exam.isNeetPattern;
+    exam.isNetPattern =
+      isNetPattern !== undefined ? isNetPattern : exam.isNetPattern;
+    exam.officialPattern =
+      officialPattern !== undefined ? officialPattern : exam.officialPattern || "none";
 
     const updatedExam = await exam.save();
 

@@ -1,17 +1,17 @@
-import React from "react";
+import React, { useState, useEffect, useCallback, createContext, useContext } from "react";
 import { loginUser, registerUser } from "../api/authService";
 import { toast } from "react-hot-toast";
 
-const AuthContext = React.createContext();
+const AuthContext = createContext();
 
 console.log("[AUTH_DEBUG] Loading AuthContext.jsx module");
 
 export const AuthProvider = ({ children }) => {
     console.log("[AUTH_DEBUG] Rendering AuthProvider");
-    const [user, setUser] = React.useState(null);
-    const [loading, setLoading] = React.useState(true);
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const initAuth = () => {
             try {
                 const savedUser = localStorage.getItem("userInfo");
@@ -26,9 +26,9 @@ export const AuthProvider = ({ children }) => {
         };
         initAuth();
     }, []);
-    const [sessionInvalidated, setSessionInvalidated] = React.useState(false);
+    const [sessionInvalidated, setSessionInvalidated] = useState(false);
 
-    const logout = React.useCallback(async ({ invalidated = false } = {}) => {
+    const logout = useCallback(async ({ invalidated = false } = {}) => {
         // Call backend to clear sessionToken from DB (best effort)
         if (user?.token && !invalidated) {
             try {
@@ -143,7 +143,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    React.useEffect(() => {
+    useEffect(() => {
         // Listen for "Session Invalidated" from API client (Single Active Session)
         const handleSessionInvalidated = (e) => {
             console.warn("[AUTH_CONTEXT] Session invalidated detected from API client.");
@@ -173,4 +173,4 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
-export const useAuth = () => React.useContext(AuthContext);
+export const useAuth = () => useContext(AuthContext);
