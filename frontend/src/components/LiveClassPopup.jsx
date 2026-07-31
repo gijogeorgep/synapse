@@ -396,24 +396,49 @@ const LiveClassPopup = () => {
                                 ) : (
                                     /* --- STEP 2: UNREGISTERED USER PROMPT (EMAIL & PHONE) --- */
                                     <div className="space-y-4">
-                                        <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
-                                            <div>
-                                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-100 border border-cyan-200 text-cyan-800 text-[10px] font-bold uppercase tracking-wider mb-1">
-                                                    <Sparkles className="w-3 h-3 text-cyan-600" />
-                                                    Quick Access Form
-                                                </div>
-                                                <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">
-                                                    Enter Details to Join Stream
-                                                </h3>
+                                        <div className="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                                            <div className="min-w-0 flex-1 pr-2">
+                                                <span className="text-[9px] font-black uppercase tracking-widest text-teal-600 block mb-0.5">Joining Live Class</span>
+                                                <h4 className="font-extrabold text-xs text-slate-900 truncate">{liveClass.title}</h4>
+                                                {(liveClass.scheduledDate || liveClass.scheduledTime) ? (
+                                                    <p className="text-[10px] text-slate-500 font-semibold mt-0.5 flex items-center gap-1">
+                                                        <Clock className="w-3 h-3 text-teal-600" />
+                                                        {liveClass.scheduledDate ? new Date(liveClass.scheduledDate).toLocaleDateString() : ""}
+                                                        {liveClass.scheduledDate && liveClass.scheduledTime ? " @ " : ""}
+                                                        {liveClass.scheduledTime || ""}
+                                                    </p>
+                                                ) : (
+                                                    liveClass.scheduledTimeText && (
+                                                        <p className="text-[10px] text-slate-500 font-semibold mt-0.5 flex items-center gap-1">
+                                                            <Clock className="w-3 h-3 text-teal-600" />
+                                                            {liveClass.scheduledTimeText}
+                                                        </p>
+                                                    )
+                                                )}
                                             </div>
                                             <button
+                                                type="button"
                                                 onClick={() => setShowRegisterForm(false)}
-                                                className="p-1.5 rounded-lg bg-slate-200/80 text-slate-700 hover:bg-slate-300 transition-all text-xs font-bold flex items-center gap-1 shrink-0"
+                                                className="px-2.5 py-1.5 rounded-xl bg-slate-200/80 text-slate-700 hover:bg-slate-300 transition-all text-[11px] font-bold flex items-center gap-1 shrink-0"
                                                 title="Back to class info"
                                             >
                                                 <ArrowLeft className="w-3.5 h-3.5" />
                                                 Back
                                             </button>
+                                        </div>
+
+                                        {/* Class Details summary inside step 2 */}
+                                        <div className="px-1 space-y-1.5 border-b border-slate-100 pb-3">
+                                            {liveClass.description && (
+                                                <p className="text-[11px] text-slate-600 leading-relaxed font-medium line-clamp-2">
+                                                    {liveClass.description}
+                                                </p>
+                                            )}
+                                            {liveClass.teacherName && (
+                                                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                                                    🎓 Host: <span className="text-slate-800">{liveClass.teacherName}</span> {liveClass.teacherSubject && `• ${liveClass.teacherSubject}`}
+                                                </p>
+                                            )}
                                         </div>
 
                                         {formError && (
