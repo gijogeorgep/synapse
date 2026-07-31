@@ -275,3 +275,10 @@ export const submitCareerApplication = (formData) =>
     body: formData,
     headers: null,
   });
+
+// Live Class Service
+export const getActiveLiveClass = () => apiClient("/live-class/active");
+export const recordLiveClassAttendee = (attendeeData) =>
+  apiClient("/live-class/attendee", { method: "POST", body: attendeeData });
+
+

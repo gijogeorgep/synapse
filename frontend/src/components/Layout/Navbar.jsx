@@ -84,7 +84,7 @@ const Navbar = () => {
 
     return (
         <>
-            <header className="fixed top-0 left-0 z-50 w-full">
+            <header className="fixed top-0 left-0 z-[120] w-full">
                 <div className="absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-b from-cyan-100/35 via-white/10 to-transparent blur-2xl" />
                 <div className="relative h-20 w-full border-b border-white/35 bg-white/14 px-4 shadow-[0_18px_60px_rgba(14,116,144,0.16)] backdrop-blur-2xl supports-[backdrop-filter]:bg-white/12 md:h-24 md:px-8">
                     <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.5),rgba(255,255,255,0.14)_42%,rgba(14,165,233,0.08)_100%)]" />

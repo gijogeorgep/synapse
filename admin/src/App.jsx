@@ -33,6 +33,7 @@ import PublicForm from "./pages/Public/EnquiryForm/PublicForm";
 import LessonTracker from "./pages/Teacher/LessonTracker"; // Shared component
 import Notifications from "./pages/Notifications/Notifications";
 import CareersManagement from "./pages/Admin/careers/CareersManagement";
+import LiveClassManagement from "./pages/Admin/liveclass/LiveClassManagement";
 import { useAuth } from "./context/AuthContext";
 
 function RouteSeo() {
@@ -96,6 +97,7 @@ function AppContent() {
               <Route path="/admin/payments" element={<AdminPayments />} />
               <Route path="/admin/lesson-tracker" element={<LessonTracker />} />
               <Route path="/admin/careers" element={<CareersManagement />} />
+              <Route path="/admin/live-class" element={<LiveClassManagement />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/profile" element={<AdminProfile />} />
               <Route path="/notifications" element={<Notifications />} />

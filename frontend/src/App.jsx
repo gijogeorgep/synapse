@@ -22,6 +22,7 @@ import Contact from "./components/Contact";
 import FAQ from "./components/FAQ";
 import Testimonials from "./components/Testimonials";
 import PromotionBanner from "./components/PromotionBanner";
+import LiveClassPopup from "./components/LiveClassPopup";
 import AboutPage from "./pages/AboutPage";
 import MaintenancePage from "./pages/MaintenancePage";
 import NotFound from "./pages/NotFound";
@@ -312,6 +313,7 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <RouteSeo />
+      <LiveClassPopup />
       {showNavbar && <Navbar />}
       {showFloatingWhatsApp && <FloatingWhatsApp />}
       <div className={`flex-1 ${showNavbar ? "mt-20 md:mt-24" : ""}`}>

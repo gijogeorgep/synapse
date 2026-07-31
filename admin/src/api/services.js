@@ -308,3 +308,26 @@ export const updateApplicationStatus = (id, statusData) =>
   apiClient(`/careers/admin/applications/${id}`, { method: "PATCH", body: statusData });
 export const deleteApplication = (id) =>
   apiClient(`/careers/admin/applications/${id}`, { method: "DELETE" });
+
+// Live Class Services & Multi-link management
+export const getAdminLiveClass = () => apiClient("/live-class/admin");
+export const getAdminLiveClasses = () => apiClient("/live-class/admin/all");
+export const createAdminLiveClass = (data) =>
+  apiClient("/live-class/admin/create", { method: "POST", body: data });
+export const updateAdminLiveClassById = (id, data) =>
+  apiClient(`/live-class/admin/${id}`, { method: "PUT", body: data });
+export const toggleAdminLiveClassById = (id, isActive) =>
+  apiClient(`/live-class/admin/${id}/toggle`, { method: "PATCH", body: { isActive } });
+export const deleteAdminLiveClassById = (id) =>
+  apiClient(`/live-class/admin/${id}`, { method: "DELETE" });
+export const updateAdminLiveClass = (liveClassData) =>
+  apiClient("/live-class/admin", { method: "PUT", body: liveClassData });
+export const toggleAdminLiveClass = (isActive) =>
+  apiClient("/live-class/admin/toggle", { method: "PATCH", body: { isActive } });
+
+// Live Class Attendees Leads
+export const getAdminLiveClassAttendees = () => apiClient("/live-class/admin/attendees");
+export const updateAdminLiveClassAttendee = (id, data) =>
+  apiClient(`/live-class/admin/attendees/${id}`, { method: "PATCH", body: data });
+export const deleteAdminLiveClassAttendee = (id) =>
+  apiClient(`/live-class/admin/attendees/${id}`, { method: "DELETE" });

@@ -25,6 +25,7 @@ import {
     FileSpreadsheet,
     Calendar,
     Briefcase,
+    Video,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -61,6 +62,7 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
             { name: "Enquiry Forms", icon: FileText, path: "/admin/enquiry" },
             { name: "Lesson Tracker", icon: FileSpreadsheet, path: "/admin/lesson-tracker" },
             { name: "Careers", icon: Briefcase, path: "/admin/careers" },
+            { name: "Live Class", icon: Video, path: "/admin/live-class" },
         ],
         superadmin: [
             { name: "Dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
@@ -81,6 +83,7 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
             { name: "Enquiry Forms", icon: FileText, path: "/admin/enquiry" },
             { name: "Lesson Tracker", icon: FileSpreadsheet, path: "/admin/lesson-tracker" },
             { name: "Careers", icon: Briefcase, path: "/admin/careers" },
+            { name: "Live Class", icon: Video, path: "/admin/live-class" },
         ],
     };
 

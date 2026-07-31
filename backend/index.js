@@ -28,6 +28,7 @@ import eventRoutes from "./routes/eventRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import careerRoutes from "./routes/careerRoutes.js";
+import liveClassRoutes from "./routes/liveClassRoutes.js";
 
 dotenv.config();
 
@@ -99,6 +100,7 @@ app.use("/api/events", eventRoutes);
 app.use("/api/enquiry", enquiryRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/careers", careerRoutes);
+app.use("/api/live-class", liveClassRoutes);
 
 app.use("/api/sitemap", sitemapRoutes);
 app.use("/", sitemapRoutes); // Allow /sitemap.xml at root level
