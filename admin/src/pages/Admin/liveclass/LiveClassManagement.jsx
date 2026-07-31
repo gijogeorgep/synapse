@@ -36,13 +36,15 @@ import {
     uploadImage,
     getAdminLiveClassAttendees,
     updateAdminLiveClassAttendee,
-    deleteAdminLiveClassAttendee
+    deleteAdminLiveClassAttendee,
+    getAdminClassrooms
 } from "../../../api/services";
 
 const LiveClassManagement = () => {
     const [activeTab, setActiveTab] = useState("classes"); // "classes" | "attendees"
     const [classes, setClasses] = useState([]);
     const [attendees, setAttendees] = useState([]);
+    const [allClassrooms, setAllClassrooms] = useState([]); // All admin classrooms
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState({ show: false, message: "", type: "success" });
@@ -63,8 +65,11 @@ const LiveClassManagement = () => {
         bannerImageUrl: "",
         badgeText: "LIVE CLASS NOW",
         scheduledTimeText: "Live Stream Active",
+        scheduledDate: "",
+        scheduledTime: "",
         isActive: false,
-        isScrollBannerActive: true
+        isScrollBannerActive: true,
+        linkedClassrooms: [] // Array of classroom IDs
     };
 
     const [formData, setFormData] = useState(initialFormData);
@@ -80,13 +85,15 @@ const LiveClassManagement = () => {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [classesData, attendeesData] = await Promise.all([
+            const [classesData, attendeesData, classroomsData] = await Promise.all([
                 getAdminLiveClasses().catch(() => []),
-                getAdminLiveClassAttendees().catch(() => [])
+                getAdminLiveClassAttendees().catch(() => []),
+                getAdminClassrooms().catch(() => [])
             ]);
             
             setClasses(Array.isArray(classesData) ? classesData : []);
             setAttendees(Array.isArray(attendeesData) ? attendeesData : []);
+            setAllClassrooms(Array.isArray(classroomsData) ? classroomsData : []);
         } catch (error) {
             console.error("Failed to load live class data:", error);
             showToast("Failed to load live class records", "error");
@@ -121,8 +128,13 @@ const LiveClassManagement = () => {
             bannerImageUrl: cls.bannerImageUrl || "",
             badgeText: cls.badgeText || "LIVE CLASS NOW",
             scheduledTimeText: cls.scheduledTimeText || "Live Stream Active",
+            scheduledDate: cls.scheduledDate ? cls.scheduledDate.substring(0, 10) : "",
+            scheduledTime: cls.scheduledTime || "",
             isActive: !!cls.isActive,
-            isScrollBannerActive: cls.isScrollBannerActive !== undefined ? !!cls.isScrollBannerActive : true
+            isScrollBannerActive: cls.isScrollBannerActive !== undefined ? !!cls.isScrollBannerActive : true,
+            linkedClassrooms: Array.isArray(cls.linkedClassrooms)
+                ? cls.linkedClassrooms.map(c => typeof c === 'object' ? c._id : c)
+                : []
         });
         setShowClassModal(true);
     };
@@ -490,6 +502,18 @@ const LiveClassManagement = () => {
                                             </p>
                                         </div>
 
+                                        {/* Scheduled Date & Time */}
+                                        {(cls.scheduledDate || cls.scheduledTime) && (
+                                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/60 px-3 py-1.5 rounded-lg">
+                                                <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                                <span>
+                                                    {cls.scheduledDate ? new Date(cls.scheduledDate).toLocaleDateString() : ""}
+                                                    {cls.scheduledDate && cls.scheduledTime ? " @ " : ""}
+                                                    {cls.scheduledTime || ""}
+                                                </span>
+                                            </div>
+                                        )}
+
                                         <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs text-slate-600">
                                             <span className="truncate max-w-[180px] font-mono">{cls.meetingLink}</span>
                                             <div className="flex items-center gap-1.5 shrink-0">
@@ -511,6 +535,23 @@ const LiveClassManagement = () => {
                                                 </a>
                                             </div>
                                         </div>
+
+                                        {/* Linked Classrooms */}
+                                        {cls.linkedClassrooms && cls.linkedClassrooms.length > 0 && (
+                                            <div className="pt-2">
+                                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Linked Classrooms</p>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {cls.linkedClassrooms.map((cr) => (
+                                                        <span
+                                                            key={typeof cr === 'object' ? cr._id : cr}
+                                                            className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded-lg border border-indigo-100"
+                                                        >
+                                                            {typeof cr === 'object' ? `${cr.name} (${cr.className})` : cr}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Toggle Active Switch Footer */}
@@ -763,6 +804,34 @@ const LiveClassManagement = () => {
                                 />
                             </div>
 
+                            {/* Scheduled Date and Time */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Scheduled Date
+                                    </label>
+                                    <input
+                                        type="date"
+                                        name="scheduledDate"
+                                        value={formData.scheduledDate}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Scheduled Time
+                                    </label>
+                                    <input
+                                        type="time"
+                                        name="scheduledTime"
+                                        value={formData.scheduledTime}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                </div>
+                            </div>
+
                             {/* Teacher Grid */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -871,6 +940,61 @@ const LiveClassManagement = () => {
                                     <label htmlFor="isScrollBannerCheckbox" className="text-xs font-bold text-slate-800 cursor-pointer">
                                         Show floating poster banner when students scroll down the page
                                     </label>
+                                </div>
+                            </div>
+
+                            {/* ─── Link to Specific Classrooms ─── */}
+                            <div className="pt-4 border-t border-slate-100 space-y-3">
+                                <div>
+                                    <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-0.5">
+                                        🏫 Link to Specific Classrooms (Optional)
+                                    </label>
+                                    <p className="text-[11px] text-slate-500 mb-3">
+                                        If selected, the live link will appear only in those classrooms for enrolled students &amp; teachers. Leave empty to show only on the public homepage.
+                                    </p>
+                                    {allClassrooms.length === 0 ? (
+                                        <p className="text-xs text-slate-400 italic">No classrooms found. Create classrooms first.</p>
+                                    ) : (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1 border border-slate-200 rounded-2xl p-3 bg-slate-50">
+                                            {allClassrooms.map((cr) => {
+                                                const isSelected = formData.linkedClassrooms.includes(cr._id);
+                                                return (
+                                                    <label
+                                                        key={cr._id}
+                                                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                                                            isSelected
+                                                                ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
+                                                                : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/30'
+                                                        }`}
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={isSelected}
+                                                            onChange={(e) => {
+                                                                const checked = e.target.checked;
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    linkedClassrooms: checked
+                                                                        ? [...prev.linkedClassrooms, cr._id]
+                                                                        : prev.linkedClassrooms.filter(id => id !== cr._id)
+                                                                }));
+                                                            }}
+                                                            className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0"
+                                                        />
+                                                        <span className="text-xs font-bold truncate">
+                                                            {cr.name}
+                                                            <span className="font-normal text-[10px] ml-1 opacity-70">Class {cr.className} • {cr.board}</span>
+                                                        </span>
+                                                    </label>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                    {formData.linkedClassrooms.length > 0 && (
+                                        <p className="text-[11px] text-indigo-600 font-bold mt-2">
+                                            ✓ {formData.linkedClassrooms.length} classroom{formData.linkedClassrooms.length > 1 ? 's' : ''} selected
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 

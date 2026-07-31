@@ -36,7 +36,16 @@ const getOrCreateSingletonLiveClass = async () => {
  */
 router.get("/active", async (req, res) => {
     try {
-        const liveClasses = await LiveClass.find({ isActive: true }).sort({ updatedAt: -1 });
+        const liveClasses = await LiveClass.find({ 
+            isActive: true,
+            $or: [
+                { linkedClassrooms: { $exists: false } },
+                { linkedClassrooms: { $size: 0 } },
+                { linkedClassrooms: null }
+            ]
+        })
+            .populate('linkedClassrooms', 'name className board programType')
+            .sort({ updatedAt: -1 });
         if (liveClasses && liveClasses.length > 0) {
             return res.json({
                 active: true,
@@ -91,7 +100,9 @@ router.post("/attendee", async (req, res) => {
 router.get("/admin/all", protect, authorize("admin", "superadmin"), async (req, res) => {
     try {
         await getOrCreateSingletonLiveClass();
-        const liveClasses = await LiveClass.find({}).sort({ createdAt: -1 });
+        const liveClasses = await LiveClass.find({})
+            .populate('linkedClassrooms', 'name className board programType')
+            .sort({ createdAt: -1 });
         res.json(liveClasses);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -129,8 +140,11 @@ router.post("/admin/create", protect, authorize("admin", "superadmin"), async (r
             bannerImageUrl,
             badgeText,
             scheduledTimeText,
+            scheduledDate,
+            scheduledTime,
             isActive,
-            isScrollBannerActive
+            isScrollBannerActive,
+            linkedClassrooms
         } = req.body;
 
         if (!title || !meetingLink) {
@@ -147,11 +161,15 @@ router.post("/admin/create", protect, authorize("admin", "superadmin"), async (r
             bannerImageUrl: bannerImageUrl || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1000",
             badgeText: badgeText || "LIVE CLASS NOW",
             scheduledTimeText: scheduledTimeText || "Live Stream Active",
+            scheduledDate: scheduledDate || null,
+            scheduledTime: scheduledTime || "",
             isActive: Boolean(isActive),
-            isScrollBannerActive: isScrollBannerActive !== undefined ? Boolean(isScrollBannerActive) : true
+            isScrollBannerActive: isScrollBannerActive !== undefined ? Boolean(isScrollBannerActive) : true,
+            linkedClassrooms: Array.isArray(linkedClassrooms) ? linkedClassrooms : []
         });
 
-        res.status(201).json(newClass);
+        const populated = await newClass.populate('linkedClassrooms', 'name className board programType');
+        res.status(201).json(populated);
     } catch (error) {
         res.status(400).json({ message: error.message });
     }
@@ -179,8 +197,11 @@ router.put("/admin/:id", protect, authorize("admin", "superadmin"), async (req, 
             bannerImageUrl,
             badgeText,
             scheduledTimeText,
+            scheduledDate,
+            scheduledTime,
             isActive,
-            isScrollBannerActive
+            isScrollBannerActive,
+            linkedClassrooms
         } = req.body;
 
         if (title !== undefined) liveClass.title = title;
@@ -192,10 +213,14 @@ router.put("/admin/:id", protect, authorize("admin", "superadmin"), async (req, 
         if (bannerImageUrl !== undefined) liveClass.bannerImageUrl = bannerImageUrl;
         if (badgeText !== undefined) liveClass.badgeText = badgeText;
         if (scheduledTimeText !== undefined) liveClass.scheduledTimeText = scheduledTimeText;
+        if (scheduledDate !== undefined) liveClass.scheduledDate = scheduledDate || null;
+        if (scheduledTime !== undefined) liveClass.scheduledTime = scheduledTime || "";
         if (isActive !== undefined) liveClass.isActive = Boolean(isActive);
         if (isScrollBannerActive !== undefined) liveClass.isScrollBannerActive = Boolean(isScrollBannerActive);
+        if (linkedClassrooms !== undefined) liveClass.linkedClassrooms = Array.isArray(linkedClassrooms) ? linkedClassrooms : [];
 
         const updated = await liveClass.save();
+        await updated.populate('linkedClassrooms', 'name className board programType');
         res.json(updated);
     } catch (error) {
         res.status(400).json({ message: error.message });
@@ -221,6 +246,8 @@ router.put("/admin", protect, authorize("admin", "superadmin"), async (req, res)
             bannerImageUrl,
             badgeText,
             scheduledTimeText,
+            scheduledDate,
+            scheduledTime,
             isActive
         } = req.body;
 
@@ -233,6 +260,8 @@ router.put("/admin", protect, authorize("admin", "superadmin"), async (req, res)
         if (bannerImageUrl !== undefined) liveClass.bannerImageUrl = bannerImageUrl;
         if (badgeText !== undefined) liveClass.badgeText = badgeText;
         if (scheduledTimeText !== undefined) liveClass.scheduledTimeText = scheduledTimeText;
+        if (scheduledDate !== undefined) liveClass.scheduledDate = scheduledDate || null;
+        if (scheduledTime !== undefined) liveClass.scheduledTime = scheduledTime || "";
         if (isActive !== undefined) liveClass.isActive = isActive;
 
         const updated = await liveClass.save();
@@ -302,6 +331,34 @@ router.delete("/admin/:id", protect, authorize("admin", "superadmin"), async (re
         res.json({ message: "Live Class deleted successfully" });
     } catch (error) {
         res.status(400).json({ message: error.message });
+    }
+});
+
+/**
+ * @desc    Get active live class(es) for a specific classroom (for students/teachers)
+ * @route   GET /api/live-class/classroom/:classroomId
+ * @access  Private
+ */
+router.get("/classroom/:classroomId", protect, async (req, res) => {
+    try {
+        const { classroomId } = req.params;
+        // Find active live classes that are linked to this classroom
+        const liveClasses = await LiveClass.find({
+            isActive: true,
+            linkedClassrooms: classroomId
+        }).populate('linkedClassrooms', 'name className board programType').sort({ updatedAt: -1 });
+
+        if (liveClasses && liveClasses.length > 0) {
+            return res.json({
+                active: true,
+                count: liveClasses.length,
+                liveClasses,
+                liveClass: liveClasses[0]
+            });
+        }
+        res.json({ active: false, count: 0, liveClasses: [], liveClass: null });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
 });
 

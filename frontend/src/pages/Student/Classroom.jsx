@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Video, ExternalLink, BookOpen, ArrowLeft, FileText, Clock, PlayCircle, Award, Download, Upload, Loader2, CheckCircle2, Calendar, X, TrendingUp, ClipboardCheck, Eye, FileSpreadsheet } from "lucide-react";
-import { getExams, getExamsBySpecificClassroom, getMyResults, getMaterials, getAssignments, submitHomework, uploadFile, getClassroomRank } from "../../api/services";
+import { Video, ExternalLink, BookOpen, ArrowLeft, FileText, Clock, PlayCircle, Award, Download, Upload, Loader2, CheckCircle2, Calendar, X, TrendingUp, ClipboardCheck, Eye, FileSpreadsheet, Radio } from "lucide-react";
+import { getExams, getExamsBySpecificClassroom, getMyResults, getMaterials, getAssignments, submitHomework, uploadFile, getClassroomRank, getClassroomLiveClass } from "../../api/services";
 import apiClient, { getApiUrl } from "../../api/apiClient";
 import { toast } from "react-hot-toast";
 // import ClassroomAIChat from "../../components/ClassroomAIChat";
@@ -37,6 +37,10 @@ const StudentClassroom = () => {
   const [lessonReports, setLessonReports] = useState([]);
   const [loadingLessons, setLoadingLessons] = useState(true);
 
+  // Live class state for this specific classroom
+  const [classroomLiveClass, setClassroomLiveClass] = useState(null);
+  const [liveClassLoading, setLiveClassLoading] = useState(false);
+
   useEffect(() => {
     const fetchLessonReports = async () => {
       if (!classroom?.name) return;
@@ -52,6 +56,31 @@ const StudentClassroom = () => {
     };
     fetchLessonReports();
   }, [classroom]);
+
+  // Fetch live class linked to this classroom
+  useEffect(() => {
+    const fetchClassroomLiveClass = async () => {
+      if (!classroom?._id) return;
+      try {
+        setLiveClassLoading(true);
+        const data = await getClassroomLiveClass(classroom._id);
+        if (data?.active && data?.liveClass) {
+          setClassroomLiveClass(data.liveClass);
+        } else {
+          setClassroomLiveClass(null);
+        }
+      } catch (error) {
+        console.error("Error fetching classroom live class:", error);
+        setClassroomLiveClass(null);
+      } finally {
+        setLiveClassLoading(false);
+      }
+    };
+    fetchClassroomLiveClass();
+    // Poll every 60 seconds to auto-detect when live class goes active
+    const interval = setInterval(fetchClassroomLiveClass, 60000);
+    return () => clearInterval(interval);
+  }, [classroom?._id]);
 
   // Calculate classroom lesson stats
   const classTotalHours = useMemo(() => {
@@ -274,6 +303,76 @@ const StudentClassroom = () => {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-cyan-700"><ArrowLeft className="w-4 h-4" />Back to dashboard</button>
+
+      {/* ── Live Class Banner (Classroom-linked) ── */}
+      {classroomLiveClass && (
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 p-5 md:p-6 text-white shadow-xl shadow-red-500/30 border border-red-500/20 animate-in fade-in slide-in-from-top-2 duration-500">
+          {/* Animated glow blobs */}
+          <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-24 -mt-24 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-1/4 w-32 h-32 bg-white/5 rounded-full -mb-16 blur-2xl pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {/* Pulsing live dot */}
+              <div className="relative shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center border border-white/20 backdrop-blur-sm">
+                  <Radio className="w-6 h-6 text-white" />
+                </div>
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-white flex items-center justify-center">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping absolute" />
+                  <span className="w-2 h-2 rounded-full bg-red-600 relative" />
+                </span>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="px-2 py-0.5 bg-white/20 rounded-full text-[10px] font-black uppercase tracking-widest backdrop-blur-sm border border-white/20">
+                    {classroomLiveClass.badgeText || 'LIVE NOW'}
+                  </span>
+                </div>
+                <h3 className="text-lg font-extrabold leading-tight">{classroomLiveClass.title}</h3>
+                {classroomLiveClass.teacherName && (
+                  <p className="text-red-100 text-sm mt-0.5">
+                    🎓 {classroomLiveClass.teacherName}
+                    {classroomLiveClass.teacherSubject && ` • ${classroomLiveClass.teacherSubject}`}
+                  </p>
+                )}
+                {(classroomLiveClass.scheduledDate || classroomLiveClass.scheduledTime) && (
+                  <p className="text-red-200 text-xs font-semibold mt-1">
+                    📅 {classroomLiveClass.scheduledDate ? new Date(classroomLiveClass.scheduledDate).toLocaleDateString() : ""}
+                    {classroomLiveClass.scheduledDate && classroomLiveClass.scheduledTime ? " @ " : ""}
+                    {classroomLiveClass.scheduledTime || ""}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              onClick={async () => {
+                try {
+                  await recordLiveClassAttendee({
+                    name: user?.name || "Student User",
+                    email: user?.email || "",
+                    phoneNumber: user?.phoneNumber || "Registered Student",
+                    liveClassId: classroomLiveClass._id,
+                    liveClassTitle: classroomLiveClass.title || "Live Session"
+                  });
+                } catch (err) {
+                  console.error("Failed to record classroom live class attendee:", err);
+                }
+                let link = classroomLiveClass.meetingLink || "https://meet.google.com";
+                if (!link.startsWith("http://") && !link.startsWith("https://")) {
+                  link = `https://${link}`;
+                }
+                window.open(link, "_blank", "noopener,noreferrer");
+              }}
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-red-700 font-extrabold text-sm shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all shrink-0"
+            >
+              <Video className="w-5 h-5" />
+              Join Live Class
+              <ExternalLink className="w-4 h-4 opacity-60" />
+            </button>
+          </div>
+        </div>
+      )}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold text-cyan-600 uppercase tracking-[0.16em] mb-1">Online classroom</p>

@@ -278,6 +278,7 @@ export const submitCareerApplication = (formData) =>
 
 // Live Class Service
 export const getActiveLiveClass = () => apiClient("/live-class/active");
+export const getClassroomLiveClass = (classroomId) => apiClient(`/live-class/classroom/${classroomId}`);
 export const recordLiveClassAttendee = (attendeeData) =>
   apiClient("/live-class/attendee", { method: "POST", body: attendeeData });
 

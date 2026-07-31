@@ -44,6 +44,12 @@ const liveClassSchema = new mongoose.Schema({
         type: String,
         default: 'Live Stream Active'
     },
+    scheduledDate: {
+        type: Date
+    },
+    scheduledTime: {
+        type: String
+    },
     isActive: {
         type: Boolean,
         default: false
@@ -51,7 +57,13 @@ const liveClassSchema = new mongoose.Schema({
     isScrollBannerActive: {
         type: Boolean,
         default: true
-    }
+    },
+    linkedClassrooms: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Classroom'
+        }
+    ]
 }, {
     timestamps: true
 });

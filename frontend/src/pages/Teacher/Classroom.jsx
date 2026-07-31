@@ -21,7 +21,8 @@ import {
     Trash2,
     X,
     BookOpen,
-    Download
+    Download,
+    Radio
 } from "lucide-react";
 import { 
     updateClassroomResources, 
@@ -31,7 +32,8 @@ import {
     getAssignmentSubmissions, 
     gradeHomework,
     deleteAssignment,
-    deleteClassroomResource
+    deleteClassroomResource,
+    getClassroomLiveClass
 } from "../../api/services";
 import apiClient, { getApiUrl } from "../../api/apiClient";
 
@@ -100,6 +102,9 @@ const TeacherClassroom = () => {
     const [lessonReports, setLessonReports] = useState([]);
     const [loadingLessons, setLoadingLessons] = useState(true);
 
+    // Live class state for this specific classroom
+    const [classroomLiveClass, setClassroomLiveClass] = useState(null);
+
     useEffect(() => {
         const fetchLessonReports = async () => {
             if (!classroom?.name) return;
@@ -115,6 +120,27 @@ const TeacherClassroom = () => {
         };
         fetchLessonReports();
     }, [classroom]);
+
+    // Fetch live class linked to this classroom
+    useEffect(() => {
+        const fetchClassroomLiveClass = async () => {
+            if (!classroom?._id) return;
+            try {
+                const data = await getClassroomLiveClass(classroom._id);
+                if (data?.active && data?.liveClass) {
+                    setClassroomLiveClass(data.liveClass);
+                } else {
+                    setClassroomLiveClass(null);
+                }
+            } catch (error) {
+                console.error("Error fetching classroom live class:", error);
+                setClassroomLiveClass(null);
+            }
+        };
+        fetchClassroomLiveClass();
+        const interval = setInterval(fetchClassroomLiveClass, 60000);
+        return () => clearInterval(interval);
+    }, [classroom?._id]);
 
     // Calculate classroom lesson stats
     let classTotalMinutes = 0;
@@ -391,6 +417,58 @@ const TeacherClassroom = () => {
                 <ArrowLeft className="w-4 h-4" />
                 Back to classrooms
             </button>
+
+            {/* ── Live Class Banner (Classroom-linked) ── */}
+            {classroomLiveClass && (
+                <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 p-5 md:p-6 text-white shadow-xl shadow-red-500/30 border border-red-500/20 animate-in fade-in duration-500">
+                    <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-24 -mt-24 blur-3xl pointer-events-none" />
+                    <div className="absolute bottom-0 left-1/4 w-32 h-32 bg-white/5 rounded-full -mb-16 blur-2xl pointer-events-none" />
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                            <div className="relative shrink-0">
+                                <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center border border-white/20 backdrop-blur-sm">
+                                    <Radio className="w-6 h-6 text-white" />
+                                </div>
+                                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-white flex items-center justify-center">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping absolute" />
+                                    <span className="w-2 h-2 rounded-full bg-red-600 relative" />
+                                </span>
+                            </div>
+                            <div>
+                                <div className="flex items-center gap-2 mb-0.5">
+                                    <span className="px-2 py-0.5 bg-white/20 rounded-full text-[10px] font-black uppercase tracking-widest backdrop-blur-sm border border-white/20">
+                                        {classroomLiveClass.badgeText || 'LIVE NOW'}
+                                    </span>
+                                </div>
+                                <h3 className="text-lg font-extrabold leading-tight">{classroomLiveClass.title}</h3>
+                                {classroomLiveClass.teacherName && (
+                                    <p className="text-red-100 text-sm mt-0.5">
+                                        🎓 {classroomLiveClass.teacherName}
+                                        {classroomLiveClass.teacherSubject && ` • ${classroomLiveClass.teacherSubject}`}
+                                    </p>
+                                )}
+                                {(classroomLiveClass.scheduledDate || classroomLiveClass.scheduledTime) && (
+                                    <p className="text-red-200 text-xs font-semibold mt-1">
+                                        📅 {classroomLiveClass.scheduledDate ? new Date(classroomLiveClass.scheduledDate).toLocaleDateString() : ""}
+                                        {classroomLiveClass.scheduledDate && classroomLiveClass.scheduledTime ? " @ " : ""}
+                                        {classroomLiveClass.scheduledTime || ""}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                        <a
+                            href={classroomLiveClass.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-red-700 font-extrabold text-sm shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all shrink-0"
+                        >
+                            <Video className="w-5 h-5" />
+                            Join Live Class
+                            <ExternalLink className="w-4 h-4 opacity-60" />
+                        </a>
+                    </div>
+                </div>
+            )}
 
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>

@@ -15,23 +15,43 @@ const LiveClassPopup = () => {
 
     // Registration Form State for Guest/Outside Users
     const [showRegisterForm, setShowRegisterForm] = useState(false);
-    const [guestData, setGuestData] = useState({
-        name: "",
-        email: "",
-        phoneNumber: ""
+    const [guestData, setGuestData] = useState(() => {
+        try {
+            const savedGuest = localStorage.getItem("liveclass_guest_registered");
+            if (savedGuest) {
+                const parsed = JSON.parse(savedGuest);
+                return {
+                    name: parsed.name || "",
+                    email: parsed.email || "",
+                    phoneNumber: parsed.phoneNumber || ""
+                };
+            }
+        } catch (_) {}
+        return {
+            name: "",
+            email: "",
+            phoneNumber: ""
+        };
     });
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState("");
+
+    useEffect(() => {
+        if (user) {
+            setGuestData({
+                name: user.name || "",
+                email: user.email || "",
+                phoneNumber: user.phoneNumber || ""
+            });
+        }
+    }, [user]);
 
     const liveClass = liveClasses[selectedClassIndex] || liveClasses[0] || null;
 
     const [hasTriggeredOnScroll, setHasTriggeredOnScroll] = useState(false);
 
-    // Check if user is logged in as a registered account or previously submitted guest details
-    const isAlreadyRegistered = Boolean(
-        (user && (user.email || user._id)) || 
-        localStorage.getItem("liveclass_guest_registered")
-    );
+    // Keep it false or unused so we always present the details prompt to capture attendance/verification info
+    const isAlreadyRegistered = false;
 
     useEffect(() => {
         let isMounted = true;
@@ -332,10 +352,15 @@ const LiveClassPopup = () => {
                                         </div>
 
                                         {/* Schedule info */}
-                                        {liveClass.scheduledTimeText && (
+                                        {(liveClass.scheduledDate || liveClass.scheduledTime || liveClass.scheduledTimeText) && (
                                             <div className="flex items-center gap-2 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-3 py-1.5 rounded-lg">
                                                 <Clock className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                                                <span>{liveClass.scheduledTimeText}</span>
+                                                <span>
+                                                    {liveClass.scheduledDate ? new Date(liveClass.scheduledDate).toLocaleDateString() : ""}
+                                                    {liveClass.scheduledDate && liveClass.scheduledTime ? " @ " : ""}
+                                                    {liveClass.scheduledTime ? liveClass.scheduledTime : ""}
+                                                    {(!liveClass.scheduledDate && !liveClass.scheduledTime) ? liveClass.scheduledTimeText : ""}
+                                                </span>
                                             </div>
                                         )}
 
