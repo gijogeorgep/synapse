@@ -316,14 +316,6 @@ const Exams = () => {
                     <div className="w-10 h-10 border-4 border-cyan-600 border-t-transparent rounded-full animate-spin"></div>
                 </div>
             ) : exams.length === 0 ? (
-                </button>
-            </header>
-
-            {loading ? (
-                <div className="flex justify-center py-20">
-                    <div className="w-10 h-10 border-4 border-cyan-600 border-t-transparent rounded-full animate-spin"></div>
-                </div>
-            ) : exams.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-slate-100 p-16 text-center shadow-sm">
                     <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
                         <FileText className="w-10 h-10 text-slate-300" />
