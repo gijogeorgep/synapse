@@ -97,6 +97,10 @@ const examSchema = new mongoose.Schema(
       enum: ["draft", "published"],
       default: "draft",
     },
+    showAnswerKey: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,

@@ -5,6 +5,7 @@ import {
     PlusCircle,
     FileText,
     Trash2,
+    Edit2,
     ChevronLeft,
     Clock,
     Plus,
@@ -13,7 +14,7 @@ import {
     X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { getExamsBySpecificClassroom, createBulkExam, deleteExam, getExamDetails, getTeacherClassrooms } from "../../api/services";
+import { getExamsBySpecificClassroom, createBulkExam, updateBulkExam, deleteExam, getExamDetails, getTeacherClassrooms } from "../../api/services";
 
 const Exams = () => {
     const { user } = useAuth();
@@ -23,6 +24,8 @@ const Exams = () => {
     const [classrooms, setClassrooms] = useState([]);
     const [loading, setLoading] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editingExamId, setEditingExamId] = useState(null);
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [detailsTab, setDetailsTab] = useState("questions"); // 'questions' | 'results'
     const [selectedExamDetails, setSelectedExamDetails] = useState(null);
@@ -41,20 +44,37 @@ const Exams = () => {
         marksPerQuestion: 1,
         hasNegativeMarking: false,
         negativeMarks: 0,
+        showAnswerKey: true,
         questions: [
             { questionText: "", options: ["", "", "", ""], correctAnswer: 0 },
         ],
     });
 
     const openCreateModal = () => {
+        setIsEditing(false);
+        setEditingExamId(null);
         const firstSubject = selectedClassroom?.subjects?.[0] || "";
-        setFormData((prev) => ({
-            ...prev,
-            subject: prev.subject || firstSubject,
-        }));
+        setFormData({
+            title: "",
+            subject: firstSubject,
+            description: "",
+            duration: 30,
+            date: "",
+            examType: "subject-wise",
+            totalMarks: 20,
+            totalQuestions: 20,
+            marksPerQuestion: 1,
+            hasNegativeMarking: false,
+            negativeMarks: 0,
+            showAnswerKey: true,
+            questions: [
+                { questionText: "", options: ["", "", "", ""], correctAnswer: 0 },
+            ],
+        });
         setShowCreateModal(true);
     };
 
+    // Fetch teacher classrooms on mount
     useEffect(() => {
         const fetchClassrooms = async () => {
             try {
@@ -118,6 +138,38 @@ const Exams = () => {
         setFormData({ ...formData, questions: newQuestions });
     };
 
+    const handleEditExam = async (exam) => {
+        setIsEditing(true);
+        setEditingExamId(exam._id);
+        try {
+            const details = await getExamDetails(exam._id);
+            setFormData({
+                title: details.title || exam.title || "",
+                subject: details.subject || exam.subject || "",
+                description: details.description || exam.description || "",
+                duration: details.duration || exam.duration || 30,
+                date: details.date ? new Date(details.date).toISOString().slice(0, 16) : "",
+                examType: details.examType || "subject-wise",
+                totalMarks: details.totalMarks || 20,
+                totalQuestions: details.totalQuestions || details.questions?.length || 20,
+                marksPerQuestion: details.marksPerQuestion || 1,
+                hasNegativeMarking: (details.negativeMarks || 0) > 0,
+                negativeMarks: details.negativeMarks || 0,
+                showAnswerKey: details.showAnswerKey !== undefined ? details.showAnswerKey : true,
+                questions: Array.isArray(details.questions) && details.questions.length > 0
+                    ? details.questions.map(q => ({
+                        questionText: q.questionText || "",
+                        options: Array.isArray(q.options) && q.options.length === 4 ? q.options : ["", "", "", ""],
+                        correctAnswer: q.correctAnswer || 0,
+                    }))
+                    : [{ questionText: "", options: ["", "", "", ""], correctAnswer: 0 }],
+            });
+            setShowCreateModal(true);
+        } catch (error) {
+            toast.error("Could not load exam details for editing.");
+        }
+    };
+
     const handleCreateExam = async (e) => {
         e.preventDefault();
 
@@ -136,35 +188,31 @@ const Exams = () => {
         }
 
         try {
-            await createBulkExam({
-                ...formData,
-                status: "published",
-                subject: formData.subject || selectedClassroom?.subjects?.[0] || "General",
-                classLevel: selectedClassroom?.className || "10",
-                classroom: selectedClassroom?._id,
-                negativeMarks: formData.hasNegativeMarking ? formData.negativeMarks : 0,
-            });
-            setShowCreateModal(false);
-            setFormData({
-                title: "",
-                subject: "",
-                description: "",
-                duration: 30,
-                date: "",
-                examType: "subject-wise",
-                totalMarks: 20,
-                totalQuestions: 20,
-                marksPerQuestion: 1,
-                hasNegativeMarking: false,
-                negativeMarks: 0,
-                questions: [
-                    { questionText: "", options: ["", "", "", ""], correctAnswer: 0 },
-                ],
-            });
-            fetchExams(selectedClassroom._id);
-            toast.success("Exam created and published!");
+            if (isEditing && editingExamId) {
+                await updateBulkExam(editingExamId, {
+                    ...formData,
+                    negativeMarks: formData.hasNegativeMarking ? formData.negativeMarks : 0,
+                });
+                setShowCreateModal(false);
+                setIsEditing(false);
+                setEditingExamId(null);
+                fetchExams(selectedClassroom._id);
+                toast.success("Exam updated successfully!");
+            } else {
+                await createBulkExam({
+                    ...formData,
+                    status: "published",
+                    subject: formData.subject || selectedClassroom?.subjects?.[0] || "General",
+                    classLevel: selectedClassroom?.className || "10",
+                    classroom: selectedClassroom?._id,
+                    negativeMarks: formData.hasNegativeMarking ? formData.negativeMarks : 0,
+                });
+                setShowCreateModal(false);
+                fetchExams(selectedClassroom._id);
+                toast.success("Exam created and published!");
+            }
         } catch (error) {
-            toast.error(error.message || "Failed to create exam");
+            toast.error(error.message || "Failed to save exam");
         }
     };
 
@@ -189,6 +237,7 @@ const Exams = () => {
         try {
             await deleteExam(examId);
             fetchExams(selectedClassroom._id);
+            toast.success("Exam deleted successfully");
         } catch (error) {
             toast.error("Error deleting exam: " + (error.message || error));
         }
@@ -267,6 +316,14 @@ const Exams = () => {
                     <div className="w-10 h-10 border-4 border-cyan-600 border-t-transparent rounded-full animate-spin"></div>
                 </div>
             ) : exams.length === 0 ? (
+                </button>
+            </header>
+
+            {loading ? (
+                <div className="flex justify-center py-20">
+                    <div className="w-10 h-10 border-4 border-cyan-600 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            ) : exams.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-slate-100 p-16 text-center shadow-sm">
                     <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
                         <FileText className="w-10 h-10 text-slate-300" />
@@ -292,8 +349,16 @@ const Exams = () => {
                                         {exam.isActive ? 'Active' : 'Archived'}
                                     </span>
                                     <button
+                                        onClick={() => handleEditExam(exam)}
+                                        className="p-2 text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 rounded-xl transition-all"
+                                        title="Edit Exam"
+                                    >
+                                        <Edit2 className="w-4 h-4" />
+                                    </button>
+                                    <button
                                         onClick={() => handleDeleteExam(exam._id)}
                                         className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                                        title="Delete Exam"
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
@@ -325,13 +390,13 @@ const Exams = () => {
                 </div>
             )}
 
-            {/* Create Exam Modal */}
+            {/* Create / Edit Exam Modal */}
             {showCreateModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
                     <div className="bg-white w-full max-w-4xl max-h-[90vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                         <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                             <div>
-                                <h2 className="text-2xl font-bold text-slate-900">Create New Exam</h2>
+                                <h2 className="text-2xl font-bold text-slate-900">{isEditing ? "Edit Exam" : "Create New Exam"}</h2>
                                 <p className="text-slate-500 text-sm">{selectedClassroom?.name} - Class {selectedClassroom?.className}</p>
                             </div>
                             <button
@@ -417,7 +482,7 @@ const Exams = () => {
                             {/* Marking Config */}
                             <div>
                                 <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Marking Configuration</h3>
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Questions</label>
                                         <input
@@ -458,38 +523,27 @@ const Exams = () => {
                                             >
                                                 <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200 ${formData.hasNegativeMarking ? 'left-5' : 'left-0.5'}`} />
                                             </button>
-                                            <span className="text-xs font-semibold text-slate-500">{formData.hasNegativeMarking ? 'On' : 'Off'}</span>
-                                        </div>
-                                        {formData.hasNegativeMarking && (
-                                            <input
-                                                type="number" step="0.25" min="0"
-                                                className="w-full px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 focus:ring-2 focus:ring-rose-300 outline-none text-sm mt-1"
-                                                placeholder="Deduction per wrong (e.g. 1)"
-                                                value={formData.negativeMarks}
-                                                onChange={(e) => setFormData({...formData, negativeMarks: e.target.value})}
-                                            />
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Live Validation Panel */}
-                                {formData.totalQuestions > 0 && formData.marksPerQuestion > 0 && (() => {
-                                    const maxScore = parseInt(formData.totalQuestions) * parseFloat(formData.marksPerQuestion);
-                                    const tm = parseFloat(formData.totalMarks);
-                                    const isOk = maxScore >= tm;
-                                    return (
-                                        <div className={`mt-3 flex items-center gap-3 px-4 py-2.5 rounded-xl border text-xs font-medium ${
-                                            isOk ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'
-                                        }`}>
-                                            {isOk ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-                                            <span>
-                                                {formData.totalQuestions} Qs × {formData.marksPerQuestion} mark = <strong>{maxScore} max score</strong>
-                                                {formData.hasNegativeMarking && ` · −${formData.negativeMarks} per wrong`}
-                                                {isOk ? ` ≥ ${tm} Total Marks ✓` : ` — exceeds ${tm} Total Marks. Adjust values.`}
+                                            <span className="text-sm font-semibold text-slate-600">
+                                                {formData.hasNegativeMarking ? 'Enabled (-1)' : 'Disabled'}
                                             </span>
                                         </div>
-                                    );
-                                })()}
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Answer Key</label>
+                                        <div className="flex items-center gap-3 pt-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => setFormData({...formData, showAnswerKey: !formData.showAnswerKey})}
+                                                className={`relative w-10 h-5 rounded-full transition-colors duration-200 focus:outline-none ${formData.showAnswerKey ? 'bg-cyan-600' : 'bg-slate-300'}`}
+                                            >
+                                                <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200 ${formData.showAnswerKey ? 'left-5' : 'left-0.5'}`} />
+                                            </button>
+                                            <span className="text-sm font-semibold text-slate-600">
+                                                {formData.showAnswerKey ? 'Visible' : 'Hidden'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <hr className="border-slate-100" />
@@ -497,31 +551,31 @@ const Exams = () => {
                             {/* Questions Section */}
                             <div className="space-y-6">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-xl font-bold text-slate-900">Questions ({formData.questions.length}/{formData.totalQuestions})</h3>
+                                    <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider">
+                                        Questions ({formData.questions.length} / {formData.totalQuestions})
+                                    </h3>
                                     <button
                                         type="button"
                                         onClick={handleAddQuestion}
-                                        className="flex items-center text-cyan-600 font-bold hover:text-cyan-700"
+                                        className="flex items-center space-x-2 text-sm text-cyan-600 font-bold hover:underline"
                                     >
-                                        <Plus className="w-5 h-5 mr-1" />
-                                        Add Question
+                                        <Plus className="w-4 h-4" />
+                                        <span>Add Question</span>
                                     </button>
                                 </div>
 
                                 {formData.questions.map((q, qIndex) => (
-                                    <div key={qIndex} className="p-6 rounded-3xl border border-slate-100 bg-slate-50/50 space-y-4">
-                                        <div className="flex justify-between items-start gap-4">
-                                            <div className="flex-1 space-y-2">
-                                                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Question {qIndex + 1}</label>
-                                                <input
-                                                    type="text"
-                                                    required
-                                                    className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-white focus:ring-4 focus:ring-cyan-50 focus:border-cyan-200 outline-none transition-all"
-                                                    placeholder="Enter your question here..."
-                                                    value={q.questionText}
-                                                    onChange={(e) => handleQuestionUpdate(qIndex, "questionText", e.target.value)}
-                                                />
-                                            </div>
+                                    <div key={qIndex} className="p-6 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-4">
+                                        <div className="flex items-center justify-between gap-4">
+                                            <span className="font-bold text-slate-700 text-sm">Q{qIndex + 1}</span>
+                                            <input
+                                                type="text"
+                                                required
+                                                className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-white focus:ring-4 focus:ring-cyan-50 focus:border-cyan-200 outline-none transition-all text-sm"
+                                                placeholder="Enter your question here..."
+                                                value={q.questionText}
+                                                onChange={(e) => handleQuestionUpdate(qIndex, "questionText", e.target.value)}
+                                            />
                                             {formData.questions.length > 1 && (
                                                 <button
                                                     type="button"
@@ -571,19 +625,21 @@ const Exams = () => {
                                 onClick={handleCreateExam}
                                 className="px-10 py-3 rounded-full bg-cyan-600 text-white font-bold shadow-lg shadow-cyan-600/20 hover:bg-cyan-700 hover:scale-105 transition-all"
                             >
-                                Create & Publish
+                                {isEditing ? "Update Exam" : "Create & Publish"}
                             </button>
                         </div>
                     </div>
                 </div>
             )}
+
             {/* Exam Details Modal */}
             {showDetailsModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
                     <div className="bg-white w-full max-w-4xl max-h-[90vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                         <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                             <div>
-                                <h2 className="text-2xl font-bold text-slate-900">Exam Details</h2>
+                                <h2 className="text-2xl font-bold text-slate-900">{isEditing ? "Edit Exam" : "Create New Exam"}</h2>
+                                <p className="text-slate-500 text-sm">{selectedClassroom?.name} - Class {selectedClassroom?.className}</p>
                                 <div className="flex items-center gap-4 mt-2">
                                     <p className="text-slate-500 text-sm">Review questions or track student performance.</p>
                                     <div className="flex items-center p-1 bg-slate-100 rounded-xl w-fit">

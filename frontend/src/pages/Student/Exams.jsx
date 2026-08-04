@@ -624,8 +624,13 @@ const StudentExams = () => {
                                             <p className="text-sm font-bold text-slate-900">
                                                 {result.exam.title}
                                             </p>
-                                            <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
-                                                {result.exam?.subject || 'General'} • {new Date(result.createdAt).toLocaleDateString()}
+                                            <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider flex items-center gap-2">
+                                                <span>{result.exam?.subject || 'General'} • {new Date(result.createdAt).toLocaleDateString()}</span>
+                                                {result.exam?.showAnswerKey === false && (
+                                                    <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-bold">
+                                                        Answer Key Hidden
+                                                    </span>
+                                                )}
                                             </p>
                                         </div>
                                         <div className="flex items-center gap-3">

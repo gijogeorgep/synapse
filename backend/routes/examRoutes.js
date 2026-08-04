@@ -17,6 +17,7 @@ import {
     updateExam,
     transferExam,
     getExamResults,
+    resetStudentResult,
 } from "../controllers/examController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
@@ -49,6 +50,7 @@ router.delete("/questions/:id", protect, authorize("teacher", "admin", "superadm
 
 router.post("/:id/submit", protect, submitExam);
 router.get("/:id/results", protect, getExamResults);
+router.delete("/:id/results/:studentId", protect, authorize("teacher", "admin", "superadmin"), resetStudentResult);
 
 
 export default router;

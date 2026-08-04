@@ -19,6 +19,8 @@ export const transferExam = (examId, transferData) =>
   apiClient(`/exams/${examId}/transfer`, { method: "POST", body: transferData });
 export const getExamDetails = (examId) => apiClient(`/exams/${examId}`);
 export const getMyResults = () => apiClient("/exams/my-results");
+export const resetStudentResult = (examId, studentId) =>
+  apiClient(`/exams/${examId}/results/${studentId}`, { method: "DELETE" });
 export const deleteExam = (examId) =>
   apiClient(`/exams/${examId}`, { method: "DELETE" });
 

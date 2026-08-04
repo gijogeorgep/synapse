@@ -23,6 +23,7 @@ export const createExam = async (req, res) => {
     status,
     isNeetPattern,
     isNetPattern,
+    showAnswerKey,
   } = req.body;
 
   try {
@@ -41,6 +42,7 @@ export const createExam = async (req, res) => {
       status: status || "published",
       isNeetPattern: isNeetPattern || false,
       isNetPattern: isNetPattern || false,
+      showAnswerKey: showAnswerKey !== undefined ? showAnswerKey : true,
     });
 
     if (classroom) {
@@ -183,6 +185,7 @@ export const createExamWithQuestions = async (req, res) => {
     isNeetPattern,
     isNetPattern,
     officialPattern,
+    showAnswerKey,
   } = req.body;
 
   const isDraft = status === "draft";
@@ -341,6 +344,7 @@ export const createExamWithQuestions = async (req, res) => {
       isNeetPattern: isNeetPattern || false,
       isNetPattern: isNetPattern || false,
       officialPattern: officialPattern || "none",
+      showAnswerKey: showAnswerKey !== undefined ? showAnswerKey : true,
     });
 
     const questionsWithExamId = normalizedQuestions.map((question) => ({
@@ -614,13 +618,16 @@ export const getExamQuestions = async (req, res) => {
 
     const questions = await Question.find(query);
 
-    // Security: If student, check if they have submitted or if exam is over
+    // Security: If student, check if they have submitted and if showAnswerKey is allowed by Admin
     if (req.user.role === "student") {
+      const exam = await Exam.findById(req.params.id);
       const hasSubmitted = await Result.findOne({
         exam: req.params.id,
         student: req.user._id,
       });
-      if (!hasSubmitted) {
+
+      // Strip answer keys if student hasn't submitted OR if admin disabled answer keys (showAnswerKey === false)
+      if (!hasSubmitted || (exam && exam.showAnswerKey === false)) {
         // Return questions without correct answers and explanations
         const strippedQuestions = questions.map((q) => ({
           _id: q._id,
@@ -860,6 +867,7 @@ export const updateExam = async (req, res) => {
       isNeetPattern,
       isNetPattern,
       officialPattern,
+      showAnswerKey,
     } = req.body;
     const exam = await Exam.findById(req.params.id);
 
@@ -1017,6 +1025,8 @@ export const updateExam = async (req, res) => {
       isNetPattern !== undefined ? isNetPattern : exam.isNetPattern;
     exam.officialPattern =
       officialPattern !== undefined ? officialPattern : exam.officialPattern || "none";
+    exam.showAnswerKey =
+      showAnswerKey !== undefined ? showAnswerKey : exam.showAnswerKey;
 
     const updatedExam = await exam.save();
 
@@ -1088,7 +1098,7 @@ export const getExamDetails = async (req, res) => {
 export const getMyResults = async (req, res) => {
   try {
     const results = await Result.find({ student: req.user._id })
-      .populate("exam", "title subject duration date totalMarks totalQuestions marksPerQuestion")
+      .populate("exam", "title subject duration date totalMarks totalQuestions marksPerQuestion showAnswerKey")
       .sort("-createdAt");
     res.json(results);
   } catch (error) {
@@ -1158,3 +1168,25 @@ export const submitResults = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+// @desc    Reset student exam result (Allow student to re-appear)
+// @route   DELETE /api/exams/:id/results/:studentId
+// @access  Private (Teacher/Admin)
+export const resetStudentResult = async (req, res) => {
+  const { id: examId, studentId } = req.params;
+  try {
+    const deletedResult = await Result.findOneAndDelete({
+      exam: examId,
+      student: studentId,
+    });
+
+    if (!deletedResult) {
+      return res.status(404).json({ message: "Exam result for this student was not found." });
+    }
+
+    res.json({ message: "Student exam result reset successfully. The student can now re-appear for this exam." });
+  } catch (error) {
+    res.status(500).json({ message: error.message || "Failed to reset student exam result." });
+  }
+};
+

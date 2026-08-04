@@ -24,6 +24,7 @@ import {
   Edit2,
   Save,
   Copy,
+  RotateCcw,
 } from "lucide-react";
 import {
   createBulkExam,
@@ -41,6 +42,7 @@ import {
   updateQuestion,
   publishQuestion,
   deleteQuestion,
+  resetStudentResult,
 } from "../../../api/services";
 
 const ExamsManagement = () => {
@@ -652,6 +654,31 @@ const ExamsManagement = () => {
     }
   };
 
+  const handleResetStudentResult = async (examId, studentId, studentName) => {
+    if (
+      !window.confirm(
+        `Allow ${studentName || "student"} to re-appear for this exam?\n\nThis will clear their previous score and submission, allowing them to take the exam again.`,
+      )
+    )
+      return;
+
+    try {
+      await resetStudentResult(examId, studentId);
+      setStatus({
+        type: "success",
+        message: `Exam submission reset for ${studentName || "student"}. They can now re-take the exam.`,
+      });
+      fetchExamDetails(examId);
+    } catch (error) {
+      console.error("Error resetting student result:", error);
+      setStatus({
+        type: "error",
+        message:
+          error.response?.data?.message || "Failed to reset student result.",
+      });
+    }
+  };
+
   const handleOptionChange = (qIndex, oIndex, value) => {
     const newQuestions = [...formData.questions];
     newQuestions[qIndex].options[oIndex] = value;
@@ -1093,13 +1120,13 @@ const ExamsManagement = () => {
                                         : "N/A"}
                                     </td>
                                     <td className="px-6 py-4">
-                                      <span
+                          <span
                                         className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${percentage >= 40 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}
                                       >
                                         {percentage >= 40 ? "Passed" : "Failed"}
                                       </span>
                                     </td>
-                                    <td className="px-6 py-4 text-right">
+                                    <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
                                       <button
                                         type="button"
                                         onClick={() => openAnswersModal(result)}
@@ -1107,6 +1134,21 @@ const ExamsManagement = () => {
                                       >
                                         View{" "}
                                         <ChevronRight className="w-4 h-4" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleResetStudentResult(
+                                            examDetails._id,
+                                            result.student?._id,
+                                            result.student?.name,
+                                          )
+                                        }
+                                        title="Allow Student to Re-take Exam"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-black transition-all"
+                                      >
+                                        <RotateCcw className="w-3.5 h-3.5" />
+                                        <span>Allow Re-take</span>
                                       </button>
                                     </td>
                                   </tr>

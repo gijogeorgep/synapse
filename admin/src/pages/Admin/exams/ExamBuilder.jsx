@@ -86,6 +86,7 @@ const ExamBuilder = () => {
     sections: [],
     isNeetPattern: false,
     isNetPattern: false,
+    showAnswerKey: true,
     questions: [
       {
         questionText: "",
@@ -583,6 +584,7 @@ const ExamBuilder = () => {
         sections: exam.sections || [],
         isNeetPattern: exam.isNeetPattern || false,
         isNetPattern: exam.isNetPattern || false,
+        showAnswerKey: exam.showAnswerKey !== undefined ? exam.showAnswerKey : true,
         questions:
           Array.isArray(questions) && questions.length > 0
             ? questions.map((q) => ({
@@ -927,6 +929,31 @@ const ExamBuilder = () => {
                           >
                             <span
                               className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isTimed ? "translate-x-6" : "translate-x-1"}`}
+                            />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                          Show Answer Key
+                        </label>
+                        <div className="flex items-center justify-between">
+                          <div className="text-sm text-slate-500">
+                            Allow students to view detailed solutions after submitting
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                showAnswerKey: !prev.showAnswerKey,
+                              }))
+                            }
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.showAnswerKey ? "bg-indigo-600" : "bg-slate-300"}`}
+                          >
+                            <span
+                              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.showAnswerKey ? "translate-x-6" : "translate-x-1"}`}
                             />
                           </button>
                         </div>

@@ -11,9 +11,10 @@ import {
     CheckCircle2,
     AlertCircle,
     X,
+    RotateCcw,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { getExamsBySpecificClassroom, createBulkExam, deleteExam, getExamDetails, getTeacherClassrooms } from "../../api/services";
+import { getExamsBySpecificClassroom, createBulkExam, deleteExam, getExamDetails, getTeacherClassrooms, resetStudentResult } from "../../api/services";
 
 const Exams = () => {
     const { user } = useAuth();
@@ -41,11 +42,13 @@ const Exams = () => {
         marksPerQuestion: 1,
         hasNegativeMarking: false,
         negativeMarks: 0,
+        showAnswerKey: true,
         questions: [
             { questionText: "", options: ["", "", "", ""], correctAnswer: 0 },
         ],
     });
 
+    // Fetch teacher classrooms on mount
     useEffect(() => {
         const fetchClassrooms = async () => {
             try {
@@ -169,6 +172,20 @@ const Exams = () => {
             setShowDetailsModal(false);
         } finally {
             setLoadingDetails(false);
+        }
+    };
+
+    const handleResetStudentResult = async (examId, studentId, studentName) => {
+        if (!window.confirm(`Allow ${studentName || "student"} to re-appear for this exam?\n\nThis will clear their previous score and submission, allowing them to take the exam again.`)) return;
+
+        try {
+            await resetStudentResult(examId, studentId);
+            toast.success(`Exam submission reset for ${studentName || "student"}. They can now re-take the exam.`);
+            const updated = await getExamDetails(examId);
+            setSelectedExamDetails(updated);
+        } catch (error) {
+            console.error("Error resetting student result:", error);
+            toast.error("Failed to reset student exam result: " + (error.message || error));
         }
     };
 
@@ -451,6 +468,21 @@ const Exams = () => {
                                         </div>
                                     );
                                 })()}
+                                
+                                {/* Answer Key Visibility Toggle */}
+                                <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                                    <div>
+                                        <h4 className="text-sm font-bold text-slate-800">Show Answer Key to Students</h4>
+                                        <p className="text-xs text-slate-500">Allow students to view detailed answers & explanations after submitting this exam.</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormData({ ...formData, showAnswerKey: !formData.showAnswerKey })}
+                                        className={`relative w-12 h-6 rounded-full transition-colors duration-200 focus:outline-none ${formData.showAnswerKey ? 'bg-cyan-600' : 'bg-slate-300'}`}
+                                    >
+                                        <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${formData.showAnswerKey ? 'translate-x-6' : ''}`} />
+                                    </button>
+                                </div>
                             </div>
 
                             <hr className="border-slate-100" />
@@ -495,25 +527,14 @@ const Exams = () => {
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                        <div className="grid grid-cols-1 gap-4">
-                                                            <div className="flex items-center justify-between">
-                                                                <div>
-                                                                    <label className="block text-sm font-semibold text-slate-700 mb-1">Enable Timer</label>
-                                                                    <p className="text-xs text-slate-500">Require students to finish within a set duration</p>
-                                                                </div>
-                                                                <button type="button" onClick={() => setFormData(prev => ({ ...prev, isTimed: !prev.isTimed }))} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.isTimed ? 'bg-cyan-600' : 'bg-slate-300'}`}>
-                                                                    <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isTimed ? 'translate-x-6' : 'translate-x-1'}`} />
-                                                                </button>
-                                                            </div>
-
-                                                            <div>
-                                                                <label className="block text-sm font-semibold text-slate-700 mb-1">Duration (mins) <span className="text-rose-500">*</span></label>
-                                                                <input type="number" min={5} value={formData.duration} onChange={e => setFormData({ ...formData, duration: Number(e.target.value) })}
-                                                                    disabled={!formData.isTimed}
-                                                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none" />
-                                                            </div>
-                                                        </div>
-                                                        {q.correctAnswer === oIndex && <CheckCircle2 className="w-4 h-4 text-white" />}
+                                            {q.options.map((option, oIndex) => (
+                                                <div key={oIndex} className="flex items-center gap-3">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleQuestionUpdate(qIndex, "correctAnswer", oIndex)}
+                                                        className={`w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center transition-all ${q.correctAnswer === oIndex ? 'bg-cyan-600 text-white shadow-md' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+                                                    >
+                                                        {String.fromCharCode(65 + oIndex)}
                                                     </button>
                                                     <input
                                                         type="text"
@@ -690,10 +711,19 @@ const Exams = () => {
                                                                             <td className="px-6 py-5 text-center font-medium text-slate-500">
                                                                                 {Math.floor(res.timeTaken / 60)}m {res.timeTaken % 60}s
                                                                             </td>
-                                                                            <td className="px-6 py-5 text-right">
+                                                                            <td className="px-6 py-5 text-right flex items-center justify-end gap-2">
                                                                                 <span className={`px-3 py-1 rounded-lg text-xs font-black ${percentage >= 50 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
                                                                                     {grade}
                                                                                 </span>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() => handleResetStudentResult(selectedExamDetails._id, res.student?._id, res.student?.name)}
+                                                                                    title="Allow Student to Re-take Exam"
+                                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-black transition-all"
+                                                                                >
+                                                                                    <RotateCcw className="w-3.5 h-3.5" />
+                                                                                    <span>Allow Re-take</span>
+                                                                                </button>
                                                                             </td>
                                                                         </tr>
                                                                     );
