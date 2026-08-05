@@ -13,6 +13,8 @@ import {
     updateClassroomResources,
     unassignUsersFromClassroom,
 } from '../../../api/services';
+import FormattedText from '../../../components/Shared/FormattedText';
+
 
 const EMPTY_QUESTION = () => ({
     questionText: '',
@@ -682,7 +684,13 @@ const AdminClassroomDetails = () => {
                                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Question Text <span className="text-rose-500">*</span></label>
                                             <textarea rows={2} value={q.questionText} onChange={e => updateQuestion(qIdx, 'questionText', e.target.value)}
                                                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none resize-none text-sm"
-                                                placeholder="Enter your question here..." />
+                                                placeholder="Enter your question here (e.g. H2O + CO2 -> H2CO3 or $x^2$)..." />
+                                            {q.questionText && (
+                                                <div className="mt-2 p-3 bg-cyan-50/50 border border-cyan-100 rounded-xl text-sm font-semibold text-slate-800">
+                                                    <span className="text-[10px] font-bold text-cyan-600 uppercase tracking-widest block mb-1">Live Formula Preview:</span>
+                                                    <FormattedText text={q.questionText} />
+                                                </div>
+                                            )}
                                         </div>
 
                                         {/* Image Upload */}
@@ -813,7 +821,7 @@ const AdminClassroomDetails = () => {
                                             <div className="flex gap-4">
                                                 <span className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black shrink-0 shadow-lg">{idx + 1}</span>
                                                 <div className="flex-1 space-y-6">
-                                                    <h3 className="text-xl font-bold text-slate-900 leading-tight">{q.questionText || <span className="text-rose-400 italic">No question text...</span>}</h3>
+                                                    <h3 className="text-xl font-bold text-slate-900 leading-tight">{q.questionText ? <FormattedText text={q.questionText} /> : <span className="text-rose-400 italic">No question text...</span>}</h3>
                                                     {q.imageUrl && (
                                                         <div className="rounded-3xl border border-slate-200 overflow-hidden bg-slate-50 max-w-lg">
                                                             <img src={q.imageUrl} alt="Preview" className="w-full h-auto object-contain max-h-[300px]" />
@@ -825,7 +833,7 @@ const AdminClassroomDetails = () => {
                                                                 <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black ${oIdx === q.correctAnswer ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>
                                                                     {String.fromCharCode(65 + oIdx)}
                                                                 </span>
-                                                                <span className={`font-bold ${oIdx === q.correctAnswer ? 'text-emerald-900' : 'text-slate-500'}`}>{opt || <span className="italic">Empty option...</span>}</span>
+                                                                <span className={`font-bold ${oIdx === q.correctAnswer ? 'text-emerald-900' : 'text-slate-500'}`}>{opt ? <FormattedText text={opt} /> : <span className="italic">Empty option...</span>}</span>
                                                                 {oIdx === q.correctAnswer && <CheckCircle2 className="w-4 h-4 ml-auto text-emerald-500" />}
                                                             </div>
                                                         ))}

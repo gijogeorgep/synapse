@@ -42,6 +42,8 @@ import {
   publishQuestion,
   deleteQuestion,
 } from "../../../api/services";
+import FormattedText from "../../../components/Shared/FormattedText";
+
 
 const ExamBuilder = () => {
   const navigate = useNavigate();
@@ -1516,7 +1518,7 @@ const ExamBuilder = () => {
                                               {q.imageUrl && <ImageIcon className="w-3.5 h-3.5 text-blue-400" />}
                                             </div>
                                             <p className={`text-xs font-bold text-slate-700 ${!isExpanded && 'line-clamp-2'} break-words`}>
-                                              {q.questionText || <span className="text-slate-400 italic">Empty question text...</span>}
+                                              {q.questionText ? <FormattedText text={q.questionText} /> : <span className="text-slate-400 italic">Empty question text...</span>}
                                             </p>
                                           </div>
                                           {formData.questions.length > 1 && (
@@ -1536,24 +1538,37 @@ const ExamBuilder = () => {
                                               value={q.questionText}
                                               onChange={(e) => handleQuestionChange(qIndex, "questionText", e.target.value)}
                                               className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none min-h-[60px]"
-                                              placeholder="Question text..."
+                                              placeholder="Question text (e.g. H2O + CO2 -> H2CO3 or $x^2$)"
                                             />
+                                            {q.questionText && (
+                                              <div className="p-2 bg-indigo-50/50 border border-indigo-100 rounded-lg text-xs font-semibold text-slate-800">
+                                                <span className="text-[9px] font-bold text-indigo-600 uppercase tracking-widest block mb-0.5">Live Formula Preview:</span>
+                                                <FormattedText text={q.questionText} />
+                                              </div>
+                                            )}
                                             <div className="space-y-2">
                                               {q.options.map((option, oIndex) => (
-                                                <div key={oIndex} className="flex items-center gap-2">
-                                                  <input
-                                                    type="radio"
-                                                    name={`kanban-correct-${qIndex}`}
-                                                    checked={q.correctAnswer === oIndex}
-                                                    onChange={() => handleQuestionChange(qIndex, "correctAnswer", oIndex)}
-                                                    className="accent-indigo-600 w-3 h-3"
-                                                  />
-                                                  <input
-                                                    value={option}
-                                                    onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
-                                                    className="flex-1 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-indigo-500 outline-none"
-                                                    placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
-                                                  />
+                                                <div key={oIndex} className="flex flex-col gap-1">
+                                                  <div className="flex items-center gap-2">
+                                                    <input
+                                                      type="radio"
+                                                      name={`kanban-correct-${qIndex}`}
+                                                      checked={q.correctAnswer === oIndex}
+                                                      onChange={() => handleQuestionChange(qIndex, "correctAnswer", oIndex)}
+                                                      className="accent-indigo-600 w-3 h-3"
+                                                    />
+                                                    <input
+                                                      value={option}
+                                                      onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
+                                                      className="flex-1 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-indigo-500 outline-none"
+                                                      placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
+                                                    />
+                                                  </div>
+                                                  {option && (
+                                                    <div className="ml-5 text-[11px] text-slate-600 bg-white p-1 rounded border border-slate-100">
+                                                      <FormattedText text={option} />
+                                                    </div>
+                                                  )}
                                                 </div>
                                               ))}
                                             </div>
@@ -1626,9 +1641,15 @@ const ExamBuilder = () => {
                                         )
                                       }
                                       className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none min-h-[80px]"
-                                      placeholder="Enter question here..."
+                                      placeholder="Enter question here (e.g. H2O + CO2 -> H2CO3 or $E = mc^2$ or H<sub>2</sub>O)..."
                                       required
                                     />
+                                    {q.questionText && (
+                                      <div className="mt-2 p-3 bg-indigo-50/50 border border-indigo-100 rounded-xl text-sm font-semibold text-slate-800">
+                                        <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest block mb-1">Live Formula Preview:</span>
+                                        <FormattedText text={q.questionText} />
+                                      </div>
+                                    )}
                                   </div>
                                   {formData.sections &&
                                     formData.sections.length > 0 && (() => {
@@ -1753,11 +1774,16 @@ const ExamBuilder = () => {
                                           e.target.value,
                                         )
                                       }
-                                      className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                                      className="flex-1 px-4 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
                                       placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
                                       required
                                     />
                                   </div>
+                                  {option && (
+                                    <div className="ml-6 text-xs text-slate-600 bg-white/70 p-1.5 rounded-lg border border-slate-200">
+                                      <FormattedText text={option} />
+                                    </div>
+                                  )}
                                 </div>
                               ))}
                             </div>

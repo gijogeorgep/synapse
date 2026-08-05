@@ -42,6 +42,8 @@ import {
   publishQuestion,
   deleteQuestion,
 } from "../../../api/services";
+import FormattedText from "../../../components/Shared/FormattedText";
+
 
 const ExamsManagement = () => {
   const navigate = useNavigate();
@@ -1313,7 +1315,7 @@ const ExamsManagement = () => {
                           Question {qidx + 1}
                         </p>
                         <p className="text-sm md:text-base font-black text-slate-900 leading-relaxed">
-                          {q.questionText}
+                          <FormattedText text={q.questionText} />
                         </p>
                       </div>
                       <span
@@ -1344,7 +1346,7 @@ const ExamsManagement = () => {
                               {String.fromCharCode(65 + oidx)}
                             </span>
                             <div className="flex-1">
-                              <p className="leading-relaxed">{opt}</p>
+                              <p className="leading-relaxed"><FormattedText text={opt} /></p>
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {isRight && (
                                   <span className="text-[10px] font-black px-2 py-0.5 bg-white/70 rounded-full">

@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Clock, CheckCircle2, FileText, PlayCircle, Award, X, ChevronRight, ChevronLeft, Shield, AlertCircle, Trophy, Medal } from "lucide-react";
 import { getExams, getQuestions, submitExamResult, getMyResults } from "../../api/services";
 import apiClient from "../../api/apiClient";
+import FormattedText from "../../components/Shared/FormattedText";
 
 
 const StudentExams = () => {
@@ -836,7 +837,7 @@ const StudentExams = () => {
                                                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Question {currentQuestionIndex + 1}</span>
                                             </div>
                                             <h3 className="text-2xl font-bold text-slate-900 leading-tight">
-                                                {questions[currentQuestionIndex].questionText}
+                                                <FormattedText text={questions[currentQuestionIndex].questionText} />
                                             </h3>
                                             {questions[currentQuestionIndex]?.imageUrl && (
                                                 <div className="mb-6 rounded-2xl overflow-hidden border border-slate-200 max-w-2xl mx-auto bg-slate-50">
@@ -868,7 +869,7 @@ const StudentExams = () => {
                                                                 ? 'text-cyan-900'
                                                                 : 'text-slate-600'
                                                                 }`}>
-                                                                {option}
+                                                                <FormattedText text={option} />
                                                             </span>
                                                         </div>
                                                     </button>

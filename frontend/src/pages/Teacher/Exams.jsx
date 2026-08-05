@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { getExamsBySpecificClassroom, createBulkExam, updateBulkExam, deleteExam, getExamDetails, getTeacherClassrooms } from "../../api/services";
+import FormattedText from "../../components/Shared/FormattedText";
 
 const Exams = () => {
     const { user } = useAuth();
@@ -560,14 +561,22 @@ const Exams = () => {
                                     <div key={qIndex} className="p-6 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-4">
                                         <div className="flex items-center justify-between gap-4">
                                             <span className="font-bold text-slate-700 text-sm">Q{qIndex + 1}</span>
-                                            <input
-                                                type="text"
-                                                required
-                                                className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-white focus:ring-4 focus:ring-cyan-50 focus:border-cyan-200 outline-none transition-all text-sm"
-                                                placeholder="Enter your question here..."
-                                                value={q.questionText}
-                                                onChange={(e) => handleQuestionUpdate(qIndex, "questionText", e.target.value)}
-                                            />
+                                            <div className="flex-1 space-y-2">
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-white focus:ring-4 focus:ring-cyan-50 focus:border-cyan-200 outline-none transition-all text-sm"
+                                                    placeholder="Enter question (e.g., H2O + CO2 -> H2CO3 or $E = mc^2$ or H<sub>2</sub>O)"
+                                                    value={q.questionText}
+                                                    onChange={(e) => handleQuestionUpdate(qIndex, "questionText", e.target.value)}
+                                                />
+                                                {q.questionText && (
+                                                    <div className="p-3 bg-cyan-50/50 border border-cyan-100 rounded-xl text-sm font-semibold text-slate-800">
+                                                        <span className="text-[10px] font-bold text-cyan-600 uppercase tracking-widest block mb-1">Live Formula Preview:</span>
+                                                        <FormattedText text={q.questionText} />
+                                                    </div>
+                                                )}
+                                            </div>
                                             {formData.questions.length > 1 && (
                                                 <button
                                                     type="button"
@@ -581,22 +590,29 @@ const Exams = () => {
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {q.options.map((option, oIndex) => (
-                                                <div key={oIndex} className="flex items-center gap-3">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleQuestionUpdate(qIndex, "correctAnswer", oIndex)}
-                                                        className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all ${q.correctAnswer === oIndex ? 'bg-emerald-500 border-emerald-500 shadow-sm' : 'border-slate-200 hover:border-emerald-300'}`}
-                                                    >
-                                                        {q.correctAnswer === oIndex && <CheckCircle2 className="w-4 h-4 text-white" />}
-                                                    </button>
-                                                    <input
-                                                        type="text"
-                                                        required
-                                                        className="flex-1 px-4 py-2 rounded-xl border border-slate-100 bg-white focus:border-cyan-200 outline-none transition-all text-sm"
-                                                        placeholder={`Option ${oIndex + 1}`}
-                                                        value={option}
-                                                        onChange={(e) => handleOptionUpdate(qIndex, oIndex, e.target.value)}
-                                                    />
+                                                <div key={oIndex} className="flex flex-col gap-1">
+                                                    <div className="flex items-center gap-3">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleQuestionUpdate(qIndex, "correctAnswer", oIndex)}
+                                                            className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all ${q.correctAnswer === oIndex ? 'bg-emerald-500 border-emerald-500 shadow-sm' : 'border-slate-200 hover:border-emerald-300'}`}
+                                                        >
+                                                            {q.correctAnswer === oIndex && <CheckCircle2 className="w-4 h-4 text-white" />}
+                                                        </button>
+                                                        <input
+                                                            type="text"
+                                                            required
+                                                            className="flex-1 px-4 py-2 rounded-xl border border-slate-100 bg-white focus:border-cyan-200 outline-none transition-all text-sm"
+                                                            placeholder={`Option ${oIndex + 1}`}
+                                                            value={option}
+                                                            onChange={(e) => handleOptionUpdate(qIndex, oIndex, e.target.value)}
+                                                        />
+                                                    </div>
+                                                    {option && (
+                                                        <div className="ml-9 text-xs text-slate-600 bg-white/60 p-1.5 rounded-lg border border-slate-100">
+                                                            <FormattedText text={option} />
+                                                        </div>
+                                                    )}
                                                 </div>
                                             ))}
                                         </div>
@@ -691,15 +707,15 @@ const Exams = () => {
                                                         <div key={idx} className="p-6 rounded-3xl border border-slate-100 bg-slate-50/20 space-y-4">
                                                             <div className="flex items-start gap-4">
                                                                 <span className="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center font-black flex-shrink-0">{idx + 1}</span>
-                                                                <p className="text-lg font-bold text-slate-900 pt-0.5">{q.questionText}</p>
+                                                                <p className="text-lg font-bold text-slate-900 pt-0.5"><FormattedText text={q.questionText} /></p>
                                                             </div>
                                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pl-12">
-                                                                {q.options.map((opt, oIdx) => (
+                                                                {q.options?.map((opt, oIdx) => (
                                                                     <div key={oIdx} className={`p-4 rounded-2xl border-2 flex items-center gap-3 transition-all ${q.correctAnswer === oIdx ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : 'bg-white border-slate-100 text-slate-600'}`}>
                                                                         <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${q.correctAnswer === oIdx ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>
                                                                             {String.fromCharCode(65 + oIdx)}
                                                                         </span>
-                                                                        <span className="font-bold">{opt}</span>
+                                                                        <span className="font-bold"><FormattedText text={opt} /></span>
                                                                         {q.correctAnswer === oIdx && <CheckCircle2 className="w-4 h-4 ml-auto" />}
                                                                     </div>
                                                                 ))}
@@ -741,7 +757,7 @@ const Exams = () => {
                                                                     return a.timeTaken - b.timeTaken;
                                                                 })
                                                                 .map((res, rIdx) => {
-                                                                    const percentage = (res.score / selectedExamDetails.questions.length) * 100;
+                                                                    const percentage = (res.score / (selectedExamDetails.questions?.length || 1)) * 100;
                                                                     let grade = 'F';
                                                                     if (percentage >= 90) grade = 'A+';
                                                                     else if (percentage >= 80) grade = 'A';
@@ -761,7 +777,7 @@ const Exams = () => {
                                                                             </td>
                                                                             <td className="px-6 py-5 text-center">
                                                                                 <span className="font-black text-cyan-600">{res.score}</span>
-                                                                                <span className="text-slate-400 text-xs ml-1">/ {selectedExamDetails.questions.length}</span>
+                                                                                <span className="text-slate-400 text-xs ml-1">/ {selectedExamDetails.questions?.length || 0}</span>
                                                                             </td>
                                                                             <td className="px-6 py-5 text-center font-medium text-slate-500">
                                                                                 {Math.floor(res.timeTaken / 60)}m {res.timeTaken % 60}s
