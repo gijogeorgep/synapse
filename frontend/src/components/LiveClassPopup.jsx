@@ -48,8 +48,6 @@ const LiveClassPopup = () => {
 
     const liveClass = liveClasses[selectedClassIndex] || liveClasses[0] || null;
 
-    const [hasTriggeredOnScroll, setHasTriggeredOnScroll] = useState(false);
-
     // Keep it false or unused so we always present the details prompt to capture attendance/verification info
     const isAlreadyRegistered = false;
 
@@ -73,6 +71,9 @@ const LiveClassPopup = () => {
                         if (dismissed) {
                             setIsMinimized(true);
                             setIsOpen(false);
+                        } else {
+                            setIsOpen(true);
+                            setIsMinimized(false);
                         }
                     } else {
                         setLiveClasses([]);
@@ -95,29 +96,6 @@ const LiveClassPopup = () => {
             clearInterval(interval);
         };
     }, []);
-
-    // Scroll trigger: Open modal after user scrolls down a little bit (e.g. >250px)
-    useEffect(() => {
-        if (liveClasses.length === 0 || hasTriggeredOnScroll) return;
-
-        const handleScroll = () => {
-            if (window.scrollY > 250) {
-                const firstId = liveClasses[0]?._id || 'active';
-                const dismissed = sessionStorage.getItem(`dismissed_live_${firstId}`);
-                if (!dismissed) {
-                    setIsOpen(true);
-                    setIsMinimized(false);
-                }
-                setHasTriggeredOnScroll(true);
-            }
-        };
-
-        // Check if page is already scrolled down on initial load/refresh
-        handleScroll();
-
-        window.addEventListener("scroll", handleScroll, { passive: true });
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, [liveClasses, hasTriggeredOnScroll]);
 
     const handleDismiss = () => {
         setIsOpen(false);

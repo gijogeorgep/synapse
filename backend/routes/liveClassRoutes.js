@@ -37,12 +37,7 @@ const getOrCreateSingletonLiveClass = async () => {
 router.get("/active", async (req, res) => {
     try {
         const liveClasses = await LiveClass.find({ 
-            isActive: true,
-            $or: [
-                { linkedClassrooms: { $exists: false } },
-                { linkedClassrooms: { $size: 0 } },
-                { linkedClassrooms: null }
-            ]
+            isActive: true
         })
             .populate('linkedClassrooms', 'name className board programType')
             .sort({ updatedAt: -1 });
