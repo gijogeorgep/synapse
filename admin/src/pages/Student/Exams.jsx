@@ -2,8 +2,9 @@ import { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Clock, CheckCircle2, FileText, PlayCircle, Award, X, ChevronRight, ChevronLeft, Shield, AlertCircle } from "lucide-react";
+import { Clock, CheckCircle2, FileText, PlayCircle, Award, X, ChevronRight, ChevronLeft, Shield, AlertCircle, Grid } from "lucide-react";
 import { getExams, getQuestions, submitExamResult, getMyResults } from "../../api/services";
+import FormattedText from "../../components/Shared/FormattedText";
 
 const StudentExams = () => {
     const { user } = useAuth();
@@ -28,6 +29,7 @@ const StudentExams = () => {
     const [isViolationOverlay, setIsViolationOverlay] = useState(false);
     const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
     const [pendingExam, setPendingExam] = useState(null);
+    const [mobileExamView, setMobileExamView] = useState("question"); // 'question' | 'palette'
 
     // Patterned Exam Player State
     const [activeSectionName, setActiveSectionName] = useState("");
@@ -643,29 +645,30 @@ const StudentExams = () => {
 
             {/* Exam Player Modal */}
             {activeExam && questions.length > 0 && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center sm:p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300">
-                    <div className="bg-white w-full sm:max-w-5xl h-full sm:h-auto sm:max-h-[90vh] sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-0 sm:p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300">
+                    <div className="bg-white w-full max-w-full sm:max-w-5xl h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                         {/* Player Header */}
-                        <div className="px-4 md:px-8 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between bg-slate-50/50 gap-4">
-                            <div className="flex items-center justify-center sm:justify-start gap-4 w-full sm:w-auto">
-                                <div className="p-2 md:p-3 bg-cyan-600 text-white rounded-2xl shadow-lg shadow-cyan-600/20">
-                                    <FileText className="w-5 h-5 md:w-6 md:h-6" />
+                        <div className="px-3 sm:px-8 py-3 border-b border-slate-100 flex flex-wrap sm:flex-nowrap items-center justify-between bg-slate-50/80 backdrop-blur-sm gap-2 sm:gap-4 shrink-0">
+                            <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
+                                <div className="p-2 sm:p-3 bg-cyan-600 text-white rounded-xl sm:rounded-2xl shadow-md shadow-cyan-600/20 shrink-0">
+                                    <FileText className="w-4 h-4 sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="text-center sm:text-left">
-                                    <h2 className="text-base md:text-lg font-black text-slate-900 line-clamp-1">{activeExam.title}</h2>
-                                    <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">{activeExam.subject}</p>
+                                <div className="min-w-0 flex-1">
+                                    <h2 className="text-sm sm:text-lg font-black text-slate-900 truncate">{activeExam.title}</h2>
+                                    <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest truncate">{activeExam.subject}</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-6 w-full sm:w-auto justify-center">
-                                <div className={`flex items-center gap-2 px-4 py-2 rounded-2xl font-black ${timeLeft < 300 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-cyan-50 text-cyan-600'}`}>
-                                    <Clock className="w-5 h-5" />
-                                    <span className="text-lg">{formatTime(timeLeft)}</span>
+
+                            <div className="flex items-center gap-2 sm:gap-6 shrink-0">
+                                <div className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl font-black text-xs sm:text-base ${timeLeft < 300 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-cyan-50 text-cyan-600'}`}>
+                                    <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    <span>{formatTime(timeLeft)}</span>
                                 </div>
                             </div>
                         </div>
 
                         {activeExam.sections && activeExam.sections.length > 0 && !examResult && (
-                            <div className="px-4 md:px-8 py-4 bg-slate-50 border-b border-slate-100 flex overflow-x-auto items-center gap-4 custom-scrollbar">
+                            <div className="px-3 sm:px-8 py-2.5 sm:py-4 bg-slate-50 border-b border-slate-100 flex overflow-x-auto items-center gap-2 sm:gap-4 custom-scrollbar shrink-0">
                                 {activeExam.sections.map((section) => {
                                     const attemptedCount = Object.keys(selectedAnswers).filter(qId => {
                                         const q = questions.find(qu => qu._id === qId);
@@ -680,10 +683,10 @@ const StudentExams = () => {
                                                 const firstQIndex = questions.findIndex(q => q.sectionName === section.name);
                                                 if (firstQIndex !== -1) setCurrentQuestionIndex(firstQIndex);
                                             }}
-                                            className={`flex items-center gap-3 px-6 py-3 rounded-2xl text-xs font-black transition-all ${activeSectionName === section.name ? 'bg-cyan-600 text-white shadow-xl shadow-cyan-100 scale-105' : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-200'}`}
+                                            className={`flex items-center gap-2 sm:gap-3 px-3.5 sm:px-6 py-2 sm:py-3 rounded-xl sm:rounded-2xl text-xs font-black transition-all shrink-0 ${activeSectionName === section.name ? 'bg-cyan-600 text-white shadow-md shadow-cyan-100 scale-102' : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-200'}`}
                                         >
                                             <span>{section.name}</span>
-                                            <span className={`px-2 py-0.5 rounded-lg text-[10px] ${activeSectionName === section.name ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-400'}`}>
+                                            <span className={`px-1.5 py-0.5 rounded-md text-[10px] ${activeSectionName === section.name ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-400'}`}>
                                                 {attemptedCount}/{section.attendQuestions || section.totalQuestions}
                                             </span>
                                         </button>
@@ -693,125 +696,154 @@ const StudentExams = () => {
                         )}
 
                         {/* Player Body */}
-                        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+                        <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8">
                             {examResult ? (
-                                <div className="max-w-md mx-auto py-10 text-center space-y-8 animate-in zoom-in-95 duration-500">
-                                    <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto shadow-inner">
-                                        <Award className="w-12 h-12 text-emerald-600" />
+                                <div className="max-w-md mx-auto py-8 sm:py-10 text-center space-y-6 sm:space-y-8 animate-in zoom-in-95 duration-500">
+                                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                                        <Award className="w-10 h-10 sm:w-12 sm:h-12 text-emerald-600" />
                                     </div>
-                                    <h3 className="text-3xl font-black text-slate-900">Exam Submitted!</h3>
-                                    <p className="text-slate-500 font-medium">Your exam has been successfully recorded. You can view your final score below.</p>
-                                    <div className="p-8 rounded-[2rem] bg-slate-50 border-2 border-slate-100 flex flex-col items-center gap-2">
+                                    <h3 className="text-2xl sm:text-3xl font-black text-slate-900">Exam Submitted!</h3>
+                                    <p className="text-slate-500 text-sm sm:text-base font-medium">Your exam has been successfully recorded. You can view your final score below.</p>
+                                    <div className="p-6 sm:p-8 rounded-[2rem] bg-slate-50 border-2 border-slate-100 flex flex-col items-center gap-2">
                                         <span className="text-xs font-black text-slate-400 underline decoration-cyan-500 underline-offset-4 decoration-2">YOUR SCORE</span>
-                                        <span className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-600 to-indigo-600">{examResult.score} / {activeExam.totalMarks || examResult.answers?.length || questions.length}</span>
+                                        <span className="text-5xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-600 to-indigo-600">{examResult.score} / {activeExam.totalMarks || examResult.answers?.length || questions.length}</span>
                                     </div>
-
-
 
                                     <button
                                         onClick={() => { setActiveExam(null); setExamResult(null); }}
-                                        className="w-full py-4 rounded-full bg-slate-900 text-white font-black shadow-xl hover:scale-[1.02] transition-all mt-8"
+                                        className="w-full py-3.5 sm:py-4 rounded-full bg-slate-900 text-white font-black shadow-xl hover:scale-[1.02] transition-all mt-6 sm:mt-8 text-sm sm:text-base"
                                     >
                                         Close Portal
                                     </button>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8">
+                                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 lg:gap-8">
                                     {/* Current Question */}
-                                    {questions[currentQuestionIndex] && (
-                                        <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
-                                            <div className="flex items-center gap-2">
-                                                {activeExam.sections?.length > 0 && (
-                                                    <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-widest">
-                                                        {questions[currentQuestionIndex].sectionName}
-                                                    </span>
-                                                )}
-                                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Question {currentQuestionIndex + 1}</span>
-                                            </div>
-                                            <h3 className="text-2xl font-bold text-slate-900 leading-tight">
-                                                {questions[currentQuestionIndex].questionText}
-                                            </h3>
-                                            {questions[currentQuestionIndex]?.imageUrl && (
-                                                <div className="mb-6 rounded-2xl overflow-hidden border border-slate-200 max-w-2xl mx-auto bg-slate-50">
-                                                    <img 
-                                                        src={questions[currentQuestionIndex].imageUrl} 
-                                                        alt="Question Illustration" 
-                                                        className="max-h-[400px] w-auto mx-auto object-contain p-4"
-                                                    />
-                                                </div>
-                                            )}
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                {questions[currentQuestionIndex].options.map((option, oIdx) => (
-                                                    <button
-                                                        key={oIdx}
-                                                        onClick={() => handleAnswerSelect(questions[currentQuestionIndex]._id, oIdx)}
-                                                        className={`p-6 rounded-3xl border-2 text-left transition-all group ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
-                                                            ? 'bg-cyan-50 border-cyan-500 shadow-sm'
-                                                            : 'bg-white border-slate-100 hover:border-cyan-200 shadow-sm'
-                                                            }`}
-                                                    >
-                                                        <div className="flex items-center gap-4">
-                                                            <span className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black transition-all ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
-                                                                ? 'bg-cyan-600 text-white shadow-lg'
-                                                                : 'bg-slate-50 text-slate-400 group-hover:bg-cyan-50 group-hover:text-cyan-600'
-                                                                }`}>
-                                                                {String.fromCharCode(65 + oIdx)}
+                                    <div className="space-y-4 sm:space-y-6">
+                                        {questions[currentQuestionIndex] && (
+                                            <>
+                                                <div className="flex items-center justify-between flex-wrap gap-2">
+                                                    <div className="flex items-center gap-2">
+                                                        {activeExam.sections?.length > 0 && (
+                                                            <span className="px-2.5 py-0.5 bg-indigo-50 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-widest">
+                                                                {questions[currentQuestionIndex].sectionName}
                                                             </span>
-                                                            <span className={`font-bold ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
-                                                                ? 'text-cyan-900'
-                                                                : 'text-slate-600'
-                                                                }`}>
-                                                                {option}
-                                                            </span>
-                                                        </div>
-                                                    </button>
-                                                ))}
-                                            </div>
-                                            {/* Deselect button if needed */}
-                                            {selectedAnswers[questions[currentQuestionIndex]._id] !== undefined && (
-                                                <button 
-                                                    onClick={clearCurrentAnswer}
-                                                    className="text-[10px] font-black text-rose-500 uppercase tracking-widest hover:underline"
-                                                >
-                                                    Clear selection
-                                                </button>
-                                            )}
-                                        </div>
-                                    )}
+                                                        )}
+                                                        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                                                            Question {currentQuestionIndex + 1} of {questions.length}
+                                                        </span>
+                                                    </div>
 
-                                    <aside className="bg-slate-50 border border-slate-200 rounded-3xl p-5 space-y-5 h-fit lg:sticky lg:top-0">
-                                        <div>
-                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Question Palette</p>
-                                            <h4 className="text-sm font-black text-slate-900 mt-1">Answer status</h4>
+                                                    <button
+                                                        onClick={() => document.getElementById("admin-question-palette-section")?.scrollIntoView({ behavior: 'smooth' })}
+                                                        className="lg:hidden text-xs font-bold text-cyan-600 hover:underline flex items-center gap-1 bg-cyan-50 px-2.5 py-1 rounded-lg"
+                                                    >
+                                                        <Grid className="w-3.5 h-3.5" />
+                                                        <span>Palette Below ↓</span>
+                                                    </button>
+                                                </div>
+
+                                                <h3 className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 leading-snug">
+                                                    <FormattedText text={questions[currentQuestionIndex].questionText} />
+                                                </h3>
+
+                                                {questions[currentQuestionIndex]?.imageUrl && (
+                                                    <div className="my-4 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 max-w-2xl mx-auto bg-slate-50">
+                                                        <img 
+                                                            src={questions[currentQuestionIndex].imageUrl} 
+                                                            alt="Question Illustration" 
+                                                            className="max-h-[220px] sm:max-h-[380px] w-auto mx-auto object-contain p-2 sm:p-4"
+                                                        />
+                                                    </div>
+                                                )}
+
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                                                    {questions[currentQuestionIndex].options.map((option, oIdx) => (
+                                                        <button
+                                                            key={oIdx}
+                                                            onClick={() => handleAnswerSelect(questions[currentQuestionIndex]._id, oIdx)}
+                                                            className={`p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border-2 text-left transition-all group ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
+                                                                ? 'bg-cyan-50 border-cyan-500 shadow-sm'
+                                                                : 'bg-white border-slate-100 hover:border-cyan-200 shadow-sm'
+                                                                }`}
+                                                        >
+                                                            <div className="flex items-center gap-3 sm:gap-4">
+                                                                <span className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-xs sm:text-base shrink-0 transition-all ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
+                                                                    ? 'bg-cyan-600 text-white shadow-md'
+                                                                    : 'bg-slate-50 text-slate-400 group-hover:bg-cyan-50 group-hover:text-cyan-600'
+                                                                    }`}>
+                                                                    {String.fromCharCode(65 + oIdx)}
+                                                                </span>
+                                                                <span className={`font-semibold text-xs sm:text-base break-words flex-1 ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
+                                                                    ? 'text-cyan-900 font-bold'
+                                                                    : 'text-slate-700'
+                                                                    }`}>
+                                                                    <FormattedText text={option} />
+                                                                </span>
+                                                            </div>
+                                                        </button>
+                                                    ))}
+                                                </div>
+
+                                                {selectedAnswers[questions[currentQuestionIndex]._id] !== undefined && (
+                                                    <button 
+                                                        onClick={clearCurrentAnswer}
+                                                        className="text-[11px] font-black text-rose-500 uppercase tracking-widest hover:underline pt-1 inline-block"
+                                                    >
+                                                        Clear selection
+                                                    </button>
+                                                )}
+                                            </>
+                                        )}
+                                    </div>
+
+                                    {/* Question Palette Sidebar / Below Section */}
+                                    <aside id="admin-question-palette-section" className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-4 sm:space-y-5 h-fit lg:sticky lg:top-0 shadow-sm mt-4 lg:mt-0">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Question Palette</p>
+                                                <h4 className="text-xs sm:text-sm font-black text-slate-900 mt-0.5">Answer Status</h4>
+                                            </div>
+                                            <span className="text-[10px] font-bold text-slate-400">
+                                                {questions.filter(q => activeExam.sections?.length > 0 ? q.sectionName === activeSectionName : true).length} Qns
+                                            </span>
                                         </div>
-                                        <div className="grid grid-cols-5 gap-2">
+
+                                        {/* Standard CBT Question Number Grid */}
+                                        <div className="grid grid-cols-5 sm:grid-cols-5 gap-2 max-h-[300px] lg:max-h-none overflow-y-auto pr-1">
                                             {questions.map((q, idx) => {
                                                 if (activeExam.sections?.length > 0 && q.sectionName !== activeSectionName) return null;
 
                                                 const status = getQuestionStatus(q._id);
                                                 const isCurrent = currentQuestionIndex === idx;
+                                                const shapeClass = statusConfig[status]?.shape === "square" ? "rounded-lg" : "rounded-full";
 
                                                 return (
                                                     <button
                                                         key={q._id || idx}
-                                                        onClick={() => setCurrentQuestionIndex(idx)}
-                                                        title={statusConfig[status].label}
-                                                        className={`relative w-10 h-10 rounded-xl border-2 font-black text-sm transition-all ${statusConfig[status].buttonClass} ${isCurrent ? 'ring-2 ring-cyan-500 ring-offset-2 scale-105' : ''}`}
+                                                        onClick={() => {
+                                                            setCurrentQuestionIndex(idx);
+                                                        }}
+                                                        title={statusConfig[status]?.label}
+                                                        className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 font-black text-xs transition-all ${statusConfig[status]?.buttonClass} ${isCurrent ? 'ring-2 ring-cyan-500 ring-offset-2 scale-105' : ''}`}
                                                     >
                                                         {idx + 1}
                                                         {status === "answeredMarkedForReview" && (
-                                                            <span className="absolute -right-1 -top-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />
+                                                            <span className="absolute -right-1 -top-1 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 border-2 border-white" />
                                                         )}
                                                     </button>
                                                 );
                                             })}
                                         </div>
-                                        <div className="space-y-2 border-t border-slate-200 pt-4">
+
+                                        {/* Status Legend */}
+                                        <div className="space-y-2 border-t border-slate-200 pt-3 sm:pt-4">
+                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Legend</p>
                                             {Object.entries(statusConfig).map(([key, item]) => (
-                                                <div key={key} className="flex items-center gap-2 text-[11px] font-bold text-slate-600">
+                                                <div key={key} className="flex items-center gap-2 text-[10px] sm:text-[11px] font-bold text-slate-600">
                                                     <span className={`w-3 h-3 rounded-full ${item.dotClass}`} />
-                                                    <span>{item.label}</span>
-                                                    <span className="ml-auto font-black text-sm">{statusCounts[key] || 0}</span>
+                                                    <span className="flex-1 truncate">{item.label}</span>
+                                                    <span className="ml-auto font-black text-xs sm:text-sm">{statusCounts[key] || 0}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -822,38 +854,36 @@ const StudentExams = () => {
 
                         {/* Player Footer */}
                         {!examResult && (
-                            <div className="px-2 md:px-8 py-3 md:py-6 border-t border-slate-100 flex flex-wrap md:flex-nowrap items-center justify-between bg-slate-50/50 gap-2 md:gap-4">
-                                <div className="flex gap-2 w-full md:w-auto order-2 md:order-1">
+                            <div className="px-2.5 sm:px-8 py-2.5 sm:py-5 border-t border-slate-100 flex items-center justify-between bg-slate-50/90 backdrop-blur-md gap-1.5 sm:gap-4 shrink-0">
+                                <div className="flex gap-1.5 sm:gap-2">
                                     <button
                                         disabled={currentQuestionIndex === 0}
                                         onClick={() => setCurrentQuestionIndex(prev => prev - 1)}
-                                        className="flex-1 md:flex-none h-10 md:h-12 flex items-center justify-center gap-1 md:gap-2 px-2 md:px-6 rounded-full font-black text-slate-400 hover:text-cyan-600 disabled:opacity-30 transition-all text-[11px] md:text-sm"
+                                        className="h-9 sm:h-12 flex items-center justify-center gap-1 px-2.5 sm:px-6 rounded-full font-black text-slate-600 hover:text-cyan-600 hover:bg-slate-200/50 disabled:opacity-30 transition-all text-xs sm:text-sm border border-slate-200 sm:border-none"
                                     >
-                                        <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
+                                        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                                         <span className="hidden sm:inline">Previous</span>
                                         <span className="sm:hidden">Prev</span>
                                     </button>
                                     
                                     <button
-                                        onClick={() => {
-                                            clearCurrentAnswer();
-                                        }}
-                                        disabled={selectedAnswers[questions[currentQuestionIndex]._id] === undefined}
-                                        className="flex-1 md:flex-none h-10 md:h-12 px-2 md:px-6 rounded-full font-black text-[11px] md:text-sm text-rose-500 hover:bg-rose-50 disabled:opacity-0 transition-all"
+                                        onClick={clearCurrentAnswer}
+                                        disabled={selectedAnswers[questions[currentQuestionIndex]?._id] === undefined}
+                                        className="h-9 sm:h-12 px-2 sm:px-6 rounded-full font-black text-xs sm:text-sm text-rose-500 hover:bg-rose-50 disabled:opacity-0 transition-all"
                                     >
                                         <span className="hidden sm:inline">Clear Choice</span>
                                         <span className="sm:hidden">Clear</span>
                                     </button>
                                 </div>
 
-                                <div className="flex gap-2 w-full md:w-auto order-1 md:order-2">
+                                <div className="flex gap-1.5 sm:gap-2">
                                     {currentQuestionIndex < questions.length - 1 && (
                                         <button
                                             onClick={skipAndNext}
-                                            className="flex-1 md:flex-none h-10 md:h-12 px-2 md:px-8 rounded-full border-2 border-slate-200 text-slate-500 font-black hover:bg-slate-100 transition-all text-[11px] md:text-sm"
+                                            className="h-9 sm:h-12 px-2.5 sm:px-8 rounded-full border border-slate-300 text-slate-600 font-black hover:bg-slate-100 transition-all text-xs sm:text-sm"
                                         >
-                                            <span className="hidden sm:inline">Skip & Next</span>
-                                            <span className="sm:hidden">Skip</span>
+                                            <span>Skip</span>
+                                            <span className="hidden sm:inline"> & Next</span>
                                         </button>
                                     )}
 
@@ -861,15 +891,15 @@ const StudentExams = () => {
                                         <>
                                             <button
                                                 onClick={markCurrentForReview}
-                                                className="flex-1 md:flex-none flex items-center justify-center gap-1 md:gap-2 h-10 md:h-12 px-2 md:px-8 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/20 text-[11px] md:text-sm"
+                                                className="flex items-center justify-center gap-1 h-9 sm:h-12 px-2.5 sm:px-8 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-md shadow-violet-600/20 text-xs sm:text-sm"
                                             >
-                                                <span className="hidden sm:inline">Mark for Review</span>
-                                                <span className="sm:hidden">Review</span>
+                                                <span>Review</span>
+                                                <span className="hidden sm:inline"> Question</span>
                                             </button>
                                             <button
                                                 onClick={() => handleSubmitExam("Normal")}
                                                 disabled={isSubmitting}
-                                                className="flex-[1.5] md:flex-none flex items-center justify-center h-10 md:h-12 px-2 md:px-10 rounded-full bg-emerald-600 text-white font-black shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 hover:scale-105 transition-all disabled:opacity-50 text-[11px] md:text-sm"
+                                                className="flex items-center justify-center h-9 sm:h-12 px-3 sm:px-10 rounded-full bg-emerald-600 text-white font-black shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-all disabled:opacity-50 text-xs sm:text-sm"
                                             >
                                                 {isSubmitting ? 'Submitting...' : (
                                                     <>
@@ -881,23 +911,22 @@ const StudentExams = () => {
                                         </>
                                     ) : (
                                         <>
-                                        <button
-                                            onClick={markForReviewAndNext}
-                                            className="flex-1 md:flex-none flex items-center justify-center gap-1 md:gap-2 h-10 md:h-12 px-2 md:px-8 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/20 text-[11px] md:text-sm"
-                                        >
-                                            <span className="hidden sm:inline">Mark for Review</span>
-                                            <span className="sm:hidden">Review</span>
-                                            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 hidden sm:block" />
-                                        </button>
+                                            <button
+                                                onClick={markForReviewAndNext}
+                                                className="flex items-center justify-center gap-1 h-9 sm:h-12 px-2.5 sm:px-8 rounded-full bg-violet-600 text-white font-black hover:bg-violet-700 transition-all shadow-md shadow-violet-600/20 text-xs sm:text-sm"
+                                            >
+                                                <span>Review</span>
+                                                <span className="hidden sm:inline"> & Next</span>
+                                            </button>
 
-                                        <button
-                                            onClick={goToNextQuestion}
-                                            className="flex-1 md:flex-none flex items-center justify-center gap-1 md:gap-2 h-10 md:h-12 px-2 md:px-8 rounded-full bg-slate-900 text-white font-black hover:bg-cyan-600 transition-all shadow-xl text-[11px] md:text-sm"
-                                        >
-                                            <span className="hidden sm:inline">Next Question</span>
-                                            <span className="sm:hidden">Next</span>
-                                            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 hidden sm:block" />
-                                        </button>
+                                            <button
+                                                onClick={goToNextQuestion}
+                                                className="flex items-center justify-center gap-1 h-9 sm:h-12 px-3 sm:px-8 rounded-full bg-slate-900 text-white font-black hover:bg-cyan-600 transition-all shadow-md text-xs sm:text-sm"
+                                            >
+                                                <span>Next</span>
+                                                <span className="hidden sm:inline"> Question</span>
+                                                <ChevronRight className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+                                            </button>
                                         </>
                                     )}
                                 </div>
@@ -910,22 +939,22 @@ const StudentExams = () => {
             {/* Violation Overlay */}
             {isViolationOverlay && !examResult && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/90 backdrop-blur-xl animate-in fade-in duration-300">
-                    <div className="max-w-md w-full p-10 bg-white rounded-[3rem] text-center space-y-6 shadow-2xl">
-                        <div className="w-20 h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto">
-                            <AlertCircle className="w-10 h-10" />
+                    <div className="max-w-md w-full p-6 sm:p-10 bg-white rounded-3xl sm:rounded-[3rem] text-center space-y-6 shadow-2xl">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto">
+                            <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10" />
                         </div>
-                        <h2 className="text-2xl font-black text-slate-900">Proctoring Warning!</h2>
-                        <p className="text-slate-500 font-medium">
+                        <h2 className="text-xl sm:text-2xl font-black text-slate-900">Proctoring Warning!</h2>
+                        <p className="text-slate-500 text-xs sm:text-base font-medium">
                             You switched tabs or lost focus. This is strictly prohibited. 
                             <span className="block mt-2 font-bold text-rose-600">Violation {violationCount}/3</span>
                         </p>
-                        <p className="text-sm text-slate-400">If you reach 3 violations, your exam will be submitted automatically.</p>
+                        <p className="text-xs sm:text-sm text-slate-400">If you reach 3 violations, your exam will be submitted automatically.</p>
                         <button 
                             onClick={() => {
                                 setIsViolationOverlay(false);
                                 enterFullscreen();
                             }}
-                            className="w-full py-4 bg-slate-900 text-white font-black rounded-full hover:scale-105 transition-all"
+                            className="w-full py-3.5 sm:py-4 bg-slate-900 text-white font-black rounded-full hover:scale-105 transition-all text-xs sm:text-base"
                         >
                             I Understand, Resume Exam
                         </button>
@@ -935,45 +964,45 @@ const StudentExams = () => {
 
             {/* Exam Instructions Modal */}
             {isInstructionsOpen && pendingExam && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
-                    <div className="bg-white w-full max-w-2xl max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
-                        <div className="p-8 space-y-8 flex-1 flex flex-col overflow-hidden">
-                            <div className="flex items-center gap-6 shrink-0">
-                                <div className="p-4 bg-cyan-600 text-white rounded-[1.5rem] shadow-xl shadow-cyan-100 shrink-0">
-                                    <Shield className="w-8 h-8" />
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
+                    <div className="bg-white w-full max-w-2xl h-[95dvh] sm:h-auto sm:max-h-[90vh] rounded-2xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
+                        <div className="p-4 sm:p-8 space-y-4 sm:space-y-8 flex-1 flex flex-col overflow-hidden">
+                            <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+                                <div className="p-2.5 sm:p-4 bg-cyan-600 text-white rounded-xl sm:rounded-[1.5rem] shadow-xl shadow-cyan-100 shrink-0">
+                                    <Shield className="w-6 h-6 sm:w-8 sm:h-8" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <h2 className="text-2xl font-black text-slate-900 truncate">Exam Guidelines</h2>
-                                    <p className="text-slate-500 font-medium truncate">Please read carefully.</p>
+                                    <h2 className="text-lg sm:text-2xl font-black text-slate-900 truncate">Exam Guidelines</h2>
+                                    <p className="text-slate-500 text-xs sm:text-base font-medium truncate">Please read carefully.</p>
                                 </div>
                             </div>
 
-                            <div className="flex-1 overflow-y-auto space-y-8 pr-2 custom-scrollbar">
-                                <div className="bg-slate-50 p-6 rounded-3xl space-y-4 border border-slate-100">
-                                    <div className="grid grid-cols-3 gap-4 text-center">
-                                        <div className="p-3 bg-white rounded-2xl border border-slate-100">
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Duration</p>
-                                            <p className="text-sm font-black text-slate-900">{pendingExam.duration}m</p>
+                            <div className="flex-1 overflow-y-auto space-y-4 sm:space-y-6 pr-1 sm:pr-2 custom-scrollbar">
+                                <div className="bg-slate-50 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4 border border-slate-100">
+                                    <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+                                        <div className="p-2.5 sm:p-3 bg-white rounded-xl sm:rounded-2xl border border-slate-100">
+                                            <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest">Duration</p>
+                                            <p className="text-xs sm:text-sm font-black text-slate-900">{pendingExam.duration}m</p>
                                         </div>
-                                        <div className="p-3 bg-white rounded-2xl border border-slate-100">
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Subject</p>
-                                            <p className="text-sm font-black text-slate-900 truncate px-1">{pendingExam.subject}</p>
+                                        <div className="p-2.5 sm:p-3 bg-white rounded-xl sm:rounded-2xl border border-slate-100">
+                                            <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest">Subject</p>
+                                            <p className="text-xs sm:text-sm font-black text-slate-900 truncate px-1">{pendingExam.subject}</p>
                                         </div>
-                                        <div className="p-3 bg-white rounded-2xl border border-slate-100">
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Qns</p>
-                                            <p className="text-sm font-black text-slate-900">{pendingExam.totalMarks}</p>
+                                        <div className="p-2.5 sm:p-3 bg-white rounded-xl sm:rounded-2xl border border-slate-100">
+                                            <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Qns</p>
+                                            <p className="text-xs sm:text-sm font-black text-slate-900">{pendingExam.totalMarks}</p>
                                         </div>
                                     </div>
 
                                     {/* ── Section Guidelines ── */}
                                     {pendingExam.sections && pendingExam.sections.length > 0 && (
-                                        <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-inner">
+                                        <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-2 sm:space-y-3 shadow-inner">
                                             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Section Guidelines</h3>
                                             <div className="space-y-2">
                                                 {pendingExam.sections.map((sec) => (
-                                                    <div key={sec.name} className="flex justify-between items-center text-xs font-bold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                                    <div key={sec.name} className="flex flex-col sm:flex-row sm:justify-between sm:items-center text-xs font-bold text-slate-600 bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100 gap-1">
                                                         <span>{sec.name}</span>
-                                                        <span className="text-slate-500 font-semibold">
+                                                        <span className="text-slate-500 font-semibold text-[11px] sm:text-xs">
                                                             Attempt {sec.attendQuestions}/{sec.totalQuestions} qns
                                                             {sec.marksPerQuestion !== undefined && sec.marksPerQuestion !== null && ` • +${sec.marksPerQuestion}/-${sec.negativeMarks} Marks`}
                                                         </span>
@@ -983,27 +1012,27 @@ const StudentExams = () => {
                                         </div>
                                     )}
 
-                                    <div className="space-y-4 pt-2">
+                                    <div className="space-y-3 sm:space-y-4 pt-2">
                                         <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-200 pb-2">Proctoring Rules</h3>
-                                        <ul className="space-y-3">
-                                            <li className="flex items-start gap-3 text-sm font-bold text-slate-600">
-                                                <div className="w-5 h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5">1</div>
+                                        <ul className="space-y-2 sm:space-y-3">
+                                            <li className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">1</div>
                                                 <span>The exam will open in <span className="text-slate-900 font-black">Fullscreen Mode</span>. Do not exit until finished.</span>
                                             </li>
-                                            <li className="flex items-start gap-3 text-sm font-bold text-slate-600">
-                                                <div className="w-5 h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5">2</div>
+                                            <li className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">2</div>
                                                 <span>Switching tabs, minimizing the browser, or opening other apps is strictly detected.</span>
                                             </li>
-                                            <li className="flex items-start gap-3 text-sm font-bold text-rose-600">
-                                                <div className="w-5 h-5 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center shrink-0 mt-0.5">3</div>
+                                            <li className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm font-bold text-rose-600">
+                                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">3</div>
                                                 <span>You have a <span className="text-rose-700 font-black">3-Strike Limit</span>. Reaching 3 violations will result in Automatic Submission.</span>
                                             </li>
-                                            <li className="flex items-start gap-3 text-sm font-bold text-slate-600">
-                                                <div className="w-5 h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5">4</div>
+                                            <li className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">4</div>
                                                 <span><span className="text-slate-900 font-black">Total Lockdown</span>: The only way to exit is by finishing. You cannot cancel or go back.</span>
                                             </li>
-                                            <li className="flex items-start gap-3 text-sm font-bold text-slate-600">
-                                                <div className="w-5 h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5">5</div>
+                                            <li className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">5</div>
                                                 <span>Right-click, Copy, and Paste are disabled during the session.</span>
                                             </li>
                                         </ul>
@@ -1011,19 +1040,19 @@ const StudentExams = () => {
                                 </div>
                             </div>
 
-                            <div className="flex gap-4">
+                            <div className="flex gap-2 sm:gap-4 shrink-0 pt-2">
                                 <button 
                                     onClick={() => {
                                         setIsInstructionsOpen(false);
                                         setPendingExam(null);
                                     }}
-                                    className="flex-1 py-4 px-6 rounded-full bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 transition-all"
+                                    className="flex-1 py-3 sm:py-4 px-4 sm:px-6 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-all text-xs sm:text-base"
                                 >
                                     Go Back
                                 </button>
                                 <button 
                                     onClick={confirmStartExam}
-                                    className="flex-[2] py-4 px-6 rounded-full bg-slate-900 text-white font-black shadow-xl shadow-slate-200 hover:scale-[1.02] active:scale-95 transition-all"
+                                    className="flex-[2] py-3 sm:py-4 px-4 sm:px-6 rounded-full bg-slate-900 text-white font-black shadow-xl shadow-slate-200 hover:scale-[1.02] active:scale-95 transition-all text-xs sm:text-base"
                                 >
                                     I Agree & Start Exam
                                 </button>
