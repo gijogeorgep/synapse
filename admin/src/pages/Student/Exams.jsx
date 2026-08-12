@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Clock, CheckCircle2, FileText, PlayCircle, Award, X, ChevronRight, ChevronLeft, Shield, AlertCircle, Grid } from "lucide-react";
+import { Clock, CheckCircle2, FileText, PlayCircle, Award, X, ChevronRight, ChevronLeft, Shield, AlertCircle, Grid, Eye, Lock, Check, XCircle, HelpCircle } from "lucide-react";
 import { getExams, getQuestions, submitExamResult, getMyResults } from "../../api/services";
 import FormattedText from "../../components/Shared/FormattedText";
 
@@ -31,8 +31,47 @@ const StudentExams = () => {
     const [pendingExam, setPendingExam] = useState(null);
     const [mobileExamView, setMobileExamView] = useState("question"); // 'question' | 'palette'
 
+    // Answer Key Review Modal State
+    const [reviewModal, setReviewModal] = useState(null); // { result, questions, currentIndex, activeSection }
+    const [reviewLoading, setReviewLoading] = useState(false);
+
     // Patterned Exam Player State
     const [activeSectionName, setActiveSectionName] = useState("");
+
+    const getStudentAnswerForQuestion = (reviewResult, questionId) => {
+        if (!reviewResult?.answers || !Array.isArray(reviewResult.answers)) return null;
+        return reviewResult.answers.find(a => {
+            const qId = typeof a.questionId === 'object' ? a.questionId?._id : a.questionId;
+            return qId?.toString() === questionId?.toString();
+        });
+    };
+
+    const handleOpenAnswerKey = async (result) => {
+        if (result.exam?.showAnswerKey === false) {
+            toast.error("The answer key for this exam has been disabled by the admin/teacher.");
+            return;
+        }
+        setReviewLoading(true);
+        try {
+            const examId = result.exam?._id || result.exam;
+            if (!examId) {
+                toast.error("Exam details not available.");
+                return;
+            }
+            const qData = await getQuestions(examId);
+            const loadedQuestions = Array.isArray(qData) ? qData : [];
+            setReviewModal({
+                result,
+                questions: loadedQuestions,
+                currentIndex: 0,
+                activeSection: loadedQuestions[0]?.sectionName || result.exam?.sections?.[0]?.name || "",
+            });
+        } catch (error) {
+            toast.error("Failed to load answer key: " + (error.message || error));
+        } finally {
+            setReviewLoading(false);
+        }
+    };
 
     useEffect(() => {
         const fetchExams = async () => {
@@ -610,7 +649,7 @@ const StudentExams = () => {
                                     >
                                         <div className="space-y-1">
                                             <p className="text-sm font-bold text-slate-900">
-                                                {result.exam.title}
+                                                {result.exam?.title || "Exam"}
                                             </p>
                                             <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider flex items-center gap-2">
                                                 <span>{result.exam?.subject || 'General'} • {new Date(result.createdAt).toLocaleDateString()}</span>
@@ -621,7 +660,7 @@ const StudentExams = () => {
                                                 )}
                                             </p>
                                         </div>
-                                        <div className="flex items-center gap-3">
+                                        <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
                                             <div className="text-right">
                                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                                     Score
@@ -631,17 +670,324 @@ const StudentExams = () => {
                                                 </p>
                                             </div>
 
+                                            {result.exam?.showAnswerKey === false ? (
+                                                <span className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-not-allowed" title="The admin/teacher has disabled answer key visibility for this exam">
+                                                    <Lock className="w-3.5 h-3.5" />
+                                                    Key Hidden
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    onClick={() => handleOpenAnswerKey(result)}
+                                                    className="px-3.5 py-1.5 bg-cyan-50 text-cyan-700 text-xs font-bold rounded-xl hover:bg-cyan-100 border border-cyan-200 transition-all flex items-center gap-1.5 shadow-sm hover:scale-105"
+                                                >
+                                                    <Eye className="w-3.5 h-3.5 text-cyan-600" />
+                                                    Answer Key
+                                                </button>
+                                            )}
+
                                             <span className={`w-8 h-8 rounded-full text-[10px] font-black flex items-center justify-center ${percentage >= 50 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                                                 {grade}
                                             </span>
                                         </div>
                                     </div>
-                                );
-                            })
+                                    );
+                                })
+                            )}
+                        </div>
+                    </section>
+                </div>
+
+            {/* Answer Key Review Modal */}
+            {reviewModal && reviewModal.result && (
+                <div className="fixed inset-0 z-[80] flex items-center justify-center p-0 sm:p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300">
+                    <div className="bg-white w-full max-w-full sm:max-w-5xl h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
+                        {/* Header */}
+                        <div className="px-4 sm:px-8 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 via-cyan-950 to-slate-900 text-white shrink-0">
+                            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                                <div className="p-2.5 sm:p-3 bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 rounded-xl sm:rounded-2xl shrink-0">
+                                    <FileText className="w-5 h-5 sm:w-6 sm:h-6" />
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <h2 className="text-base sm:text-xl font-extrabold truncate text-white">{reviewModal.result.exam?.title}</h2>
+                                        <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-[10px] font-black uppercase tracking-wider hidden sm:inline-block">
+                                            Answer Key & Solutions
+                                        </span>
+                                    </div>
+                                    <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-widest truncate">
+                                        {reviewModal.result.exam?.subject} • Score: {reviewModal.result.score} / {reviewModal.result.exam?.totalMarks || reviewModal.result.answers?.length}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                                <button
+                                    onClick={() => setReviewModal(null)}
+                                    className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                                >
+                                    <X className="w-6 h-6 text-white" />
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Section Tabs (if any) */}
+                        {reviewModal.result.exam?.sections?.length > 0 && (
+                            <div className="px-4 sm:px-8 py-3 bg-slate-50 border-b border-slate-100 flex overflow-x-auto items-center gap-2 custom-scrollbar shrink-0">
+                                {reviewModal.result.exam.sections.map((sec) => (
+                                    <button
+                                        key={sec.name}
+                                        onClick={() => {
+                                            const firstIdx = reviewModal.questions.findIndex(q => q.sectionName === sec.name);
+                                            setReviewModal(prev => ({
+                                                ...prev,
+                                                activeSection: sec.name,
+                                                currentIndex: firstIdx !== -1 ? firstIdx : prev.currentIndex
+                                            }));
+                                        }}
+                                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                                            (reviewModal.activeSection || reviewModal.result.exam.sections[0]?.name) === sec.name
+                                                ? 'bg-cyan-600 text-white shadow-md'
+                                                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                                        }`}
+                                    >
+                                        {sec.name}
+                                    </button>
+                                ))}
+                            </div>
                         )}
+
+                        {/* Main Content Area */}
+                        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+                            {reviewModal.questions.length === 0 ? (
+                                <div className="text-center py-16 text-slate-400 font-medium">No question details available for this exam.</div>
+                            ) : (() => {
+                                const currentQ = reviewModal.questions[reviewModal.currentIndex] || reviewModal.questions[0];
+                                const studentAnsObj = getStudentAnswerForQuestion(reviewModal.result, currentQ._id);
+                                const selectedOption = studentAnsObj?.selectedOption;
+                                const isCorrect = studentAnsObj?.isCorrect;
+                                const isAttempted = selectedOption !== undefined && selectedOption !== null;
+
+                                return (
+                                    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 lg:gap-8">
+                                        {/* Question & Options View */}
+                                        <div className="space-y-6">
+                                            {/* Top info bar */}
+                                            <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                                                <div className="flex items-center gap-2">
+                                                    {currentQ.sectionName && (
+                                                        <span className="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] font-black rounded-full uppercase tracking-widest border border-indigo-100">
+                                                            {currentQ.sectionName}
+                                                        </span>
+                                                    )}
+                                                    <span className="text-xs font-black text-slate-400 uppercase tracking-widest">
+                                                        Question {reviewModal.currentIndex + 1} of {reviewModal.questions.length}
+                                                    </span>
+                                                </div>
+
+                                                {/* Outcome Badge */}
+                                                <div>
+                                                    {!isAttempted ? (
+                                                        <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200 inline-flex items-center gap-1.5">
+                                                            <HelpCircle className="w-3.5 h-3.5 text-slate-400" /> Unattempted (0 Marks)
+                                                        </span>
+                                                    ) : isCorrect ? (
+                                                        <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 inline-flex items-center gap-1.5">
+                                                            <Check className="w-3.5 h-3.5 text-emerald-600" /> Correct (+{reviewModal.result.exam?.marksPerQuestion || 1})
+                                                        </span>
+                                                    ) : (
+                                                        <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200 inline-flex items-center gap-1.5">
+                                                            <XCircle className="w-3.5 h-3.5 text-rose-600" /> Incorrect (-{reviewModal.result.exam?.negativeMarks || 0})
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* Question Text */}
+                                            <h3 className="text-base sm:text-xl font-bold text-slate-900 leading-snug">
+                                                <FormattedText text={currentQ.questionText} />
+                                            </h3>
+
+                                            {/* Question Image */}
+                                            {currentQ.imageUrl && (
+                                                <div className="my-4 rounded-2xl overflow-hidden border border-slate-200 max-w-2xl mx-auto bg-slate-50">
+                                                    <img
+                                                        src={currentQ.imageUrl}
+                                                        alt="Question Illustration"
+                                                        className="max-h-[260px] sm:max-h-[360px] w-auto mx-auto object-contain p-3"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {/* Options Grid */}
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-2">
+                                                {currentQ.options.map((optionText, oIdx) => {
+                                                    const isStudentChoice = selectedOption === oIdx;
+                                                    const isCorrectChoice = currentQ.correctAnswer === oIdx;
+
+                                                    let optionCardStyle = "bg-white border-slate-200 text-slate-700";
+                                                    let optionBadge = null;
+
+                                                    if (isCorrectChoice) {
+                                                        optionCardStyle = "bg-emerald-50/80 border-emerald-500 ring-2 ring-emerald-500/20 text-emerald-950 font-bold shadow-sm";
+                                                        optionBadge = (
+                                                            <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0">
+                                                                <Check className="w-3 h-3" />
+                                                                {isStudentChoice ? "Your Answer (Correct)" : "Correct Answer"}
+                                                            </span>
+                                                        );
+                                                    } else if (isStudentChoice && !isCorrectChoice) {
+                                                        optionCardStyle = "bg-rose-50/80 border-rose-400 ring-2 ring-rose-500/20 text-rose-950 font-bold shadow-sm";
+                                                        optionBadge = (
+                                                            <span className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0">
+                                                                <XCircle className="w-3 h-3" />
+                                                                Your Answer
+                                                            </span>
+                                                        );
+                                                    }
+
+                                                    return (
+                                                        <div
+                                                            key={oIdx}
+                                                            className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3 ${optionCardStyle}`}
+                                                        >
+                                                            <div className="flex items-start gap-3">
+                                                                <span className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
+                                                                    isCorrectChoice
+                                                                        ? 'bg-emerald-600 text-white'
+                                                                        : isStudentChoice
+                                                                            ? 'bg-rose-600 text-white'
+                                                                            : 'bg-slate-100 text-slate-500'
+                                                                }`}>
+                                                                    {String.fromCharCode(65 + oIdx)}
+                                                                </span>
+                                                                <span className="text-xs sm:text-sm font-semibold break-words flex-1 pt-1">
+                                                                    <FormattedText text={optionText} />
+                                                                </span>
+                                                            </div>
+
+                                                            {optionBadge && (
+                                                                <div className="self-end pt-1">
+                                                                    {optionBadge}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            {/* Explanation / Solution Callout */}
+                                            {currentQ.explanation ? (
+                                                <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2">
+                                                    <div className="flex items-center gap-2 text-amber-900 font-black text-xs uppercase tracking-wider">
+                                                        <HelpCircle className="w-4.5 h-4.5 text-amber-600" />
+                                                        <span>Step-by-Step Solution & Explanation</span>
+                                                    </div>
+                                                    <div className="text-xs sm:text-sm font-medium text-amber-950 leading-relaxed pt-1">
+                                                        <FormattedText text={currentQ.explanation} />
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-400 text-xs italic">
+                                                    No explanation added for this question.
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Question Navigation Palette Sidebar */}
+                                        <aside className="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 h-fit sticky top-0 shadow-sm">
+                                            <div>
+                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Question Palette</p>
+                                                <h4 className="text-xs sm:text-sm font-black text-slate-900 mt-0.5">Filter & Jump</h4>
+                                            </div>
+
+                                            {/* Question Grid */}
+                                            <div className="grid grid-cols-5 gap-2 max-h-[260px] overflow-y-auto pr-1 custom-scrollbar">
+                                                {reviewModal.questions.map((q, idx) => {
+                                                    const sAns = getStudentAnswerForQuestion(reviewModal.result, q._id);
+                                                    const sSel = sAns?.selectedOption;
+                                                    const sCorr = sAns?.isCorrect;
+                                                    const isAtt = sSel !== undefined && sSel !== null;
+                                                    const isCurrent = reviewModal.currentIndex === idx;
+
+                                                    let btnBg = "bg-white text-slate-500 border-slate-300";
+                                                    if (isAtt) {
+                                                        btnBg = sCorr
+                                                            ? "bg-emerald-500 text-white border-emerald-500"
+                                                            : "bg-rose-500 text-white border-rose-500";
+                                                    }
+
+                                                    return (
+                                                        <button
+                                                            key={q._id || idx}
+                                                            onClick={() => setReviewModal(prev => ({ ...prev, currentIndex: idx }))}
+                                                            className={`w-9 h-9 rounded-xl border-2 font-black text-xs flex items-center justify-center transition-all ${btnBg} ${
+                                                                isCurrent ? 'ring-2 ring-cyan-500 ring-offset-2 scale-105' : 'hover:opacity-90'
+                                                            }`}
+                                                        >
+                                                            {idx + 1}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            {/* Legend */}
+                                            <div className="space-y-2 border-t border-slate-100 pt-3 text-[11px] font-bold text-slate-600">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="w-3.5 h-3.5 rounded-md bg-emerald-500" />
+                                                    <span>Correct</span>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="w-3.5 h-3.5 rounded-md bg-rose-500" />
+                                                    <span>Incorrect</span>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="w-3.5 h-3.5 rounded-md bg-white border border-slate-300" />
+                                                    <span>Unattempted</span>
+                                                </div>
+                                            </div>
+                                        </aside>
+                                    </div>
+                                );
+                            })()}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="px-4 sm:px-8 py-3 sm:py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/90 backdrop-blur-md shrink-0">
+                            <button
+                                disabled={reviewModal.currentIndex === 0}
+                                onClick={() => setReviewModal(prev => ({ ...prev, currentIndex: Math.max(0, prev.currentIndex - 1) }))}
+                                className="h-10 sm:h-11 flex items-center justify-center gap-1 px-4 sm:px-6 rounded-full font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-30 transition-all text-xs sm:text-sm border border-slate-200"
+                            >
+                                <ChevronLeft className="w-4 h-4" />
+                                <span>Previous</span>
+                            </button>
+
+                            <span className="text-xs font-black text-slate-400 uppercase tracking-widest hidden sm:inline-block">
+                                Answer Key Review
+                            </span>
+
+                            <button
+                                disabled={reviewModal.currentIndex === reviewModal.questions.length - 1}
+                                onClick={() => setReviewModal(prev => ({ ...prev, currentIndex: Math.min(prev.questions.length - 1, prev.currentIndex + 1) }))}
+                                className="h-10 sm:h-11 flex items-center justify-center gap-1 px-4 sm:px-6 rounded-full bg-slate-900 text-white font-bold hover:bg-cyan-600 disabled:opacity-30 transition-all text-xs sm:text-sm shadow-md"
+                            >
+                                <span>Next</span>
+                                <ChevronRight className="w-4 h-4" />
+                            </button>
+                        </div>
                     </div>
-                </section>
-            </div>
+                </div>
+            )}
+
+            {/* Loading overlay for Answer Key */}
+            {reviewLoading && (
+                <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+                    <div className="bg-white p-6 rounded-2xl shadow-xl flex items-center gap-3">
+                        <div className="w-5 h-5 border-2 border-cyan-600 border-t-transparent rounded-full animate-spin" />
+                        <span className="text-sm font-bold text-slate-700">Loading Answer Key...</span>
+                    </div>
+                </div>
+            )}
 
             {/* Exam Player Modal */}
             {activeExam && questions.length > 0 && (
