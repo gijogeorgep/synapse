@@ -6,12 +6,96 @@ import {
     deleteAdminClassroom,
     assignUserToClassroom
 } from '../../../api/services';
-import { X, GraduationCap, Users, PlusCircle, CheckCircle2, AlertCircle, BookOpen, MoreVertical, Edit, Trash2, Search, ChevronDown } from 'lucide-react';
+import { X, GraduationCap, Users, PlusCircle, CheckCircle2, AlertCircle, BookOpen, MoreVertical, Edit, Trash2, Search, ChevronDown, Check, Palette, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { toast } from 'react-hot-toast';
+import { getThemeStyles } from '../../../utils/themeUtils';
+import ColorGraphPalette from '../../../components/Shared/ColorGraphPalette';
+
+const CustomSelect = ({
+  value,
+  onChange,
+  options = [],
+  icon: Icon,
+  placeholder = "Select...",
+  disabled = false,
+  className = "",
+  name = "",
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const selectedOption =
+    options.find((opt) => String(opt.value) === String(value)) || options[0];
+
+  return (
+    <div className={`relative ${className}`} ref={dropdownRef}>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`w-full flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl text-slate-700 font-semibold text-sm transition-all shadow-sm outline-none focus:ring-2 focus:ring-cyan-500/20 ${
+          disabled ? "opacity-50 cursor-not-allowed bg-slate-100" : "cursor-pointer"
+        }`}
+      >
+        <div className="flex items-center gap-2 truncate">
+          {Icon && <Icon className="w-4 h-4 text-slate-400 shrink-0" />}
+          <span className="truncate">
+            {selectedOption ? selectedOption.label : placeholder}
+          </span>
+        </div>
+        <ChevronDown
+          className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${
+            isOpen ? "rotate-180 text-cyan-600" : ""
+          }`}
+        />
+      </button>
+
+      {isOpen && !disabled && (
+        <div className="absolute z-50 mt-1.5 min-w-full w-max max-w-[240px] left-0 bg-white border border-slate-100 rounded-2xl shadow-xl py-1.5 max-h-60 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+          {options.map((opt) => {
+            const isSelected = String(value) === String(opt.value);
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange({ target: { name, value: opt.value } });
+                  setIsOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-left transition-colors ${
+                  isSelected
+                    ? "bg-cyan-50 text-cyan-700 font-bold"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <span className="truncate">{opt.label}</span>
+                {isSelected && (
+                  <Check className="w-3.5 h-3.5 text-cyan-600 shrink-0 ml-2" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const ClassroomManagement = () => {
     const navigate = useNavigate();
-    const [classrooms, setClassrooms] = useState([])
+    const [classrooms, setClassrooms] = useState([]);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -39,10 +123,10 @@ const ClassroomManagement = () => {
         isPublished: false,
         showOnHome: false,
         description: '',
-        imageUrl: ''
+        imageUrl: '',
+        themeColor: 'linear-gradient(135deg, #0891b2 0%, #4f46e5 100%)'
     });
 
-    // When programType changes, reset className to appropriate default
     const handleProgramTypeChange = (type, isEdit) => {
         const setter = isEdit ? setEditFormData : setFormData;
         const currentData = isEdit ? editFormData : formData;
@@ -66,7 +150,8 @@ const ClassroomManagement = () => {
         isPublished: false,
         showOnHome: false,
         description: '',
-        imageUrl: ''
+        imageUrl: '',
+        themeColor: 'linear-gradient(135deg, #0891b2 0%, #4f46e5 100%)'
     });
 
     // Form for assigning users
@@ -83,11 +168,8 @@ const ClassroomManagement = () => {
     const [status, setStatus] = useState({ type: '', message: '' });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const userInfo = JSON.parse(localStorage.getItem("userInfo")) || {};
-
     useEffect(() => {
         fetchData();
-        // Close menu on click outside
         const handleClickOutside = () => setActiveMenu(null);
         window.addEventListener('click', handleClickOutside);
         return () => window.removeEventListener('click', handleClickOutside);
@@ -109,7 +191,7 @@ const ClassroomManagement = () => {
             }
         } catch (error) {
             console.error("Error fetching data:", error);
-            setStatus({ type: 'error', message: 'Failed to load data.' });
+            toast.error('Failed to load data.');
         } finally {
             setLoading(false);
         }
@@ -121,10 +203,6 @@ const ClassroomManagement = () => {
 
     const handleEditChange = (e) => {
         setEditFormData({ ...editFormData, [e.target.name]: e.target.value });
-    };
-
-    const handleAssignChange = (e) => {
-        setAssignData({ ...assignData, [e.target.name]: e.target.value });
     };
 
     const toggleAssignUser = (userId) => {
@@ -143,7 +221,7 @@ const ClassroomManagement = () => {
 
         try {
             await createAdminClassroom(formData);
-            setStatus({ type: 'success', message: 'Classroom created successfully!' });
+            toast.success('Classroom created successfully!');
             setIsCreateModalOpen(false);
 
             setFormData({
@@ -157,12 +235,12 @@ const ClassroomManagement = () => {
                 isPublished: false,
                 showOnHome: false,
                 description: '',
-                imageUrl: ''
+                imageUrl: '',
+                themeColor: 'linear-gradient(135deg, #0891b2 0%, #4f46e5 100%)'
             });
             fetchData();
-            setTimeout(() => setStatus({ type: '', message: '' }), 3000);
         } catch (error) {
-            setStatus({ type: 'error', message: error || 'Error creating classroom' });
+            toast.error(error || 'Error creating classroom');
         } finally {
             setIsSubmitting(false);
         }
@@ -182,6 +260,7 @@ const ClassroomManagement = () => {
             showOnHome: classroom.showOnHome || false,
             description: classroom.description || '',
             imageUrl: classroom.imageUrl || '',
+            themeColor: classroom.themeColor || 'linear-gradient(135deg, #0891b2 0%, #4f46e5 100%)',
             subjects: Array.isArray(classroom.subjects) ? classroom.subjects : []
         });
         setIsEditModalOpen(true);
@@ -193,11 +272,11 @@ const ClassroomManagement = () => {
         setIsSubmitting(true);
         try {
             await updateAdminClassroom(selectedClassroom._id, editFormData);
-            setStatus({ type: 'success', message: 'Classroom updated successfully!' });
+            toast.success('Classroom updated successfully!');
             setIsEditModalOpen(false);
             fetchData();
         } catch (error) {
-            setStatus({ type: 'error', message: error || 'Error updating classroom' });
+            toast.error(error || 'Error updating classroom');
         } finally {
             setIsSubmitting(false);
         }
@@ -225,11 +304,11 @@ const ClassroomManagement = () => {
         setIsSubmitting(true);
         try {
             await deleteAdminClassroom(selectedClassroom._id);
-            setStatus({ type: 'success', message: 'Classroom deleted successfully!' });
+            toast.success('Classroom deleted successfully!');
             setIsDeleteModalOpen(false);
             fetchData();
         } catch (error) {
-            setStatus({ type: 'error', message: error || 'Error deleting classroom' });
+            toast.error(error || 'Error deleting classroom');
         } finally {
             setIsSubmitting(false);
         }
@@ -252,20 +331,18 @@ const ClassroomManagement = () => {
                 role: assignData.role
             });
 
-            setStatus({ type: 'success', message: `${assignData.userIds.length} ${assignData.role}${assignData.userIds.length > 1 ? 's' : ''} assigned successfully!` });
+            toast.success(`${assignData.userIds.length} ${assignData.role}${assignData.userIds.length > 1 ? 's' : ''} assigned successfully!`);
             setAssignData(prev => ({ ...prev, userIds: [] }));
             setAssignUserPickerOpen(false);
             setAssignUserSearch('');
-            fetchData(); // Refresh classrooms with new data
-            setTimeout(() => setStatus({ type: '', message: '' }), 3000);
+            fetchData();
         } catch (error) {
-            setStatus({ type: 'error', message: error || 'Error assigning user' });
+            toast.error(error || 'Error assigning user');
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    // Filter users dynamically based on role selected in assign form
     const availableUsersToAssign = users.filter(u => u.role === assignData.role);
     const selectedAssignClassroom = classrooms.find(c => c._id === assignData.classroomId);
     const filteredAssignableClassrooms = classrooms.filter((classroom) => {
@@ -289,132 +366,181 @@ const ClassroomManagement = () => {
     });
     const selectedAssignUsers = availableUsersToAssign.filter(u => assignData.userIds.includes(u._id));
 
+    // Render Color Palette & Diagram picker with Live Preview for Create & Edit Modals
+    const renderColorPaletteSection = (isEdit) => {
+        const currentData = isEdit ? editFormData : formData;
+        const setTargetData = isEdit ? setEditFormData : setFormData;
+
+        return (
+            <ColorGraphPalette
+                currentColor={currentData.themeColor}
+                onChange={(newColor) => setTargetData({ ...currentData, themeColor: newColor })}
+                previewName={currentData.name}
+                previewProgram={currentData.programType}
+                previewClass={currentData.className}
+                previewBoard={currentData.board}
+                previewSubjects={currentData.subjects}
+            />
+        );
+    };
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-7xl mx-auto p-4 md:p-8">
             {/* Edit Modal */}
             {isEditModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl animate-in zoom-in-95 duration-200">
-                        <div className="flex justify-between items-center mb-6">
-                            <h2 className="text-xl font-bold text-slate-800">Edit Classroom</h2>
-                            <button onClick={() => setIsEditModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><X className="w-5 h-5 text-slate-400" /></button>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[85vh] flex flex-col overflow-hidden border border-slate-100">
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between p-6 pb-4 border-b border-slate-100 shrink-0 bg-white z-10">
+                            <div className="flex items-center space-x-3">
+                                <div className="p-2.5 bg-cyan-50 text-cyan-600 rounded-2xl">
+                                    <Edit className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h2 className="text-xl font-bold text-slate-800">Edit Classroom</h2>
+                                    <p className="text-xs text-slate-400 font-medium">Update classroom details and color style</p>
+                                </div>
+                            </div>
+                            <button type="button" onClick={() => setIsEditModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                                <X className="w-5 h-5 text-slate-400" />
+                            </button>
                         </div>
-                        <form onSubmit={handleUpdateSubmit} className="space-y-6">
-                            {/* Program Type Selection */}
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-3 tracking-widest">Program Type</label>
-                                <div className="grid grid-cols-3 gap-2">
-                                    {['PrimeOne', 'Cluster', 'PlanB', 'Deep Roots', 'E-Zone'].map((type) => (
-                                        <button
-                                            key={type}
-                                            type="button"
-                                            onClick={() => setEditFormData({ ...editFormData, programType: type, subjects: [] })}
-                                            className={`py-2 px-3 rounded-lg border-2 transition-all font-bold text-xs ${
-                                                editFormData.programType === type
-                                                    ? 'border-cyan-500 bg-cyan-50 text-cyan-700'
-                                                    : 'border-slate-100 bg-slate-50 text-slate-400'
-                                            }`}
-                                        >
-                                            {type}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
 
-                            <div className="space-y-4">
+                        {/* Modal Body & Form */}
+                        <form onSubmit={handleUpdateSubmit} className="flex-1 flex flex-col overflow-hidden">
+                            <div className="p-6 overflow-y-auto custom-scrollbar space-y-6 flex-1">
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Classroom Name</label>
-                                    <input type="text" name="name" value={editFormData.name} onChange={handleEditChange} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none font-medium" required />
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-3 tracking-widest">Program Type</label>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        {['PrimeOne', 'Cluster', 'PlanB', 'Deep Roots', 'E-Zone'].map((type) => (
+                                            <button
+                                                key={type}
+                                                type="button"
+                                                onClick={() => handleProgramTypeChange(type, true)}
+                                                className={`py-2 px-3 rounded-lg border-2 transition-all font-bold text-xs ${
+                                                    editFormData.programType === type
+                                                        ? 'border-cyan-500 bg-cyan-50 text-cyan-700'
+                                                        : 'border-slate-100 bg-slate-50 text-slate-400'
+                                                }`}
+                                            >
+                                                {type}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
 
-                                {editFormData.programType === 'E-Zone' ? (
+                                <div className="space-y-4">
                                     <div>
-                                        <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-wider">Exam / Subject Type</label>
-                                        <div className="grid grid-cols-4 gap-2">
-                                            {['NEET', 'JEE', 'PSC', 'NET'].map(exam => (
-                                                <button
-                                                    key={exam}
-                                                    type="button"
-                                                    onClick={() => setEditFormData({ ...editFormData, className: exam })}
-                                                    className={`py-2 rounded-lg border-2 font-bold text-xs transition-all ${
-                                                        editFormData.className === exam
-                                                            ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                                                            : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200'
-                                                    }`}
-                                                >
-                                                    {exam}
-                                                </button>
-                                            ))}
-                                        </div>
+                                        <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Classroom Name</label>
+                                        <input type="text" name="name" value={editFormData.name} onChange={handleEditChange} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none font-medium" required />
                                     </div>
-                                ) : (
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Standard / Class</label>
-                                            <select name="className" value={editFormData.className} onChange={handleEditChange} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-slate-700">
-                                                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(c => <option key={c} value={c.toString()}>Class {c}</option>)}
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Board</label>
-                                            <select name="board" value={editFormData.board} onChange={handleEditChange} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-slate-700">
-                                                <option value="State">State</option>
-                                                <option value="CBSE">CBSE</option>
-                                                <option value="ICSE">ICSE</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
 
-                            {/* Subject Pills */}
-                            <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-wider">Subjects / Tags</label>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {(SUBJECT_TAGS[editFormData.programType === 'E-Zone' ? 'E-Zone' : editFormData.board] || []).map(tag => (
-                                        <button
-                                            key={tag}
-                                            type="button"
-                                            onClick={() => toggleSubject(true, tag)}
-                                            className={`px-3 py-1.5 rounded-full text-[10px] font-bold transition-all border ${
-                                                editFormData.subjects.includes(tag)
-                                                    ? 'bg-cyan-600 border-cyan-600 text-white'
-                                                    : 'bg-white border-slate-200 text-slate-500 hover:border-cyan-300'
-                                            }`}
-                                        >
-                                            {tag}
-                                        </button>
-                                    ))}
+                                    {editFormData.programType === 'E-Zone' ? (
+                                        <div>
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-wider">Exam / Subject Type</label>
+                                            <div className="grid grid-cols-4 gap-2">
+                                                {['NEET', 'JEE', 'PSC', 'NET'].map(exam => (
+                                                    <button
+                                                        key={exam}
+                                                        type="button"
+                                                        onClick={() => setEditFormData({ ...editFormData, className: exam })}
+                                                        className={`py-2 rounded-lg border-2 font-bold text-xs transition-all ${
+                                                            editFormData.className === exam
+                                                                ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                                                                : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200'
+                                                        }`}
+                                                    >
+                                                        {exam}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Standard / Class</label>
+                                                <CustomSelect
+                                                    name="className"
+                                                    value={editFormData.className}
+                                                    onChange={handleEditChange}
+                                                    options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(c => ({
+                                                        value: c.toString(),
+                                                        label: `Class ${c}`
+                                                    }))}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Board</label>
+                                                <CustomSelect
+                                                    name="board"
+                                                    value={editFormData.board}
+                                                    onChange={handleEditChange}
+                                                    options={[
+                                                        { value: "State", label: "State" },
+                                                        { value: "CBSE", label: "CBSE" },
+                                                        { value: "ICSE", label: "ICSE" },
+                                                        { value: "Other", label: "Other" }
+                                                    ]}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
 
-                            <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Price (₹)</label>
-                                    <input type="number" name="price" value={editFormData.price} onChange={handleEditChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-bold" min="0" />
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 tracking-wider">Subjects / Tags</label>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {Array.from(new Set([
+                                            ...(SUBJECT_TAGS[editFormData.programType === 'E-Zone' ? 'E-Zone' : editFormData.board] || []),
+                                            ...(editFormData.subjects || [])
+                                        ])).map(tag => (
+                                            <button
+                                                key={tag}
+                                                type="button"
+                                                onClick={() => toggleSubject(true, tag)}
+                                                className={`px-3 py-1.5 rounded-full text-[10px] font-bold transition-all border ${
+                                                    editFormData.subjects.includes(tag)
+                                                        ? 'bg-cyan-600 border-cyan-600 text-white shadow-sm'
+                                                        : 'bg-white border-slate-200 text-slate-500 hover:border-cyan-300'
+                                                }`}
+                                            >
+                                                {tag}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
-                                <div className="flex items-end gap-2">
-                                    <label className="flex items-center space-x-2 cursor-pointer p-2 bg-slate-50 rounded-lg border border-slate-200 w-full">
-                                        <input type="checkbox" name="isPublished" checked={editFormData.isPublished} onChange={(e) => setEditFormData({ ...editFormData, isPublished: e.target.checked })} className="w-4 h-4 accent-cyan-600 rounded" />
-                                        <span className="text-[10px] font-bold text-slate-600 uppercase">Published</span>
-                                    </label>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Price (₹)</label>
+                                        <input type="number" name="price" value={editFormData.price} onChange={handleEditChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-bold" min="0" />
+                                    </div>
+                                    <div className="flex items-end gap-2">
+                                        <label className="flex items-center space-x-2 cursor-pointer p-2 bg-slate-50 rounded-lg border border-slate-200 w-full">
+                                            <input type="checkbox" name="isPublished" checked={editFormData.isPublished} onChange={(e) => setEditFormData({ ...editFormData, isPublished: e.target.checked })} className="w-4 h-4 accent-cyan-600 rounded" />
+                                            <span className="text-[10px] font-bold text-slate-600 uppercase">Published</span>
+                                        </label>
+                                    </div>
                                 </div>
+
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Description</label>
+                                    <textarea name="description" value={editFormData.description} onChange={handleEditChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-xs" rows="2" />
+                                </div>
+
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Image URL</label>
+                                    <input type="text" name="imageUrl" value={editFormData.imageUrl} onChange={handleEditChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-[10px]" />
+                                </div>
+
+                                {/* Color Palette & Diagram Section */}
+                                {renderColorPaletteSection(true)}
                             </div>
 
-                            <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Description</label>
-                                <textarea name="description" value={editFormData.description} onChange={handleEditChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-xs" rows="2" />
-                            </div>
-
-                            <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase mb-1 tracking-wider">Image URL</label>
-                                <input type="text" name="imageUrl" value={editFormData.imageUrl} onChange={handleEditChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-[10px]" />
-                            </div>
-
-                            <div className="flex gap-3 pt-4">
-                                <button type="button" onClick={() => setIsEditModalOpen(false)} className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-colors">Cancel</button>
-                                <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-cyan-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-cyan-700 transition-colors">Save Changes</button>
+                            {/* Modal Footer */}
+                            <div className="p-4 px-6 border-t border-slate-100 flex gap-3 shrink-0 bg-slate-50/80 rounded-b-3xl z-10">
+                                <button type="button" onClick={() => setIsEditModalOpen(false)} className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-100 transition-colors">Cancel</button>
+                                <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-cyan-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-cyan-700 disabled:opacity-50 transition-colors">Save Changes</button>
                             </div>
                         </form>
                     </div>
@@ -423,7 +549,7 @@ const ClassroomManagement = () => {
 
             {/* Delete Confirmation Modal */}
             {isDeleteModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
                     <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-200 text-center">
                         <div className="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4">
                             <Trash2 className="w-8 h-8" />
@@ -438,161 +564,172 @@ const ClassroomManagement = () => {
                 </div>
             )}
 
+            {/* Create Modal */}
             {isCreateModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-3xl p-6 w-full max-w-3xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-                        <div className="flex items-center justify-between mb-6">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[85vh] flex flex-col overflow-hidden border border-slate-100">
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between p-6 pb-4 border-b border-slate-100 shrink-0 bg-white z-10">
                             <div className="flex items-center space-x-3">
-                                <div className="p-2 bg-cyan-50 text-cyan-600 rounded-xl">
+                                <div className="p-2.5 bg-cyan-50 text-cyan-600 rounded-2xl">
                                     <PlusCircle className="w-5 h-5" />
                                 </div>
-                                <h2 className="text-xl font-bold text-slate-800">Create Classroom</h2>
+                                <div>
+                                    <h2 className="text-xl font-bold text-slate-800">Create Classroom</h2>
+                                    <p className="text-xs text-slate-400 font-medium">Configure program, standard, subjects, and color style</p>
+                                </div>
                             </div>
                             <button type="button" onClick={() => setIsCreateModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
                                 <X className="w-5 h-5 text-slate-400" />
                             </button>
                         </div>
 
-                        <form onSubmit={handleCreateSubmit} className="space-y-6">
-                            <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wider">Select Program Type</label>
-                                <div className="grid grid-cols-3 gap-3">
-                                    {['PrimeOne', 'Cluster', 'PlanB', 'Deep Roots', 'E-Zone'].map((type) => (
-                                        <button
-                                            key={type}
-                                            type="button"
-                                            onClick={() => handleProgramTypeChange(type, false)}
-                                            className={`py-3 px-4 rounded-xl border-2 transition-all font-bold text-sm ${
-                                                formData.programType === type
-                                                    ? 'border-cyan-500 bg-cyan-50 text-cyan-700 shadow-sm'
-                                                    : 'border-slate-100 bg-slate-50 text-slate-500 hover:border-slate-200'
-                                            }`}
-                                        >
-                                            {type}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="space-y-4 pt-2 border-t border-slate-50">
+                        {/* Modal Body & Form */}
+                        <form onSubmit={handleCreateSubmit} className="flex-1 flex flex-col overflow-hidden">
+                            <div className="p-6 overflow-y-auto custom-scrollbar space-y-6 flex-1">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Classroom Name</label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleCreateChange}
-                                        required
-                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none transition-all"
-                                        placeholder={formData.programType === 'E-Zone' ? 'E.g., Special Batch 2024' : 'E.g., Section A'}
-                                    />
+                                    <label className="block text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wider">Select Program Type</label>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {['PrimeOne', 'Cluster', 'PlanB', 'Deep Roots', 'E-Zone'].map((type) => (
+                                            <button
+                                                key={type}
+                                                type="button"
+                                                onClick={() => handleProgramTypeChange(type, false)}
+                                                className={`py-3 px-4 rounded-xl border-2 transition-all font-bold text-sm ${
+                                                    formData.programType === type
+                                                        ? 'border-cyan-500 bg-cyan-50 text-cyan-700 shadow-sm'
+                                                        : 'border-slate-100 bg-slate-50 text-slate-500 hover:border-slate-200'
+                                                }`}
+                                            >
+                                                {type}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
 
-                                {formData.programType === 'E-Zone' ? (
+                                <div className="space-y-4 pt-2 border-t border-slate-50">
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Exam / Subject Type</label>
-                                        <div className="grid grid-cols-4 gap-3">
-                                            {['NEET', 'JEE', 'PSC', 'NET'].map(exam => (
-                                                <button
-                                                    key={exam}
-                                                    type="button"
-                                                    onClick={() => setFormData({ ...formData, className: exam })}
-                                                    className={`py-2.5 rounded-xl border-2 font-bold text-sm transition-all ${
-                                                        formData.className === exam
-                                                            ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                                                            : 'border-slate-100 bg-slate-50 text-slate-500 hover:border-slate-200'
-                                                    }`}
-                                                >
-                                                    {exam}
-                                                </button>
-                                            ))}
-                                        </div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Classroom Name</label>
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value={formData.name}
+                                            onChange={handleCreateChange}
+                                            required
+                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none transition-all"
+                                            placeholder={formData.programType === 'E-Zone' ? 'E.g., Special Batch 2024' : 'E.g., Section A'}
+                                        />
                                     </div>
-                                ) : (
-                                    <div className="grid grid-cols-2 gap-4">
+
+                                    {formData.programType === 'E-Zone' ? (
                                         <div>
-                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Standard / Class</label>
-                                            <select
-                                                name="className"
-                                                value={formData.className}
-                                                onChange={handleCreateChange}
-                                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-slate-700 font-medium"
-                                            >
-                                                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(c => (
-                                                    <option key={c} value={c.toString()}>Class {c}</option>
+                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Exam / Subject Type</label>
+                                            <div className="grid grid-cols-4 gap-3">
+                                                {['NEET', 'JEE', 'PSC', 'NET'].map(exam => (
+                                                    <button
+                                                        key={exam}
+                                                        type="button"
+                                                        onClick={() => setFormData({ ...formData, className: exam })}
+                                                        className={`py-2.5 rounded-xl border-2 font-bold text-sm transition-all ${
+                                                            formData.className === exam
+                                                                ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                                                                : 'border-slate-100 bg-slate-50 text-slate-500 hover:border-slate-200'
+                                                        }`}
+                                                    >
+                                                        {exam}
+                                                    </button>
                                                 ))}
-                                            </select>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Board</label>
-                                            <select
-                                                name="board"
-                                                value={formData.board}
-                                                onChange={handleCreateChange}
-                                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-slate-700 font-medium"
-                                            >
-                                                <option value="State">State</option>
-                                                <option value="CBSE">CBSE</option>
-                                                <option value="ICSE">ICSE</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="pt-2 border-t border-slate-50">
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-3 tracking-widest">Select Subjects / Tags</label>
-                                <div className="flex flex-wrap gap-2">
-                                    {(SUBJECT_TAGS[formData.programType === 'E-Zone' ? 'E-Zone' : formData.board] || []).map(tag => (
-                                        <button
-                                            key={tag}
-                                            type="button"
-                                            onClick={() => toggleSubject(false, tag)}
-                                            className={`px-4 py-2 rounded-full text-xs font-bold transition-all border ${
-                                                formData.subjects.includes(tag)
-                                                    ? 'bg-cyan-600 border-cyan-600 text-white shadow-md shadow-cyan-900/10'
-                                                    : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-300 hover:text-cyan-600'
-                                            }`}
-                                        >
-                                            {tag}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-50">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Price (₹)</label>
-                                    <input type="number" name="price" value={formData.price} onChange={handleCreateChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-bold" min="0" />
-                                </div>
-                                <div className="flex flex-col justify-end gap-2">
-                                    <label className="flex items-center space-x-3 cursor-pointer p-2.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-cyan-200 transition-colors">
-                                        <input type="checkbox" name="isPublished" checked={formData.isPublished} onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })} className="w-4 h-4 accent-cyan-600 rounded cursor-pointer" />
-                                        <span className="text-xs font-bold text-slate-700 uppercase">Publish</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Program Description</label>
-                                <textarea name="description" value={formData.description} onChange={handleCreateChange} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm" rows="2" placeholder="Brief program overview..." />
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Cover Photo URL</label>
-                                <div className="flex gap-3">
-                                    <input type="text" name="imageUrl" value={formData.imageUrl} onChange={handleCreateChange} className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-xs" placeholder="https://image-url.com/photo.jpg" />
-                                    {formData.imageUrl && (
-                                        <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0">
-                                            <img src={formData.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                                    ) : (
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Standard / Class</label>
+                                                <CustomSelect
+                                                    name="className"
+                                                    value={formData.className}
+                                                    onChange={handleCreateChange}
+                                                    options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(c => ({
+                                                        value: c.toString(),
+                                                        label: `Class ${c}`
+                                                    }))}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Board</label>
+                                                <CustomSelect
+                                                    name="board"
+                                                    value={formData.board}
+                                                    onChange={handleCreateChange}
+                                                    options={[
+                                                        { value: "State", label: "State" },
+                                                        { value: "CBSE", label: "CBSE" },
+                                                        { value: "ICSE", label: "ICSE" },
+                                                        { value: "Other", label: "Other" }
+                                                    ]}
+                                                />
+                                            </div>
                                         </div>
                                     )}
                                 </div>
+
+                                <div className="pt-2 border-t border-slate-50">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-3 tracking-widest">Select Subjects / Tags</label>
+                                    <div className="flex flex-wrap gap-2">
+                                        {(SUBJECT_TAGS[formData.programType === 'E-Zone' ? 'E-Zone' : formData.board] || []).map(tag => (
+                                            <button
+                                                key={tag}
+                                                type="button"
+                                                onClick={() => toggleSubject(false, tag)}
+                                                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border ${
+                                                    formData.subjects.includes(tag)
+                                                        ? 'bg-cyan-600 border-cyan-600 text-white shadow-md shadow-cyan-900/10'
+                                                        : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-300 hover:text-cyan-600'
+                                                }`}
+                                            >
+                                                {tag}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-50">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Price (₹)</label>
+                                        <input type="number" name="price" value={formData.price} onChange={handleCreateChange} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-bold" min="0" />
+                                    </div>
+                                    <div className="flex flex-col justify-end gap-2">
+                                        <label className="flex items-center space-x-3 cursor-pointer p-2.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-cyan-200 transition-colors">
+                                            <input type="checkbox" name="isPublished" checked={formData.isPublished} onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })} className="w-4 h-4 accent-cyan-600 rounded cursor-pointer" />
+                                            <span className="text-xs font-bold text-slate-700 uppercase">Publish</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Program Description</label>
+                                    <textarea name="description" value={formData.description} onChange={handleCreateChange} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm" rows="2" placeholder="Brief program overview..." />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 tracking-widest">Cover Photo URL</label>
+                                    <div className="flex gap-3">
+                                        <input type="text" name="imageUrl" value={formData.imageUrl} onChange={handleCreateChange} className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-xs" placeholder="https://image-url.com/photo.jpg" />
+                                        {formData.imageUrl && (
+                                            <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0">
+                                                <img src={formData.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Color Palette & Diagram Section */}
+                                {renderColorPaletteSection(false)}
                             </div>
 
-                            <div className="flex gap-3 pt-2">
-                                <button type="button" onClick={() => setIsCreateModalOpen(false)} className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-colors">Cancel</button>
+                            {/* Modal Footer */}
+                            <div className="p-4 px-6 border-t border-slate-100 flex gap-3 shrink-0 bg-slate-50/80 rounded-b-3xl z-10">
+                                <button type="button" onClick={() => setIsCreateModalOpen(false)} className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-100 transition-colors">Cancel</button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
@@ -621,14 +758,6 @@ const ClassroomManagement = () => {
                 </button>
             </div>
 
-            {status.message && (
-                <div className={`p-4 rounded-xl flex items-start space-x-3 animate-in fade-in duration-300 ${status.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-rose-50 text-rose-700 border border-rose-100'}`}>
-                    {status.type === 'success' ? <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0" /> : <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />}
-                    <p className="font-medium">{status.message}</p>
-                    <button onClick={() => setStatus({ type: '', message: '' })} className="ml-auto hover:bg-black/5 p-1 rounded-lg transition-colors"><X className="w-4 h-4" /></button>
-                </div>
-            )}
-
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
                 <div className="flex items-center space-x-3 mb-6">
                     <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -648,84 +777,161 @@ const ClassroomManagement = () => {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {classrooms.map((c) => (
-                            <div key={c._id} className="p-5 border border-slate-100 rounded-2xl bg-white shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-cyan-50 to-transparent -mr-12 -mt-12 rounded-full z-0 group-hover:scale-110 transition-transform"></div>
+                        {classrooms.map((c) => {
+                            const styles = getThemeStyles(c.themeColor);
+                            return (
+                                <div key={c._id} className="group relative bg-white rounded-3xl border border-slate-200/80 shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-visible">
+                                    {/* Card Header Banner with Theme Color */}
+                                    <div className="h-36 relative p-5 flex flex-col justify-between rounded-t-3xl" style={styles.bannerStyle}>
+                                        {/* Banner Background Image & Overlay Container */}
+                                        <div className="absolute inset-0 overflow-hidden rounded-t-3xl pointer-events-none">
+                                            {c.imageUrl && (
+                                                <img src={c.imageUrl} alt={c.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-40 mix-blend-overlay" />
+                                            )}
+                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-black/10 to-black/20" />
+                                        </div>
 
-                                <div className="relative z-10">
-                                    <div className="flex justify-between items-start mb-3">
-                                        <div>
-                                            <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                                <h3 className="font-bold text-lg text-slate-800 ">{c.name}</h3>
-                                                <span className="px-2 py-0.5 text-[10px] font-black rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 uppercase">
+                                        <div className="relative z-10 flex justify-between items-center">
+                                            <div className="flex items-center gap-1.5 flex-wrap max-w-[75%]">
+                                                <span className="px-3 py-1 bg-white/20 backdrop-blur-md border border-white/30 text-[10px] font-black text-white rounded-full uppercase tracking-wider shadow-sm">
                                                     {c.programType || 'PrimeOne'}
                                                 </span>
-                                                <span className={`px-2 py-0.5 text-[9px] font-bold rounded-lg uppercase ${c.isPublished ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-slate-100 text-slate-400 border border-slate-200'}`}>
+                                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-black rounded-full uppercase backdrop-blur-md shadow-sm border ${
+                                                    c.isPublished 
+                                                        ? 'bg-emerald-500/80 text-white border-emerald-400/40' 
+                                                        : 'bg-slate-900/50 text-white/90 border-white/20'
+                                                }`}>
+                                                    <span className={`w-1.5 h-1.5 rounded-full ${c.isPublished ? 'bg-white animate-pulse' : 'bg-slate-400'}`} />
                                                     {c.isPublished ? 'Live' : 'Draft'}
                                                 </span>
                                             </div>
-                                            <p className="text-xs font-bold text-cyan-600 uppercase tracking-wider">
-                                                {c.programType === 'E-Zone'
-                                                    ? `${c.className || 'E-Zone'} • Entrance/Exam`
-                                                    : `Class ${c.className} • ${c.board}`}
+
+                                            <div className="relative z-30">
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        e.preventDefault();
+                                                        setActiveMenu(activeMenu === c._id ? null : c._id);
+                                                    }}
+                                                    className="p-2 bg-white/20 hover:bg-white/35 backdrop-blur-md border border-white/30 rounded-full transition-all text-white hover:scale-105 shadow-sm cursor-pointer"
+                                                    title="Classroom Options"
+                                                >
+                                                    <MoreVertical className="w-4 h-4" />
+                                                </button>
+                                                {activeMenu === c._id && (
+                                                    <div
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            e.preventDefault();
+                                                        }}
+                                                        className="absolute right-0 top-full mt-2 w-44 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-100 z-50 p-1.5 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150 ring-1 ring-slate-900/10"
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                e.preventDefault();
+                                                                handleEditClick(e, c);
+                                                            }}
+                                                            className="flex items-center space-x-2.5 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors text-left w-full cursor-pointer"
+                                                        >
+                                                            <Edit className="w-4 h-4 text-cyan-600" />
+                                                            <span>Edit Classroom</span>
+                                                        </button>
+                                                        <div className="h-px bg-slate-100 my-0.5"></div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                e.preventDefault();
+                                                                handleDeleteClick(e, c);
+                                                            }}
+                                                            className="flex items-center space-x-2.5 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors text-left w-full cursor-pointer"
+                                                        >
+                                                            <Trash2 className="w-4 h-4 text-rose-500" />
+                                                            <span>Delete Classroom</span>
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="relative z-10 max-w-[75%]">
+                                            <h3 className="font-black text-xl text-white tracking-tight drop-shadow-md truncate">{c.name}</h3>
+                                            <p className="text-white/80 text-xs font-semibold uppercase tracking-wider truncate">
+                                                {c.programType === 'E-Zone' ? `${c.className || 'E-Zone'} • Entrance/Exam` : `Class ${c.className} • ${c.board}`}
                                             </p>
                                         </div>
-                                        <div className="relative">
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); setActiveMenu(activeMenu === c._id ? null : c._id); }}
-                                                className="p-1 hover:bg-slate-100 rounded-full transition-colors"
-                                            >
-                                                <MoreVertical className="w-5 h-5 text-slate-400" />
-                                            </button>
-
-                                            {activeMenu === c._id && (
-                                                <div className="absolute right-0 mt-2 w-36 bg-white border border-slate-100 rounded-xl shadow-xl z-50 py-1 flex flex-col animate-in fade-in zoom-in-95 duration-100">
-                                                    <button onClick={(e) => handleEditClick(e, c)} className="flex items-center space-x-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 text-left transition-colors">
-                                                        <Edit className="w-4 h-4" />
-                                                        <span>Edit</span>
-                                                    </button>
-                                                    <div className="h-px bg-slate-50 my-1"></div>
-                                                    <button onClick={(e) => handleDeleteClick(e, c)} className="flex items-center space-x-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 text-left transition-colors font-medium">
-                                                        <Trash2 className="w-4 h-4" />
-                                                        <span>Delete</span>
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
                                     </div>
 
-                                    <div className="space-y-2 mb-4">
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {c.subjects?.slice(0, 4).map(sub => (
-                                                <span key={sub} className="text-[10px] font-bold px-2.5 py-1 bg-slate-50 border border-slate-100 text-slate-500 rounded-full">
-                                                    {sub}
+                                    {/* Body */}
+                                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                        <div className="space-y-3">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Enrolled Subjects</span>
+                                                <span className="text-xs font-black text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                                                    {c.price > 0 ? `₹${c.price.toLocaleString('en-IN')}` : 'Free'}
                                                 </span>
-                                            ))}
-                                            {c.subjects?.length > 4 && (
-                                                <span className="text-[10px] font-bold px-2 py-1 bg-cyan-50 text-cyan-600 rounded-full">+{c.subjects.length - 4}</span>
-                                            )}
-                                        </div>
-                                    </div>
+                                            </div>
 
-                                    <div className="border-t border-slate-100 pt-3 mt-4 flex items-center justify-between">
-                                        <div className="flex -space-x-2">
-                                            <div className="w-8 h-8 rounded-full border-2 border-white bg-indigo-100 flex items-center justify-center text-indigo-700 text-xs font-bold shrink-0 z-10 relative">
-                                                T: {c.teachers?.length || 0}
-                                            </div>
-                                            <div className="w-8 h-8 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-blue-700 text-xs font-bold shrink-0 z-0">
-                                                S: {c.students?.length || 0}
+                                            <div className="flex flex-wrap gap-1.5 min-h-[32px]">
+                                                {c.subjects?.slice(0, 4).map(sub => (
+                                                    <span key={sub} className="text-[10px] font-extrabold px-2.5 py-1 bg-slate-50 border border-slate-200/80 text-slate-600 rounded-lg hover:border-slate-300 transition-colors">
+                                                        {sub}
+                                                    </span>
+                                                ))}
+                                                {c.subjects?.length > 4 && (
+                                                    <span className="text-[10px] font-extrabold px-2.5 py-1 bg-cyan-50 border border-cyan-200 text-cyan-700 rounded-lg">
+                                                        +{c.subjects.length - 4} more
+                                                    </span>
+                                                )}
+                                                {(!c.subjects || c.subjects.length === 0) && (
+                                                    <span className="text-[10px] font-medium italic text-slate-400">No subjects tagged</span>
+                                                )}
                                             </div>
                                         </div>
-                                        <button
-                                            onClick={() => navigate(`/admin/classrooms/${c._id}`)}
-                                            className="text-xs font-semibold text-cyan-600 hover:text-cyan-700"
-                                        >
-                                            View Details
-                                        </button>
+
+                                        <div className="border-t border-slate-100 pt-4 flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="flex items-center gap-1 font-extrabold text-xs px-2.5 py-1.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-indigo-700" title="Enrolled Students">
+                                                    <Users className="w-3.5 h-3.5" />
+                                                    {c.students?.length || 0}
+                                                </span>
+                                                <span className="flex items-center gap-1 font-extrabold text-xs px-2.5 py-1.5 rounded-xl bg-emerald-50/80 border border-emerald-100 text-emerald-700" title="Assigned Teachers">
+                                                    <GraduationCap className="w-3.5 h-3.5" />
+                                                    {c.teachers?.length || 0}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        e.preventDefault();
+                                                        handleEditClick(e, c);
+                                                    }}
+                                                    className="p-2 bg-slate-100 hover:bg-cyan-50 text-slate-500 hover:text-cyan-700 border border-slate-200/80 hover:border-cyan-200 rounded-xl transition-all shadow-sm cursor-pointer"
+                                                    title="Edit Classroom"
+                                                >
+                                                    <Edit className="w-4 h-4" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate(`/admin/classrooms/${c._id}`)}
+                                                    className="px-3.5 py-2 text-xs font-black text-white rounded-xl shadow-md hover:shadow-lg transition-all hover:scale-[1.02] active:scale-95 flex items-center gap-1 cursor-pointer"
+                                                    style={styles.bannerStyle}
+                                                >
+                                                    <span>Details</span>
+                                                    <ChevronRight className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>

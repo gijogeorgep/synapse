@@ -77,6 +77,10 @@ const classroomSchema = mongoose.Schema(
             type: String,
             default: "",
         },
+        themeColor: {
+            type: String,
+            default: "linear-gradient(135deg, #0891b2 0%, #4f46e5 100%)",
+        },
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

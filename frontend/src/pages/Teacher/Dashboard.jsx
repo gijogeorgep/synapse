@@ -18,6 +18,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useEffect, useState } from "react";
+import { getThemeStyles } from "../../utils/themeUtils";
 import { getTeacherClassrooms, getMyTeacherStats, getSettings, getMyTeacherLessonStats } from "../../api/services";
 
 const TeacherDashboard = () => {
@@ -460,21 +461,22 @@ const TeacherDashboard = () => {
                         classrooms.slice(0, 3).map(c => {
                             // Find matching breakdown for real per-classroom stats
                             const bd = classroomBreakdown.find(b => b._id === c._id) || {};
+                            const styles = getThemeStyles(c.themeColor);
                             return (
-                                <div key={c._id} onClick={() => navigate("/teacher/classrooms")} className="p-5 border border-slate-100 rounded-3xl bg-white shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden group" style={{ borderColor: c.themeColor ? `${c.themeColor}20` : undefined }}>
+                                <div key={c._id} onClick={() => navigate("/teacher/classrooms")} className="p-5 border rounded-3xl bg-white shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden group" style={styles.borderStyle}>
                                     <div 
-                                        className="absolute top-0 right-0 w-32 h-32 -mr-16 -mt-16 rounded-full group-hover:scale-150 transition-transform duration-700 z-0 opacity-10"
-                                        style={{ background: c.themeColor || '#4f46e5' }}
+                                        className="absolute top-0 right-0 w-32 h-32 -mr-16 -mt-16 rounded-full group-hover:scale-150 transition-transform duration-700 z-0 opacity-15"
+                                        style={styles.bannerStyle}
                                     ></div>
                                     <div className="relative z-10">
                                         <div 
                                             className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
-                                            style={{ background: c.themeColor ? `${c.themeColor}15` : '#eef2ff', color: c.themeColor?.startsWith('linear') ? '#4f46e5' : (c.themeColor || '#4f46e5') }}
+                                            style={styles.accentBgStyle}
                                         >
                                             <GraduationCap className="w-6 h-6" />
                                         </div>
                                         <h3 className="font-bold text-xl text-slate-800 mb-1">{c.name}</h3>
-                                        <p className="text-sm font-medium" style={{ color: c.themeColor?.startsWith('linear') ? '#4f46e5' : (c.themeColor || '#4f46e5') }}>Class {c.className} • {c.board}</p>
+                                        <p className="text-sm font-medium" style={styles.textColorStyle}>Class {c.className} • {c.board}</p>
 
                                         <div className="mt-4 flex flex-wrap gap-2">
                                             {c.subjects?.slice(0, 3).map(sub => (

@@ -331,7 +331,7 @@ export const updateClassroom = async (req, res) => {
       classroom.className = className || classroom.className;
       classroom.board = board || classroom.board;
     } else {
-      classroom.className = "N/A";
+      classroom.className = className || classroom.className || "NEET";
       classroom.board = "Entrance/Exam";
     }
 
