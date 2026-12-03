@@ -43,6 +43,7 @@ import {
   deleteQuestion,
 } from "../../../api/services";
 import FormattedText from "../../../components/Shared/FormattedText";
+import { normalizeMathText } from "../../../utils/mathText";
 
 
 const ExamBuilder = () => {
@@ -684,7 +685,10 @@ const ExamBuilder = () => {
 
   const handleQuestionChange = (index, field, value) => {
     const newQuestions = [...formData.questions];
-    newQuestions[index][field] = value;
+    newQuestions[index][field] =
+      field === "questionText" || field === "explanation"
+        ? normalizeMathText(value)
+        : value;
     setFormData({ ...formData, questions: newQuestions });
   };
 
@@ -722,7 +726,7 @@ const ExamBuilder = () => {
 
   const handleOptionChange = (qIndex, oIndex, value) => {
     const newQuestions = [...formData.questions];
-    newQuestions[qIndex].options[oIndex] = value;
+    newQuestions[qIndex].options[oIndex] = normalizeMathText(value);
     setFormData({ ...formData, questions: newQuestions });
   };
 

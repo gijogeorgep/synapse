@@ -19,6 +19,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { getExamsBySpecificClassroom, createBulkExam, updateBulkExam, deleteExam, getExamDetails, getTeacherClassrooms, resetStudentResult } from "../../api/services";
 import FormattedText from "../../components/Shared/FormattedText";
+import { normalizeMathText } from "../../utils/mathText";
 
 const Exams = () => {
     const { user } = useAuth();
@@ -134,13 +135,16 @@ const Exams = () => {
 
     const handleQuestionUpdate = (index, field, value) => {
         const newQuestions = [...formData.questions];
-        newQuestions[index][field] = value;
+        newQuestions[index][field] =
+            field === "questionText" || field === "explanation"
+                ? normalizeMathText(value)
+                : value;
         setFormData({ ...formData, questions: newQuestions });
     };
 
     const handleOptionUpdate = (qIndex, oIndex, value) => {
         const newQuestions = [...formData.questions];
-        newQuestions[qIndex].options[oIndex] = value;
+        newQuestions[qIndex].options[oIndex] = normalizeMathText(value);
         setFormData({ ...formData, questions: newQuestions });
     };
 

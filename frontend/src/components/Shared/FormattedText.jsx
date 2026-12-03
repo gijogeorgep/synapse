@@ -1,23 +1,123 @@
 import React, { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import 'katex/dist/contrib/mhchem.mjs';
+import { normalizeMathText } from '../../utils/mathText';
 
-/**
- * FormattedText component renders:
- * 1. LaTeX math equations ($...$, $$...$$, \(...\), \[...\]) using KaTeX.
- * 2. Chemical equations (\ce{...}, H2O, HTML <sub>/<sup>).
- * 3. HTML formatting (<b>, <i>, <sub>, <sup>, <br>, <u>, <strong>, <em>, <span>).
- * 4. Automatic chemical formula subscripting for raw text (e.g. H2O -> H₂O, H2SO4 -> H₂SO₄).
- */
-const autoSubscriptChem = (text) => {
-  if (!text) return '';
-  // Convert standard chemical formulas like H2O, H2SO4, Ca(OH)2, CO2, etc.
-  // ONLY if not already formatted with subscript characters or HTML
-  return text.replace(/\b([A-Z][a-z]?)([\d]+)\b/g, (match, elem, num) => {
-    const subMap = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
-    const converted = num.split('').map(n => subMap[n] || n).join('');
-    return `${elem}${converted}`;
+const LATEX_SYMBOL_MAP = {
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε',
+  zeta: 'ζ', eta: 'η', theta: 'θ', vartheta: 'ϑ', iota: 'ι', kappa: 'κ',
+  lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', varpi: 'ϖ',
+  rho: 'ρ', varrho: 'ϱ', sigma: 'σ', varsigma: 'ς', tau: 'τ', upsilon: 'υ',
+  phi: 'φ', varphi: 'ϕ', chi: 'χ', psi: 'ψ', omega: 'ω',
+  Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π',
+  Sigma: 'Σ', Upsilon: 'Υ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
+  times: '×', div: '÷', pm: '±', mp: '∓', cdot: '·', ast: '∗',
+  leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠',
+  approx: '≈', equiv: '≡', propto: '∝', sim: '∼', cong: '≅',
+  infty: '∞', partial: '∂', nabla: '∇', forall: '∀', exists: '∃',
+  in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', supset: '⊃', supseteq: '⊇',
+  cup: '∪', cap: '∩', emptyset: '∅',
+  rightarrow: '→', to: '→', leftarrow: '←', leftrightarrow: '↔',
+  Rightarrow: '⇒', Leftarrow: '⇐', Leftrightarrow: '⇔',
+  rightleftharpoons: '⇌', uparrow: '↑', downarrow: '↓',
+  circ: '°', degree: '°', prime: '′', therefore: '∴', because: '∵',
+  angle: '∠', perp: '⊥', parallel: '∥',
+};
+
+const PERIODIC_ELEMENTS = new Set([
+  'H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar',
+  'K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr',
+  'Rb','Sr','Y','Zr','Nb','Mo','Tc','Ru','Rh','Pd','Ag','Cd','In','Sn','Sb','Te','I','Xe',
+  'Cs','Ba','La','Ce','Pr','Nd','Pm','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu',
+  'Hf','Ta','W','Re','Os','Ir','Pt','Au','Hg','Tl','Pb','Bi','Po','At','Rn',
+  'Fr','Ra','Ac','Th','Pa','U','Np','Pu','Am','Cm','Bk','Cf','Es','Fm','Md','No','Lr',
+  'Rf','Db','Sg','Bh','Hs','Mt','Ds','Rg','Cn','Nh','Fl','Mc','Lv','Ts','Og',
+]);
+
+const DIATOMIC_ELEMENTS = new Set(['H', 'O', 'N', 'F', 'Cl', 'Br', 'I', 'S', 'P']);
+
+const isChemicalFormulaToken = (token) => {
+  if (!/\d/.test(token)) return false;
+  // Single element diatomic/polyatomic like H2, O2, N2, Cl2, O3
+  const singleMatch = token.match(/^([A-Z][a-z]?)([2-9])$/);
+  if (singleMatch) {
+    return DIATOMIC_ELEMENTS.has(singleMatch[1]) || (singleMatch[1] === 'O' && singleMatch[2] === '3');
+  }
+  // Multi-element / parenthesized chemical formula like H2O, H2SO4, Ca(OH)2, C6H12O6, CH3COOH
+  const stripped = token.replace(/[()]/g, '');
+  const parts = stripped.match(/[A-Z][a-z]?/g);
+  if (!parts || parts.length < 2) return false;
+  // Ensure every parsed symbol is a real element and the token consists only of elements + digits
+  if (stripped.replace(/[A-Z][a-z]?\d*/g, '') !== '') return false;
+  return parts.every((el) => PERIODIC_ELEMENTS.has(el));
+};
+
+const escapeHtml = (s) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const formatPlainSegment = (segment) => {
+  if (!segment) return '';
+
+  // 1. Convert reaction/math arrows before escaping < and >
+  let out = segment
+    .replace(/<=>/g, '⇌')
+    .replace(/<->/g, '↔')
+    .replace(/-->/g, '→')
+    .replace(/->/g, '→')
+    .replace(/=>/g, '⇒');
+
+  // 2. Escape remaining HTML special chars safely
+  out = escapeHtml(out);
+
+  // 3. Convert standalone LaTeX symbol commands (e.g. \alpha, \times, \Delta)
+  out = out.replace(/\\([a-zA-Z]+)\b/g, (m, cmd) => LATEX_SYMBOL_MAP[cmd] ?? m);
+
+  // 4. Chemical formulas (before ^/_ formatting so SO4^2- -> SO<sub>4</sub><sup>2-</sup>)
+  out = out.replace(/\b([A-Za-z0-9()]+)\b/g, (token) => {
+    if (!isChemicalFormulaToken(token)) return token;
+    return token
+      .replace(/\)(\d+)/g, ')<sub>$1</sub>')
+      .replace(/([A-Z][a-z]?)(\d+)/g, '$1<sub>$2</sub>');
   });
+
+  // 5. Plain-text superscripts: x^{2n+1}, 10^-5, min^-1, Fe^3+, Cl^-, x^2
+  out = out.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+  out = out.replace(/\^(-?\d+[+-]?|[+-])(?![A-Za-z0-9])/g, '<sup>$1</sup>');
+  out = out.replace(/([A-Za-z0-9)\]])\^([a-zA-Z])(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
+
+  // 6. Plain-text subscripts: a_{ij}, x_0, log_10, H_2O (avoid snake_case_identifiers)
+  out = out.replace(/(?<![\w/])([A-Za-z0-9)\]]+)_\{([^{}]+)\}/g, '$1<sub>$2</sub>');
+  out = out.replace(/(?<![\w/])([A-Za-z0-9)\]]+)_(\d+|[a-zA-Z])(?![a-zA-Z0-9_])/g, '$1<sub>$2</sub>');
+
+  return out;
+};
+
+const SAFE_HTML_TAG_RE = /^<\/?(sub|sup|b|i|br|u|strong|em|span|p)\b[^>]*>$/i;
+
+const formatTextPartToHtml = (textPart) => {
+  if (!textPart) return '';
+  const hasHtml = /<\/?(sub|sup|b|i|br|u|strong|em|span|p)\b[^>]*>/i.test(textPart);
+
+  if (!hasHtml) {
+    return formatPlainSegment(textPart);
+  }
+
+  // Split by HTML tags so we preserve safe formatting tags and format text between them
+  return textPart
+    .split(/(<[^>]+>)/g)
+    .map((chunk) => {
+      if (!chunk) return '';
+      if (chunk.startsWith('<') && chunk.endsWith('>')) {
+        if (SAFE_HTML_TAG_RE.test(chunk)) {
+          // Strip inline event handlers like onclick=
+          return chunk.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        }
+        return escapeHtml(chunk);
+      }
+      return formatPlainSegment(chunk);
+    })
+    .join('');
 };
 
 const renderKaTeX = (latexStr, displayMode = false) => {
@@ -25,8 +125,9 @@ const renderKaTeX = (latexStr, displayMode = false) => {
     return katex.renderToString(latexStr, {
       displayMode,
       throwOnError: false,
+      strict: false,
     });
-  } catch (err) {
+  } catch {
     return latexStr;
   }
 };
@@ -34,10 +135,18 @@ const renderKaTeX = (latexStr, displayMode = false) => {
 const parseFormattedText = (input) => {
   if (!input) return [];
 
-  const text = String(input);
+  const text = normalizeMathText(input);
 
-  // Pattern to split LaTeX math blocks: $$...$$, $...$, \[...\], \(...\)
-  const mathRegex = /(\$\$.*?\$\$|\$.*?\$|\\\[.*?\\\]|\\\([^\)]*\\\))/gs;
+  // Match:
+  // 1. $$...$$
+  // 2. \[...\]
+  // 3. \begin{env}...\end{env}
+  // 4. \(...\)
+  // 5. $...$ (escaped \$ ignored)
+  // 6. Standalone \ce{...} or \pu{...}
+  // 7. Standalone LaTeX commands with braces (\frac{a}{b}, \sqrt{x}, etc.)
+  const mathRegex =
+    /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{(equation\*?|align\*?|gather\*?|cases|pmatrix|bmatrix|vmatrix|Bmatrix|Vmatrix|matrix|array|split)\}[\s\S]*?\\end\{\2\}|\\\(.*?\\\)|(?<!\\)\$(?!\$)(?:\\.|[^$\\])+(?<!\\)\$|\\(?:ce|pu)\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\\(?:frac|dfrac|tfrac|sqrt|vec|bar|hat|dot|ddot|overline|underline|binom|text|mathrm|mathbf|mathit)\b(?:\[[^\]]*\])?(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}){1,2})/gs;
 
   const parts = [];
   let lastIndex = 0;
@@ -49,22 +158,23 @@ const parseFormattedText = (input) => {
     }
     const mathStr = match[0];
     let isBlock = false;
-    let latex = '';
+    let latex = mathStr;
 
     if (mathStr.startsWith('$$') && mathStr.endsWith('$$')) {
       isBlock = true;
       latex = mathStr.slice(2, -2);
-    } else if (mathStr.startsWith('$') && mathStr.endsWith('$')) {
-      isBlock = false;
-      latex = mathStr.slice(1, -1);
     } else if (mathStr.startsWith('\\[') && mathStr.endsWith('\\]')) {
       isBlock = true;
       latex = mathStr.slice(2, -2);
+    } else if (mathStr.startsWith('\\begin{')) {
+      isBlock = true;
+      latex = mathStr;
     } else if (mathStr.startsWith('\\(') && mathStr.endsWith('\\)')) {
       isBlock = false;
       latex = mathStr.slice(2, -2);
-    } else {
-      latex = mathStr;
+    } else if (mathStr.startsWith('$') && mathStr.endsWith('$')) {
+      isBlock = false;
+      latex = mathStr.slice(1, -1);
     }
 
     parts.push({ type: 'math', latex, isBlock });
@@ -78,41 +188,32 @@ const parseFormattedText = (input) => {
   return parts;
 };
 
-// Helper to convert HTML string safely for non-math text parts
-const renderTextPartWithHTML = (textPart) => {
-  if (!textPart) return null;
-
-  // Check if text contains HTML tags like <sub>, <sup>, <b>, <i>, <br>, <u>, etc.
-  const hasHtml = /<\/?(sub|sup|b|i|br|u|strong|em|span)\b[^>]*>/i.test(textPart);
-
-  if (hasHtml) {
-    return <span dangerouslySetInnerHTML={{ __html: textPart }} />;
-  }
-
-  // If no explicit HTML tags, apply chemical auto-subscript helper for raw text like H2O or Ca(OH)2
-  const formatted = autoSubscriptChem(textPart);
-  return <span>{formatted}</span>;
-};
-
 const FormattedText = ({ text, className = '' }) => {
   const parts = useMemo(() => parseFormattedText(text), [text]);
 
   if (!text) return null;
 
   return (
-    <span className={`inline-formatted-text ${className}`}>
+    <span
+      className={`inline-formatted-text whitespace-pre-wrap ${className}`}
+      style={{
+        fontFamily:
+          '"Outfit", "Segoe UI Symbol", "Cambria Math", "DejaVu Sans", "Noto Sans", Arial, sans-serif',
+      }}
+    >
       {parts.map((part, index) => {
         if (part.type === 'math') {
           const html = renderKaTeX(part.latex, part.isBlock);
           return (
             <span
               key={index}
-              className={part.isBlock ? 'block my-2 text-center' : 'inline-block mx-0.5'}
+              className={part.isBlock ? 'block my-2 text-center overflow-x-auto' : 'inline-block mx-0.5 align-middle'}
               dangerouslySetInnerHTML={{ __html: html }}
             />
           );
         }
-        return <React.Fragment key={index}>{renderTextPartWithHTML(part.content)}</React.Fragment>;
+        const html = formatTextPartToHtml(part.content);
+        return <span key={index} dangerouslySetInnerHTML={{ __html: html }} />;
       })}
     </span>
   );

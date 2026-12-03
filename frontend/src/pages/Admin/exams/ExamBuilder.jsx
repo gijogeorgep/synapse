@@ -43,6 +43,7 @@ import {
   deleteQuestion,
 } from "../../../api/services";
 import FormattedText from "../../../components/Shared/FormattedText";
+import { normalizeMathText } from "../../../utils/mathText";
 
 
 const ExamBuilder = () => {
@@ -684,7 +685,10 @@ const ExamBuilder = () => {
 
   const handleQuestionChange = (index, field, value) => {
     const newQuestions = [...formData.questions];
-    newQuestions[index][field] = value;
+    newQuestions[index][field] =
+      field === "questionText" || field === "explanation"
+        ? normalizeMathText(value)
+        : value;
     setFormData({ ...formData, questions: newQuestions });
   };
 
@@ -722,7 +726,7 @@ const ExamBuilder = () => {
 
   const handleOptionChange = (qIndex, oIndex, value) => {
     const newQuestions = [...formData.questions];
-    newQuestions[qIndex].options[oIndex] = value;
+    newQuestions[qIndex].options[oIndex] = normalizeMathText(value);
     setFormData({ ...formData, questions: newQuestions });
   };
 
@@ -1516,6 +1520,7 @@ const ExamBuilder = () => {
                                             <div className="flex items-center gap-2">
                                               <span className="text-[10px] font-black text-indigo-500 uppercase tracking-wider bg-indigo-50 px-1.5 py-0.5 rounded">Q#{qIndex + 1}</span>
                                               {q.imageUrl && <ImageIcon className="w-3.5 h-3.5 text-blue-400" />}
+                                              </div>
                                               <p className={`text-xs font-bold text-slate-700 ${!isExpanded && 'line-clamp-2'} break-words`}>
                                                 {q.questionText ? <FormattedText text={q.questionText} /> : <span className="text-slate-400 italic">Empty question text...</span>}
                                               </p>
