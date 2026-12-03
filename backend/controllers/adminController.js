@@ -873,11 +873,52 @@ export const deleteResource = async (req, res) => {
 // @route   GET /api/admin/audit-logs
 export const getAuditLogs = async (req, res) => {
   try {
-    const logs = await AuditLog.find({})
-      .populate("user", "name role")
-      .sort({ createdAt: -1 })
-      .limit(100);
-    res.json(logs);
+    const hasPaginationParams =
+      req.query.page !== undefined ||
+      req.query.limit !== undefined ||
+      req.query.search !== undefined;
+
+    if (!hasPaginationParams) {
+      const logs = await AuditLog.find({})
+        .populate("user", "name role")
+        .sort({ createdAt: -1 })
+        .limit(100);
+      return res.json(logs);
+    }
+
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const search = (req.query.search || "").trim();
+
+    const filter = {};
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+      const matchingUsers = await User.find({ name: regex }).select("_id").lean();
+      const userIds = matchingUsers.map((u) => u._id);
+      filter.$or = [
+        { action: regex },
+        { details: regex },
+        ...(userIds.length > 0 ? [{ user: { $in: userIds } }] : []),
+      ];
+    }
+
+    const [total, logs] = await Promise.all([
+      AuditLog.countDocuments(filter),
+      AuditLog.find(filter)
+        .populate("user", "name role")
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+    ]);
+
+    res.json({
+      logs,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

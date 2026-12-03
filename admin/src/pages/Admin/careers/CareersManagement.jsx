@@ -35,6 +35,7 @@ import {
   deleteApplication
 } from "../../../api/services";
 import { getApiUrl } from "../../../api/apiClient";
+import Pagination from "../../../components/Shared/Pagination";
 
 const CareersManagement = () => {
   const [activeTab, setActiveTab] = useState("vacancies"); // "vacancies" or "applications"
@@ -63,6 +64,8 @@ const CareersManagement = () => {
   // Application Detail Modal State
   const [selectedApplication, setSelectedApplication] = useState(null);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [appPage, setAppPage] = useState(1);
+  const [appItemsPerPage, setAppItemsPerPage] = useState(10);
   const [preview, setPreview] = useState({ open: false, url: "", title: "", isPdf: true });
 
   const toArray = (value) => {
@@ -301,6 +304,15 @@ const CareersManagement = () => {
     return app.status.toLowerCase() === statusFilter.toLowerCase();
   });
 
+  useEffect(() => {
+    setAppPage(1);
+  }, [statusFilter]);
+
+  const paginatedApplications = filteredApplications.slice(
+    (appPage - 1) * appItemsPerPage,
+    appPage * appItemsPerPage
+  );
+
   return (
     <div className="p-6 md:p-10 space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700 max-w-7xl mx-auto font-outfit">
       {/* Header Section */}
@@ -532,7 +544,7 @@ const CareersManagement = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredApplications.map((app) => (
+                    {paginatedApplications.map((app) => (
                       <tr
                         key={app._id}
                         className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors"
@@ -646,6 +658,14 @@ const CareersManagement = () => {
                   </tbody>
                 </table>
               </div>
+              <Pagination
+                currentPage={appPage}
+                totalItems={filteredApplications.length}
+                itemsPerPage={appItemsPerPage}
+                onPageChange={setAppPage}
+                onItemsPerPageChange={setAppItemsPerPage}
+                itemLabel="applications"
+              />
             </div>
           )}
         </div>

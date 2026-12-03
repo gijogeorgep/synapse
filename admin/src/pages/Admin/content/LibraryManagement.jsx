@@ -3,6 +3,7 @@ import { toast } from 'react-hot-toast';
 import { BookCopy, PlusCircle, FileText, Video, Link, Trash2, CheckCircle2, AlertCircle, X, Eye, Download } from 'lucide-react';
 import { getAdminResources, getAdminClassrooms, createAdminResource, deleteAdminResource, uploadImage, uploadFile } from '../../../api/services';
 import { getApiUrl } from '../../../api/apiClient';
+import Pagination from '../../../components/Shared/Pagination';
 
 const LibraryManagement = () => {
     const [resources, setResources] = useState([]);
@@ -12,6 +13,8 @@ const LibraryManagement = () => {
     const [status, setStatus] = useState({ type: '', message: '' });
     const [uploading, setUploading] = useState(false);
     const [uploadMethod, setUploadMethod] = useState('file');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(9);
 
     const [formData, setFormData] = useState({
         title: '',
@@ -126,8 +129,11 @@ const LibraryManagement = () => {
                     <p className="text-slate-400 mt-1">Start by adding study materials or video links.</p>
                 </div>
             ) : (
+                <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {resources.map((res) => (
+                    {resources
+                        .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                        .map((res) => (
                         <div key={res._id} className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all group overflow-hidden flex flex-col">
                             <div className="flex justify-between items-start mb-4">
                                 <div className={`p-3 rounded-2xl ${res.fileType === 'pdf' ? 'bg-orange-50 text-orange-600' : res.fileType === 'video' ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600'}`}>
@@ -200,6 +206,18 @@ const LibraryManagement = () => {
                         </div>
                     ))}
                 </div>
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <Pagination
+                        currentPage={currentPage}
+                        totalItems={resources.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                        onItemsPerPageChange={setItemsPerPage}
+                        itemLabel="resources"
+                        pageSizeOptions={[9, 18, 36]}
+                    />
+                </div>
+                </>
             )}
 
             {/* Post Modal */}

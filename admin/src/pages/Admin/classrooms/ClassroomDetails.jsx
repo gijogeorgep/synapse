@@ -14,6 +14,7 @@ import {
     unassignUsersFromClassroom,
 } from '../../../api/services';
 import FormattedText from '../../../components/Shared/FormattedText';
+import Pagination from '../../../components/Shared/Pagination';
 
 
 const EMPTY_QUESTION = () => ({
@@ -33,6 +34,14 @@ const AdminClassroomDetails = () => {
     const [activeTab, setActiveTab] = useState('students');
     const [status, setStatus] = useState({ type: '', message: '' });
     const [hideCompleted, setHideCompleted] = useState(false);
+    const [studentsPage, setStudentsPage] = useState(1);
+    const [studentsItemsPerPage, setStudentsItemsPerPage] = useState(10);
+    const [materialsPage, setMaterialsPage] = useState(1);
+    const [materialsItemsPerPage, setMaterialsItemsPerPage] = useState(10);
+
+    useEffect(() => {
+        setStudentsPage(1);
+    }, [hideCompleted]);
 
     // Unassign modal (superadmin only)
     const [isUnassignModalOpen, setIsUnassignModalOpen] = useState(false);
@@ -490,7 +499,9 @@ const AdminClassroomDetails = () => {
                                             </div>
                                         ) : (
                                             <ul className="divide-y divide-slate-100">
-                                                {visibleStudents.map((s, i) => (
+                                                {visibleStudents
+                                                    .slice((studentsPage - 1) * studentsItemsPerPage, studentsPage * studentsItemsPerPage)
+                                                    .map((s, i) => (
                                                     <li key={s._id || i} className="p-5 hover:bg-slate-50/50 transition-colors flex items-center gap-3">
                                                         <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0">
                                                             {s.name?.[0]?.toUpperCase() || 'S'}
@@ -523,6 +534,14 @@ const AdminClassroomDetails = () => {
                                             </ul>
                                         )}
                                     </div>
+                                    <Pagination
+                                        currentPage={studentsPage}
+                                        totalItems={visibleStudents.length}
+                                        itemsPerPage={studentsItemsPerPage}
+                                        onPageChange={setStudentsPage}
+                                        onItemsPerPageChange={setStudentsItemsPerPage}
+                                        itemLabel="students"
+                                    />
                                 </>
                             );
                         })()}
@@ -934,7 +953,9 @@ const AdminClassroomDetails = () => {
                         <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
                             <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wider">Uploaded Materials ({classroom.lectureNotes.length})</h3>
                             <ul className="divide-y divide-slate-100">
-                                {classroom.lectureNotes.map((note, i) => (
+                                {classroom.lectureNotes
+                                    .slice((materialsPage - 1) * materialsItemsPerPage, materialsPage * materialsItemsPerPage)
+                                    .map((note, i) => (
                                     <li key={i} className="flex items-center justify-between py-3 gap-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
@@ -950,6 +971,16 @@ const AdminClassroomDetails = () => {
                                     </li>
                                 ))}
                             </ul>
+                            <div className="mt-4 rounded-xl overflow-hidden border border-slate-100">
+                                <Pagination
+                                    currentPage={materialsPage}
+                                    totalItems={classroom.lectureNotes.length}
+                                    itemsPerPage={materialsItemsPerPage}
+                                    onPageChange={setMaterialsPage}
+                                    onItemsPerPageChange={setMaterialsItemsPerPage}
+                                    itemLabel="materials"
+                                />
+                            </div>
                         </div>
                     ) : (
                         <div className="text-center py-10 bg-white rounded-3xl border border-dashed border-slate-200 text-slate-400 text-sm font-medium">

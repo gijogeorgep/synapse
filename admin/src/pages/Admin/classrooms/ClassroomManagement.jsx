@@ -12,6 +12,7 @@ import { useState, useEffect, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { getThemeStyles } from '../../../utils/themeUtils';
 import ColorGraphPalette from '../../../components/Shared/ColorGraphPalette';
+import Pagination from '../../../components/Shared/Pagination';
 
 const CustomSelect = ({
   value,
@@ -105,6 +106,8 @@ const ClassroomManagement = () => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedClassroom, setSelectedClassroom] = useState(null);
     const [activeMenu, setActiveMenu] = useState(null);
+    const [classPage, setClassPage] = useState(1);
+    const [classItemsPerPage, setClassItemsPerPage] = useState(9);
 
     const SUBJECT_TAGS = {
         State: ['Social Science', 'Chemistry', 'Physics', 'Mathematics', 'Biology', 'English', 'Malayalam', 'Hindi'],
@@ -776,8 +779,11 @@ const ClassroomManagement = () => {
                         <h3 className="text-slate-500 font-medium">No Classrooms Available</h3>
                     </div>
                 ) : (
+                    <>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {classrooms.map((c) => {
+                        {classrooms
+                            .slice((classPage - 1) * classItemsPerPage, classPage * classItemsPerPage)
+                            .map((c) => {
                             const styles = getThemeStyles(c.themeColor);
                             return (
                                 <div key={c._id} className="group relative bg-white rounded-3xl border border-slate-200/80 shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-visible">
@@ -933,6 +939,18 @@ const ClassroomManagement = () => {
                             );
                         })}
                     </div>
+                    <div className="mt-6 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <Pagination
+                            currentPage={classPage}
+                            totalItems={classrooms.length}
+                            itemsPerPage={classItemsPerPage}
+                            onPageChange={setClassPage}
+                            onItemsPerPageChange={setClassItemsPerPage}
+                            itemLabel="classrooms"
+                            pageSizeOptions={[9, 18, 36]}
+                        />
+                    </div>
+                    </>
                 )}
             </div>
 

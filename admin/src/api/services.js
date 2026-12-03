@@ -209,7 +209,14 @@ export const promoteClassroom = (promoteData) =>
   apiClient("/admin/promote", { method: "POST", body: promoteData });
 
 // Audit Log Services
-export const getAuditLogs = () => apiClient("/admin/audit-logs");
+export const getAuditLogs = (params = {}) => {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.set("page", params.page);
+  if (params.limit !== undefined) qs.set("limit", params.limit);
+  if (params.search) qs.set("search", params.search);
+  const query = qs.toString();
+  return apiClient(`/admin/audit-logs${query ? `?${query}` : ""}`);
+};
 
 // Admin Resource (Library) Services
 export const getAdminResources = () => apiClient("/admin/resources");

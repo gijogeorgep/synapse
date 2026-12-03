@@ -16,6 +16,7 @@ import {
     MessageSquare
 } from "lucide-react";
 import toast from "react-hot-toast";
+import Pagination from "../../../components/Shared/Pagination";
 
 const EnquiryResponses = () => {
     const { id } = useParams();
@@ -24,6 +25,8 @@ const EnquiryResponses = () => {
     const [responses, setResponses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -72,6 +75,15 @@ const EnquiryResponses = () => {
         Object.values(r.responses).some(val => 
             String(val).toLowerCase().includes(searchQuery.toLowerCase())
         )
+    );
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery]);
+
+    const paginatedResponses = filteredResponses.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
     );
 
     if (loading) {
@@ -135,8 +147,9 @@ const EnquiryResponses = () => {
             </div>
 
             {filteredResponses.length > 0 ? (
+                <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4">
-                    {filteredResponses.map((res, idx) => (
+                    {paginatedResponses.map((res, idx) => (
                         <motion.div
                             key={res._id}
                             initial={{ opacity: 0, x: -20 }}
@@ -193,6 +206,17 @@ const EnquiryResponses = () => {
                             </div>
                         </motion.div>
                     ))}
+                </div>
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <Pagination
+                        currentPage={currentPage}
+                        totalItems={filteredResponses.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                        onItemsPerPageChange={setItemsPerPage}
+                        itemLabel="responses"
+                    />
+                </div>
                 </div>
             ) : (
                 <div className="bg-white rounded-3xl border border-dashed border-slate-200 p-20 text-center">

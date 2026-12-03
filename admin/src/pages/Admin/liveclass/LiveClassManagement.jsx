@@ -39,6 +39,7 @@ import {
     deleteAdminLiveClassAttendee,
     getAdminClassrooms
 } from "../../../api/services";
+import Pagination from "../../../components/Shared/Pagination";
 
 const LiveClassManagement = () => {
     const [activeTab, setActiveTab] = useState("classes"); // "classes" | "attendees"
@@ -77,6 +78,10 @@ const LiveClassManagement = () => {
     // Filter & Search state for Attendees
     const [attendeeSearch, setAttendeeSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("ALL");
+    const [classPage, setClassPage] = useState(1);
+    const [classItemsPerPage, setClassItemsPerPage] = useState(9);
+    const [attendeePage, setAttendeePage] = useState(1);
+    const [attendeeItemsPerPage, setAttendeeItemsPerPage] = useState(10);
 
     useEffect(() => {
         fetchData();
@@ -317,7 +322,21 @@ const LiveClassManagement = () => {
     });
 
     if (loading) {
-        return (
+        useEffect(() => {
+        setAttendeePage(1);
+    }, [attendeeSearch, statusFilter]);
+
+    const paginatedClasses = classes.slice(
+        (classPage - 1) * classItemsPerPage,
+        classPage * classItemsPerPage
+    );
+
+    const paginatedAttendees = filteredAttendees.slice(
+        (attendeePage - 1) * attendeeItemsPerPage,
+        attendeePage * attendeeItemsPerPage
+    );
+
+    return (
             <div className="min-h-[60vh] flex items-center justify-center">
                 <div className="flex flex-col items-center gap-3">
                     <div className="w-10 h-10 border-4 border-cyan-600 border-t-transparent rounded-full animate-spin"></div>
@@ -326,6 +345,20 @@ const LiveClassManagement = () => {
             </div>
         );
     }
+
+    useEffect(() => {
+        setAttendeePage(1);
+    }, [attendeeSearch, statusFilter]);
+
+    const paginatedClasses = classes.slice(
+        (classPage - 1) * classItemsPerPage,
+        classPage * classItemsPerPage
+    );
+
+    const paginatedAttendees = filteredAttendees.slice(
+        (attendeePage - 1) * attendeeItemsPerPage,
+        attendeePage * attendeeItemsPerPage
+    );
 
     return (
         <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8">
@@ -429,8 +462,9 @@ const LiveClassManagement = () => {
                             </button>
                         </div>
                     ) : (
+                        <>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {classes.map((cls) => (
+                            {paginatedClasses.map((cls) => (
                                 <div 
                                     key={cls._id}
                                     className={`relative rounded-3xl bg-white border transition-all duration-300 overflow-hidden shadow-sm hover:shadow-xl flex flex-col justify-between ${
@@ -576,6 +610,18 @@ const LiveClassManagement = () => {
                                 </div>
                             ))}
                         </div>
+                        <div className="mt-6 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                            <Pagination
+                                currentPage={classPage}
+                                totalItems={classes.length}
+                                itemsPerPage={classItemsPerPage}
+                                onPageChange={setClassPage}
+                                onItemsPerPageChange={setClassItemsPerPage}
+                                itemLabel="live classes"
+                                pageSizeOptions={[9, 18, 36]}
+                            />
+                        </div>
+                        </>
                     )}
                 </div>
             )}
@@ -623,6 +669,7 @@ const LiveClassManagement = () => {
                             </p>
                         </div>
                     ) : (
+                        <>
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
@@ -636,7 +683,7 @@ const LiveClassManagement = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 text-xs">
-                                    {filteredAttendees.map((att) => (
+                                    {paginatedAttendees.map((att) => (
                                         <tr key={att._id} className="hover:bg-slate-50/80 transition-colors">
                                             {/* Name */}
                                             <td className="py-4 px-4 font-bold text-slate-800">
@@ -726,6 +773,17 @@ const LiveClassManagement = () => {
                                 </tbody>
                             </table>
                         </div>
+                        <div className="rounded-2xl border border-slate-100 overflow-hidden mt-4">
+                            <Pagination
+                                currentPage={attendeePage}
+                                totalItems={filteredAttendees.length}
+                                itemsPerPage={attendeeItemsPerPage}
+                                onPageChange={setAttendeePage}
+                                onItemsPerPageChange={setAttendeeItemsPerPage}
+                                itemLabel="attendees"
+                            />
+                        </div>
+                        </>
                     )}
                 </div>
             )}
@@ -958,7 +1016,21 @@ const LiveClassManagement = () => {
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1 border border-slate-200 rounded-2xl p-3 bg-slate-50">
                                             {allClassrooms.map((cr) => {
                                                 const isSelected = formData.linkedClassrooms.includes(cr._id);
-                                                return (
+                                                useEffect(() => {
+        setAttendeePage(1);
+    }, [attendeeSearch, statusFilter]);
+
+    const paginatedClasses = classes.slice(
+        (classPage - 1) * classItemsPerPage,
+        classPage * classItemsPerPage
+    );
+
+    const paginatedAttendees = filteredAttendees.slice(
+        (attendeePage - 1) * attendeeItemsPerPage,
+        attendeePage * attendeeItemsPerPage
+    );
+
+    return (
                                                     <label
                                                         key={cr._id}
                                                         className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${

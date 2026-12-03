@@ -1,41 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import { History, Search, Filter, Calendar, Terminal } from 'lucide-react';
 import { getAuditLogs } from '../../../api/services';
+import Pagination from '../../../components/Shared/Pagination';
 
 const AuditLogs = () => {
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(25);
+    const [totalItems, setTotalItems] = useState(0);
     const [error, setError] = useState(null);
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
     useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm.trim());
+            setCurrentPage(1);
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
+    useEffect(() => {
         fetchLogs();
-    }, []);
+    }, [currentPage, itemsPerPage, debouncedSearch]);
 
     const fetchLogs = async () => {
         try {
             setLoading(true);
             setError(null);
-            const data = await getAuditLogs();
-            setLogs(Array.isArray(data) ? data : []);
+            const data = await getAuditLogs({
+                page: currentPage,
+                limit: itemsPerPage,
+                search: debouncedSearch,
+            });
+            if (Array.isArray(data)) {
+                setLogs(data);
+                setTotalItems(data.length);
+            } else {
+                setLogs(Array.isArray(data?.logs) ? data.logs : []);
+                setTotalItems(Number(data?.total) || 0);
+            }
         } catch (error) {
             console.error("Error fetching logs:", error);
             setLogs([]);
+            setTotalItems(0);
             setError("Failed to load audit logs.");
         } finally {
             setLoading(false);
         }
     };
-
-    const query = (searchTerm || "").toLowerCase().trim();
-    const filteredLogs = logs.filter((log) => {
-        if (!query) return true;
-        const action = (log?.action || "").toLowerCase();
-        const userName = (log?.user?.name || "").toLowerCase();
-        const details = (log?.details || "").toLowerCase();
-        return action.includes(query) || userName.includes(query) || details.includes(query);
-    });
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -70,7 +85,7 @@ const AuditLogs = () => {
                     <div className="flex justify-center items-center py-20">
                         <div className="w-8 h-8 border-4 border-cyan-200 border-t-cyan-600 rounded-full animate-spin"></div>
                     </div>
-                ) : filteredLogs.length === 0 ? (
+                ) : logs.length === 0 ? (
                     <div className="text-center py-16 bg-slate-50 rounded-2xl border border-slate-100 border-dashed">
                         <Terminal className="w-12 h-12 text-slate-300 mx-auto mb-3" />
                         <h3 className="text-slate-500 font-medium">No audit logs found</h3>
@@ -88,7 +103,7 @@ const AuditLogs = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
-                                {filteredLogs.map((log) => (
+                                {logs.map((log) => (
                                     <tr key={log._id} className="hover:bg-slate-50/50 transition-colors">
                                         <td className="py-4 px-6">
                                             <div className="flex items-center space-x-3">
@@ -126,6 +141,14 @@ const AuditLogs = () => {
                                 ))}
                             </tbody>
                         </table>
+                        <Pagination
+                            currentPage={currentPage}
+                            totalItems={totalItems}
+                            itemsPerPage={itemsPerPage}
+                            onPageChange={setCurrentPage}
+                            onItemsPerPageChange={setItemsPerPage}
+                            itemLabel="logs"
+                        />
                     </div>
                 )}
             </div>

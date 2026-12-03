@@ -18,6 +18,7 @@ import {
   createAdminAnnouncement,
   deleteAdminAnnouncement,
 } from "../../../api/services";
+import Pagination from "../../../components/Shared/Pagination";
 
 const Announcements = () => {
   const [announcements, setAnnouncements] = useState([]);
@@ -25,6 +26,8 @@ const Announcements = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [audienceType, setAudienceType] = useState("all"); // 'all', 'role', 'classroom'
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [formData, setFormData] = useState({
     title: "",
     content: "",
@@ -170,8 +173,11 @@ const Announcements = () => {
           </p>
         </div>
       ) : (
+        <div className="space-y-4">
         <div className="grid gap-4">
-          {announcements.map((ann) => (
+          {announcements
+            .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+            .map((ann) => (
             <div
               key={ann._id}
               className="bg-white rounded-[1.5rem] p-6 border border-slate-100/60 hover:border-cyan-200/50 hover:shadow-2xl hover:shadow-cyan-500/5 transition-all group relative"
@@ -220,6 +226,17 @@ const Announcements = () => {
               </div>
             </div>
           ))}
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={announcements.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+            onItemsPerPageChange={setItemsPerPage}
+            itemLabel="announcements"
+          />
+        </div>
         </div>
       )}
 

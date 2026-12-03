@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { getEvents, createEvent, updateEvent, deleteEvent, getAdminClassrooms } from "../../api/services";
+import Pagination from "../../components/Shared/Pagination";
 
 const EventManagement = () => {
   const [events, setEvents] = useState([]);
@@ -22,6 +23,8 @@ const EventManagement = () => {
   const [currentEventId, setCurrentEventId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [classrooms, setClassrooms] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -123,6 +126,15 @@ const EventManagement = () => {
   const filteredEvents = events.filter(e => 
     e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     e.type.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const paginatedEvents = filteredEvents.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   return (
@@ -266,7 +278,7 @@ const EventManagement = () => {
                 No events found.
               </div>
             ) : (
-              filteredEvents.map(event => (
+              paginatedEvents.map(event => (
                 <div key={event._id} className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all group">
                   <div className="flex justify-between items-start mb-4">
                     <div className={`p-3 rounded-2xl ${
@@ -305,6 +317,18 @@ const EventManagement = () => {
               ))
             )}
           </div>
+          {!loading && filteredEvents.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+              <Pagination
+                currentPage={currentPage}
+                totalItems={filteredEvents.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                onItemsPerPageChange={setItemsPerPage}
+                itemLabel="events"
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

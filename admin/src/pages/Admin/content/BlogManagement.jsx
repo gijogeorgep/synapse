@@ -15,12 +15,15 @@ import {
 } from 'lucide-react';
 import blogService from '../../../api/blogService';
 import { toast } from 'react-hot-toast';
+import Pagination from '../../../components/Shared/Pagination';
 
 const BlogManagement = () => {
     const [blogs, setBlogs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(9);
     const [editingBlog, setEditingBlog] = useState(null);
     const [formData, setFormData] = useState({
         title: '',
@@ -123,6 +126,15 @@ const BlogManagement = () => {
         (blog.author?.name || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm]);
+
+    const paginatedBlogs = filteredBlogs.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
+
     return (
         <div className="p-4 md:p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -162,8 +174,9 @@ const BlogManagement = () => {
                     <p className="text-slate-400 mt-1">{searchTerm ? "Try a different search term." : "Start by creating your first blog post."}</p>
                 </div>
             ) : (
+                <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filteredBlogs.map((blog) => (
+                    {paginatedBlogs.map((blog) => (
                         <div key={blog._id} className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-lg transition-all group flex flex-col">
                             {blog.featuredImage ? (
                                 <div className="h-48 overflow-hidden relative">
@@ -224,6 +237,18 @@ const BlogManagement = () => {
                         </div>
                     ))}
                 </div>
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <Pagination
+                        currentPage={currentPage}
+                        totalItems={filteredBlogs.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                        onItemsPerPageChange={setItemsPerPage}
+                        itemLabel="blogs"
+                        pageSizeOptions={[9, 18, 36]}
+                    />
+                </div>
+                </>
             )}
 
             {/* Create/Edit Modal */}

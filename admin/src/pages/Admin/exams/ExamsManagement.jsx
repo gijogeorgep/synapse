@@ -45,6 +45,7 @@ import {
   resetStudentResult,
 } from "../../../api/services";
 import FormattedText from "../../../components/Shared/FormattedText";
+import Pagination from "../../../components/Shared/Pagination";
 
 const ExamsManagement = () => {
   const navigate = useNavigate();
@@ -66,6 +67,14 @@ const ExamsManagement = () => {
   const [isDeletingExam, setIsDeletingExam] = useState(false);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [resultSearchQuery, setResultSearchQuery] = useState("");
+  const [examsPage, setExamsPage] = useState(1);
+  const [examsItemsPerPage, setExamsItemsPerPage] = useState(9);
+  const [resultsPage, setResultsPage] = useState(1);
+  const [resultsItemsPerPage, setResultsItemsPerPage] = useState(10);
+
+  useEffect(() => {
+    setResultsPage(1);
+  }, [resultSearchQuery, examDetails?._id]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -763,8 +772,11 @@ const ExamsManagement = () => {
           </p>
         </div>
       ) : (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {exams.map((exam) => (
+          {exams
+            .slice((examsPage - 1) * examsItemsPerPage, examsPage * examsItemsPerPage)
+            .map((exam) => (
             <div
               key={exam._id}
               className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all group overflow-hidden"
@@ -902,6 +914,18 @@ const ExamsManagement = () => {
             </div>
           ))}
         </div>
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <Pagination
+            currentPage={examsPage}
+            totalItems={exams.length}
+            itemsPerPage={examsItemsPerPage}
+            onPageChange={setExamsPage}
+            onItemsPerPageChange={setExamsItemsPerPage}
+            itemLabel="exams"
+            pageSizeOptions={[9, 18, 36]}
+          />
+        </div>
+        </>
       )}
 
       {/* Exam Detail Modal (Dashboard) */}
@@ -1075,13 +1099,18 @@ const ExamsManagement = () => {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-50 text-sm">
-                            {examDetails.results
-                              .filter((r) =>
+                            {(() => {
+                              const filteredResults = examDetails.results.filter((r) =>
                                 r.student?.name
                                   ?.toLowerCase()
                                   .includes(resultSearchQuery.toLowerCase()),
-                              )
-                              .map((result, idx) => {
+                              );
+                              const paginatedResults = filteredResults.slice(
+                                (resultsPage - 1) * resultsItemsPerPage,
+                                resultsPage * resultsItemsPerPage,
+                              );
+                              return paginatedResults.map((result, idx) => {
+                                const rankIdx = (resultsPage - 1) * resultsItemsPerPage + idx;
                                 const obtained = getObtainedMarks(result);
                                 const percentage = getPercentage(result);
                                 return (
@@ -1090,20 +1119,20 @@ const ExamsManagement = () => {
                                     className="hover:bg-slate-50/50 transition-colors"
                                   >
                                     <td className="px-6 py-4 font-black text-slate-900">
-                                      {idx === 0 ? (
+                                      {rankIdx === 0 ? (
                                         <span className="flex items-center gap-1.5 text-amber-500">
                                           <Award className="w-4 h-4" /> 1st
                                         </span>
-                                      ) : idx === 1 ? (
+                                      ) : rankIdx === 1 ? (
                                         <span className="flex items-center gap-1.5 text-slate-400">
                                           <Award className="w-4 h-4" /> 2nd
                                         </span>
-                                      ) : idx === 2 ? (
+                                      ) : rankIdx === 2 ? (
                                         <span className="flex items-center gap-1.5 text-orange-400">
                                           <Award className="w-4 h-4" /> 3rd
                                         </span>
                                       ) : (
-                                        `#${idx + 1}`
+                                        `#${rankIdx + 1}`
                                       )}
                                     </td>
                                     <td className="px-6 py-4 text-slate-900 font-bold">
@@ -1154,7 +1183,8 @@ const ExamsManagement = () => {
                                     </td>
                                   </tr>
                                 );
-                              })}
+                              });
+                            })()}
                             {examDetails.results.length === 0 && (
                               <tr>
                                 <td
@@ -1168,6 +1198,20 @@ const ExamsManagement = () => {
                           </tbody>
                         </table>
                       </div>
+                      <Pagination
+                        currentPage={resultsPage}
+                        totalItems={
+                          examDetails.results.filter((r) =>
+                            r.student?.name
+                              ?.toLowerCase()
+                              .includes(resultSearchQuery.toLowerCase()),
+                          ).length
+                        }
+                        itemsPerPage={resultsItemsPerPage}
+                        onPageChange={setResultsPage}
+                        onItemsPerPageChange={setResultsItemsPerPage}
+                        itemLabel="results"
+                      />
                     </div>
 
                     {/* Questions Review Preview */}

@@ -19,6 +19,7 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import { useAuth } from '../../../context/AuthContext';
 import LessonAnalytics from '../dashboard/LessonAnalytics';
+import Pagination from '../../../components/Shared/Pagination';
 
 const Reports = () => {
     const { user } = useAuth();
@@ -31,6 +32,12 @@ const Reports = () => {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('overview'); 
     const [searchQuery, setSearchQuery] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [activeTab, searchQuery]);
     
     // Student Deep Dive
     const [selectedStudent, setSelectedStudent] = useState(null);
@@ -634,7 +641,9 @@ const Reports = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
-                                {(classrooms || []).map((cls) => (
+                                {(classrooms || [])
+                                    .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                                    .map((cls) => (
                                     <tr key={cls._id} className="hover:bg-slate-50/50 transition-colors group">
                                         <td className="px-8 py-6">
                                             <p className="font-bold text-slate-800">{cls.name}</p>
@@ -672,6 +681,14 @@ const Reports = () => {
                             </tbody>
                         </table>
                     </div>
+                    <Pagination
+                        currentPage={currentPage}
+                        totalItems={(classrooms || []).length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                        onItemsPerPageChange={setItemsPerPage}
+                        itemLabel="classrooms"
+                    />
                 </div>
             )}
 
@@ -711,7 +728,7 @@ const Reports = () => {
                                             {students.filter(s => 
                                                 s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                                                 s.uniqueId.toLowerCase().includes(searchQuery.toLowerCase())
-                                            ).map((s) => (
+                                            ).slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((s) => (
                                                 <tr key={s._id} className="hover:bg-slate-50/50 transition-colors group cursor-pointer" onClick={() => fetchStudentDeepDive(s._id)}>
                                                     <td className="px-8 py-6">
                                                         <div className="flex items-center gap-3">
@@ -746,6 +763,17 @@ const Reports = () => {
                                         </tbody>
                                     </table>
                                 </div>
+                                <Pagination
+                                    currentPage={currentPage}
+                                    totalItems={students.filter(s => 
+                                        s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                        s.uniqueId.toLowerCase().includes(searchQuery.toLowerCase())
+                                    ).length}
+                                    itemsPerPage={itemsPerPage}
+                                    onPageChange={setCurrentPage}
+                                    onItemsPerPageChange={setItemsPerPage}
+                                    itemLabel="students"
+                                />
                             </div>
                         </>
                     ) : (
@@ -885,7 +913,7 @@ const Reports = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-50">
-                                        {teachers.filter(t => t.name.toLowerCase().includes(searchQuery.toLowerCase())).map((t) => (
+                                        {teachers.filter(t => t.name.toLowerCase().includes(searchQuery.toLowerCase())).slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((t) => (
                                             <tr key={t._id} className="hover:bg-slate-50/50 transition-colors group cursor-pointer" onClick={() => fetchTeacherDeepDive(t._id)}>
                                                 <td className="px-8 py-6">
                                                     <div className="flex items-center gap-3">
@@ -912,6 +940,14 @@ const Reports = () => {
                                     </tbody>
                                 </table>
                             </div>
+                            <Pagination
+                                currentPage={currentPage}
+                                totalItems={teachers.filter(t => t.name.toLowerCase().includes(searchQuery.toLowerCase())).length}
+                                itemsPerPage={itemsPerPage}
+                                onPageChange={setCurrentPage}
+                                onItemsPerPageChange={setItemsPerPage}
+                                itemLabel="teachers"
+                            />
                         </div>
                     ) : (
                         <div className="space-y-8 animate-in zoom-in-95 duration-500">
@@ -1081,7 +1117,7 @@ const Reports = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-50">
-                                        {admins.map((a) => (
+                                        {admins.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((a) => (
                                             <tr key={a._id} className="hover:bg-slate-50/50 transition-colors group cursor-pointer" onClick={() => fetchAdminDeepDive(a._id)}>
                                                 <td className="px-8 py-6">
                                                     <div className="flex items-center gap-3">
@@ -1107,6 +1143,14 @@ const Reports = () => {
                                     </tbody>
                                 </table>
                             </div>
+                            <Pagination
+                                currentPage={currentPage}
+                                totalItems={admins.length}
+                                itemsPerPage={itemsPerPage}
+                                onPageChange={setCurrentPage}
+                                onItemsPerPageChange={setItemsPerPage}
+                                itemLabel="admins"
+                            />
                         </div>
                     ) : (
                         <div className="space-y-8 animate-in zoom-in-95 duration-500">

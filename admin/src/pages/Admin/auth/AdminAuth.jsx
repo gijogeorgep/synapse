@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
-import { Mail, Lock, Loader2, ArrowLeft, ShieldCheck } from "lucide-react";
+import { Mail, Lock, Loader2, ArrowLeft, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../../../api/apiClient";
 import { toast } from "react-hot-toast";
@@ -9,6 +9,7 @@ const AdminAuth = () => {
     const { login, updateUser } = useAuth();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
     const [formData, setFormData] = useState({
         email: "",
@@ -142,15 +143,24 @@ const AdminAuth = () => {
                                 />
 
                                 <input
-                                    type="password"
+                                    type={showPassword ? "text" : "password"}
                                     name="password"
                                     placeholder="••••••••"
                                     required
                                     disabled={loading}
                                     value={formData.password}
                                     onChange={handleChange}
-                                    className="w-full h-12 pl-11 pr-4 bg-white/[0.03] border border-white/[0.08] rounded-xl text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500/40 focus:bg-blue-950/[0.15] focus:shadow-[0_0_15px_rgba(59,130,246,0.1)] transition-all duration-300 disabled:opacity-50"
+                                    className="w-full h-12 pl-11 pr-11 bg-white/[0.03] border border-white/[0.08] rounded-xl text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500/40 focus:bg-blue-950/[0.15] focus:shadow-[0_0_15px_rgba(59,130,246,0.1)] transition-all duration-300 disabled:opacity-50"
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    disabled={loading}
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors focus:outline-none disabled:opacity-50"
+                                >
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
                             </div>
                         </div>
 
