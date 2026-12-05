@@ -12,7 +12,7 @@ const KnowOurFaculty = () => {
     <section
       ref={scopeRef}
       id="faculty"
-      className="relative w-full py-20 md:py-24 px-6 bg-[#f8fafc] font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden scroll-mt-20 md:scroll-mt-24"
+      className="relative w-full py-16 md:py-24 px-4 sm:px-6 bg-[#f8fafc] font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden scroll-mt-20 md:scroll-mt-24"
     >
       {/* Subtle Ambient Blobs matching Synapse Blue/Cyan Theme */}
       <div className="pointer-events-none absolute top-0 left-1/4 w-72 h-72 bg-cyan-400/10 rounded-full blur-[110px]" />
@@ -54,7 +54,7 @@ const KnowOurFaculty = () => {
         </div>
 
         {/* 3 Featured Faculty Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 max-w-5xl mx-auto mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-8 max-w-5xl mx-auto mb-10 sm:mb-12">
           {FEATURED_FACULTIES.slice(0, 3).map((faculty, index) => (
             <FacultyCard key={faculty.id} faculty={faculty} index={index} />
           ))}

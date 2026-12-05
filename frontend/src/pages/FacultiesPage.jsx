@@ -61,7 +61,7 @@ const FacultiesPage = () => {
         <div className="pointer-events-none absolute -top-24 right-0 w-96 h-96 bg-cyan-400/15 rounded-full blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-24 left-0 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px]" />
 
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-700 hover:text-cyan-900 mb-6 transition-colors"
@@ -159,7 +159,7 @@ const FacultiesPage = () => {
       </section>
 
       {/* Subject-Wise Faculty Sections */}
-      <section className="max-w-7xl mx-auto px-6 py-14 md:py-16 space-y-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-14 sm:space-y-16">
         {visibleSections.map((section) => (
           <div key={section.id}>
             {/* Subject Header */}
@@ -190,7 +190,7 @@ const FacultiesPage = () => {
             </div>
 
             {/* Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-7">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 lg:gap-7">
               {section.members.map((faculty, index) => (
                 <FacultyCard
                   key={faculty.id}
