@@ -24,6 +24,8 @@ import Testimonials from "./components/Testimonials";
 import PromotionBanner from "./components/PromotionBanner";
 import LiveClassPopup from "./components/LiveClassPopup";
 import AboutPage from "./pages/AboutPage";
+import KnowOurFaculty from "./components/KnowOurFaculty";
+import FacultiesPage from "./pages/FacultiesPage";
 import MaintenancePage from "./pages/MaintenancePage";
 import NotFound from "./pages/NotFound";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -134,6 +136,7 @@ function LandingPage() {
           </Link>
         </div>
       </section>
+      <KnowOurFaculty />
       <TutorsMultilanguage />
       <VideoCard />
       <Crescent />
@@ -235,6 +238,13 @@ function RouteSeo() {
       keywords:
         "about Synapse Edu Hub, education company Kerala, student mentoring, academic coaching",
     },
+    "/faculties": {
+      title: "Know Our Faculty | Subject-Wise Mentors | Synapse Edu Hub",
+      description:
+        "Meet our subject-wise expert faculty across Mathematics, Physics, Chemistry, Biology, Social Science, and Languages at Synapse Edu Hub.",
+      keywords:
+        "Synapse Edu Hub faculty, online tuition teachers, physics chemistry maths mentors Kerala",
+    },
     "/blogs": {
       title: "Education Blog & Study Resources | Synapse Edu Hub",
       description:
@@ -325,6 +335,7 @@ function AppContent() {
 
             {/* Public Pages */}
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/faculties" element={<FacultiesPage />} />
             <Route path="/maintenance" element={<MaintenancePage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/terms-conditions" element={<TermsConditions />} />

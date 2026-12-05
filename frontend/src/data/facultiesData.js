@@ -1,0 +1,286 @@
+export const SUBJECT_CATEGORIES = [
+  {
+    id: "Mathematics",
+    label: "Mathematics",
+    tagline: "Problem-solving clarity & quantitative mastery",
+  },
+  {
+    id: "Physics",
+    label: "Physics",
+    tagline: "Conceptual depth & real-world mechanics",
+  },
+  {
+    id: "Chemistry",
+    label: "Chemistry",
+    tagline: "Reactions, structures & analytical precision",
+  },
+  {
+    id: "Biology",
+    label: "Biology",
+    tagline: "Life sciences taught with visual intuition",
+  },
+  {
+    id: "Social Science",
+    label: "Social Science",
+    tagline: "History, civics & geography brought to life",
+  },
+  {
+    id: "Languages",
+    label: "Languages",
+    tagline: "Malayalam, Hindi, Tamil & Telugu mentors",
+  },
+];
+
+export const FACULTIES = [
+  // Physics
+  {
+    id: "akhiljith",
+    name: "Akhiljith",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Online",
+    image: "/Faculties/Akhiljith - Physics (Online).png",
+  },
+  {
+    id: "amrutha",
+    name: "Amrutha",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Offline",
+    image: "/Faculties/Amrutha - Physics (Offline).png",
+  },
+  {
+    id: "ayisha-nadiya",
+    name: "Ayisha Nadiya",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Online",
+    image: "/Faculties/Ayisha Nadiya - Physics (Online).png",
+    featured: true,
+  },
+  {
+    id: "hena",
+    name: "Hena",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Online",
+    image: "/Faculties/Hena - Physics (Online).png",
+  },
+  {
+    id: "nabeel",
+    name: "Nabeel",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Online",
+    image: "/Faculties/Nabeel - Physics (Online).png",
+  },
+  {
+    id: "nithya",
+    name: "Nithya",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Online",
+    image: "/Faculties/Nithya - Physics (Online).png",
+  },
+  {
+    id: "sreerag",
+    name: "Sreerag",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Offline",
+    image: "/Faculties/Sreerag - Physics (Offline).png",
+  },
+  {
+    id: "swathi",
+    name: "Swathi",
+    subject: "Physics",
+    category: "Physics",
+    mode: "Online",
+    image: "/Faculties/Swathi - Physics (Online).png",
+  },
+
+  // Chemistry
+  {
+    id: "akshaya",
+    name: "Akshaya",
+    subject: "Chemistry",
+    category: "Chemistry",
+    mode: "Online",
+    image: "/Faculties/Akshaya - Chemistry (Online).png",
+  },
+  {
+    id: "anusree",
+    name: "Anusree",
+    subject: "Chemistry",
+    category: "Chemistry",
+    mode: "Offline",
+    image: "/Faculties/Anusree - Chemistry (Offline).png",
+  },
+  {
+    id: "fidha",
+    name: "Fidha",
+    subject: "Chemistry",
+    category: "Chemistry",
+    mode: "Online",
+    image: "/Faculties/Fidha - Chemistry (Online).png",
+  },
+  {
+    id: "liya",
+    name: "Liya",
+    subject: "Chemistry",
+    category: "Chemistry",
+    mode: "Online",
+    image: "/Faculties/Liya - Chemistry (Online).png",
+    featured: true,
+  },
+
+  // Mathematics
+  {
+    id: "unnikrishnan",
+    name: "Unnikrishnan",
+    subject: "Mathematics",
+    category: "Mathematics",
+    mode: "Online",
+    image: "/Faculties/Unnikrishnan - Mathematics (Online).png",
+  },
+  {
+    id: "asna",
+    name: "Asna",
+    subject: "Mathematics",
+    category: "Mathematics",
+    mode: "Offline",
+    image: "/Faculties/Asna - Mathematics (Offline).png",
+  },
+  {
+    id: "nandana",
+    name: "Nandana",
+    subject: "Mathematics",
+    category: "Mathematics",
+    mode: "Online",
+    image: "/Faculties/Nandana - Mathematics (Online).png",
+  },
+  {
+    id: "naseera",
+    name: "Naseera",
+    subject: "Mathematics",
+    category: "Mathematics",
+    mode: "Offline",
+    image: "/Faculties/Naseera - Mathematics (Offline).png",
+  },
+
+  // Biology
+  {
+    id: "ashin-girish",
+    name: "Ashin Girish",
+    subject: "Biology",
+    category: "Biology",
+    mode: "Online",
+    image: "/Faculties/Ashin Girish - Biology (Online).png",
+    featured: true,
+  },
+  {
+    id: "anjana",
+    name: "Anjana",
+    subject: "Biology",
+    category: "Biology",
+    mode: "Offline",
+    image: "/Faculties/Anjana - Biology (Offline).png",
+  },
+  {
+    id: "varada-menon",
+    name: "Varada Menon",
+    subject: "Biology",
+    category: "Biology",
+    mode: "Online",
+    image: "/Faculties/Varada Menon - Biology (Online).png",
+  },
+
+  // Social Science
+  {
+    id: "anugraha",
+    name: "Anugraha",
+    subject: "Social Science",
+    category: "Social Science",
+    mode: "Online",
+    image: "/Faculties/Anugraha - Social Science (Online).png",
+  },
+  {
+    id: "darshana",
+    name: "Darshana",
+    subject: "Social Science",
+    category: "Social Science",
+    mode: "Online",
+    image: "/Faculties/Darshana - Social Science (Online).png",
+  },
+  {
+    id: "kavya",
+    name: "Kavya",
+    subject: "Social Science",
+    category: "Social Science",
+    mode: "Offline",
+    image: "/Faculties/Kavya - Social Science (Offline).png",
+  },
+  {
+    id: "sanal-mohan",
+    name: "Sanal Mohan",
+    subject: "Social Science",
+    category: "Social Science",
+    mode: "Offline",
+    image: "/Faculties/Sanal Mohan - Social Science (Offline).png",
+  },
+
+  // Languages
+  {
+    id: "layana",
+    name: "Layana",
+    subject: "Malayalam",
+    category: "Languages",
+    mode: "Online",
+    image: "/Faculties/Layana - Malayalam (Online).png",
+  },
+  {
+    id: "manjima",
+    name: "Manjima",
+    subject: "Hindi",
+    category: "Languages",
+    mode: "Online",
+    image: "/Faculties/Manjima - Hindi (Online).png",
+  },
+  {
+    id: "sweta",
+    name: "Sweta",
+    subject: "Hindi",
+    category: "Languages",
+    mode: "Synapse Hindi",
+    image: "/Faculties/Sweta - Synapse Hindi.png",
+  },
+  {
+    id: "ashok",
+    name: "Ashok",
+    subject: "Tamil",
+    category: "Languages",
+    mode: "Synapse Tamil",
+    image: "/Faculties/Ashok - Synapse Tamil.png",
+  },
+  {
+    id: "sasi-pranesh",
+    name: "Sasi Pranesh",
+    subject: "Tamil",
+    category: "Languages",
+    mode: "Synapse Tamil",
+    image: "/Faculties/Sasi Pranesh - Synapse Tamil.png",
+  },
+  {
+    id: "puli-sarika",
+    name: "Puli Sarika",
+    subject: "Telugu",
+    category: "Languages",
+    mode: "Synapse Telugu",
+    image: "/Faculties/Puli Sarika - Synapse Telugu_.png",
+  },
+];
+
+const FEATURED_IDS = ["ashin-girish", "ayisha-nadiya", "liya"];
+export const FEATURED_FACULTIES = FEATURED_IDS.map((id) =>
+  FACULTIES.find((f) => f.id === id)
+).filter(Boolean);
