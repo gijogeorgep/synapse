@@ -9,6 +9,21 @@ import StudyMaterial from "../models/StudyMaterial.js";
 import { Payment } from "../models/Financial.js";
 import LessonReport from "../models/LessonReport.js";
 
+const getMarks = (r) => (typeof r?.marksObtained === "number" ? r.marksObtained : (typeof r?.score === "number" ? r.score : 0));
+
+const computeAvgPercentage = (results, examTotalMap) => {
+    const validPercentages = [];
+    for (const r of results) {
+        const examId = r?.exam?._id ? r.exam._id.toString() : r?.exam?.toString();
+        const total = examTotalMap ? examTotalMap.get(examId) : r?.exam?.totalMarks;
+        if (typeof total === "number" && total > 0) {
+            validPercentages.push((getMarks(r) / total) * 100);
+        }
+    }
+    if (validPercentages.length === 0) return 0;
+    return validPercentages.reduce((acc, pct) => acc + pct, 0) / validPercentages.length;
+};
+
 // @desc    Get overall stats for the reports dashboard
 // @route   GET /api/reports/overall
 // @access  Private (Admin/SuperAdmin)
@@ -31,27 +46,16 @@ export const getOverallStats = async (req, res) => {
             { $group: { _id: null, total: { $sum: '$amount' } } }
         ]);
 
+        const examTotalMap = new Map(exams.map((e) => [e._id.toString(), e.totalMarks]));
         const totalResults = await Result.find({ exam: { $in: exams.map(e => e._id) } });
-        const getMarks = (r) => (typeof r?.marksObtained === "number" ? r.marksObtained : (typeof r?.score === "number" ? r.score : 0));
-        
-        const avgScore = totalResults.length > 0 
-            ? totalResults.reduce((acc, r) => acc + getMarks(r), 0) / totalResults.length 
-            : 0;
+        const avgScore = computeAvgPercentage(totalResults, examTotalMap);
 
         // 1. Revenue Trends (Last 6 Months)
         const sixMonthsAgo = new Date();
         sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
         
         const revenueTrends = await Payment.aggregate([
-            { $match: { 
-                status: 'completed', 
-                ...(isSuperAdmin ? {} : {
-                    $or: [
-                        { student: { $in: students.map(s => s._id) } },
-                        { createdBy: req.user._id }
-                    ]
-                })
-            }},
+            { $match: { status: 'completed' } },
             { $project: {
                 amount: 1,
                 refDate: { $ifNull: ["$paymentDate", "$createdAt"] }
@@ -99,21 +103,28 @@ export const getOverallStats = async (req, res) => {
         // 5. Classroom Benchmarking
         const classroomComparison = await Promise.all(classrooms.map(async (cls) => {
             const clsExams = await Exam.find({ classroom: cls._id });
+            const clsExamMap = new Map(clsExams.map((e) => [e._id.toString(), e.totalMarks]));
             const clsResults = await Result.find({ exam: { $in: clsExams.map(e => e._id) } });
-            const clsAvg = clsResults.length > 0 
-                ? clsResults.reduce((acc, r) => acc + getMarks(r), 0) / clsResults.length 
-                : 0;
+            const clsAvg = computeAvgPercentage(clsResults, clsExamMap);
             return { name: cls.name, average: Math.round(clsAvg) };
         }));
 
-        // 6. Subject Mastery (Aggregated)
+        // 6. Subject Mastery (Aggregated as percentages)
         const subjectMastery = await Result.aggregate([
             { $match: { exam: { $in: exams.map(e => e._id) } } },
             { $lookup: { from: 'exams', localField: 'exam', foreignField: '_id', as: 'examInfo' } },
             { $unwind: '$examInfo' },
+            { $match: { 'examInfo.totalMarks': { $gt: 0 } } },
             { $group: {
                 _id: '$examInfo.subject',
-                average: { $avg: { $ifNull: ['$marksObtained', '$score'] } }
+                average: {
+                    $avg: {
+                        $multiply: [
+                            { $divide: [{ $ifNull: ['$marksObtained', { $ifNull: ['$score', 0] }] }, '$examInfo.totalMarks'] },
+                            100
+                        ]
+                    }
+                }
             }},
             { $project: { subject: '$_id', average: { $round: ['$average', 0] }, _id: 0 } }
         ]);
@@ -122,7 +133,20 @@ export const getOverallStats = async (req, res) => {
         const activeStudents = await Result.distinct('student', { exam: { $in: exams.map(e => e._id) } });
         const passedStudents = await Result.aggregate([
             { $match: { exam: { $in: exams.map(e => e._id) } } },
-            { $group: { _id: '$student', avg: { $avg: { $ifNull: ['$marksObtained', '$score'] } } } },
+            { $lookup: { from: 'exams', localField: 'exam', foreignField: '_id', as: 'examInfo' } },
+            { $unwind: '$examInfo' },
+            { $match: { 'examInfo.totalMarks': { $gt: 0 } } },
+            { $group: {
+                _id: '$student',
+                avg: {
+                    $avg: {
+                        $multiply: [
+                            { $divide: [{ $ifNull: ['$marksObtained', { $ifNull: ['$score', 0] }] }, '$examInfo.totalMarks'] },
+                            100
+                        ]
+                    }
+                }
+            }},
             { $match: { avg: { $gte: 40 } } }
         ]);
 
@@ -172,10 +196,8 @@ export const getClassroomReports = async (req, res) => {
             const actualStudentCount = await User.countDocuments({ _id: { $in: cls.students }, role: 'student' });
             const actualTeacherCount = await User.countDocuments({ _id: { $in: cls.teachers }, role: 'teacher' });
 
-            const getMarks = (r) => (typeof r?.marksObtained === "number" ? r.marksObtained : (typeof r?.score === "number" ? r.score : 0));
-            const avgScore = results.length > 0 
-                ? results.reduce((acc, r) => acc + getMarks(r), 0) / results.length 
-                : 0;
+            const clsExamMap = new Map(exams.map((e) => [e._id.toString(), e.totalMarks]));
+            const avgScore = computeAvgPercentage(results, clsExamMap);
 
             return {
                 _id: cls._id,

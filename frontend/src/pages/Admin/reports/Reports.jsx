@@ -370,19 +370,16 @@ const Reports = () => {
                     {/* Stats Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {[
-                            { label: 'Total Students', value: overallStats?.totalStudents, icon: Users, color: 'indigo', trend: '+12%' },
-                            { label: 'Total Revenue', value: `Rs. ${overallStats?.totalRevenue || 0}`, icon: DollarSign, color: 'emerald', trend: '+18%' },
-                            { label: 'Avg. Performance', value: `${overallStats?.avgPerformance || 0}%`, icon: TrendingUp, color: 'emerald', trend: '+5.4%' },
-                            { label: 'Exams Conducted', value: overallStats?.totalExams, icon: Award, color: 'amber', trend: '+8' },
+                            { label: 'Total Students', value: overallStats?.totalStudents, icon: Users, color: 'indigo' },
+                            { label: 'Total Revenue', value: `Rs. ${overallStats?.totalRevenue || 0}`, icon: DollarSign, color: 'emerald' },
+                            { label: 'Avg. Performance', value: `${overallStats?.avgPerformance || 0}%`, icon: TrendingUp, color: 'emerald' },
+                            { label: 'Exams Conducted', value: overallStats?.totalExams, icon: Award, color: 'amber' },
                         ].map((stat, i) => (
                             <div key={i} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 group hover:shadow-xl hover:shadow-indigo-50/50 transition-all duration-300">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className={`p-3 bg-${stat.color}-50 text-${stat.color}-600 rounded-2xl group-hover:scale-110 transition-transform`}>
                                         <stat.icon size={24} />
                                     </div>
-                                    <span className={`text-xs font-bold px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-lg`}>
-                                        {stat.trend}
-                                    </span>
                                 </div>
                                 <h3 className="text-slate-500 text-sm font-bold mb-1 uppercase tracking-wider">{stat.label}</h3>
                                 <p className="text-3xl font-black text-slate-900">{stat.value}</p>

@@ -19,7 +19,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { getExamsBySpecificClassroom, createBulkExam, updateBulkExam, deleteExam, getExamDetails, getTeacherClassrooms, resetStudentResult } from "../../api/services";
 import FormattedText from "../../components/Shared/FormattedText";
-import { normalizeMathText } from "../../utils/mathText";
+import { normalizeMathText, handleMathPaste } from "../../utils/mathText";
 
 const Exams = () => {
     const { user } = useAuth();
@@ -597,6 +597,7 @@ const Exams = () => {
                                                     placeholder="Enter question (e.g., H2O + CO2 -> H2CO3 or $E = mc^2$ or H<sub>2</sub>O)"
                                                     value={q.questionText}
                                                     onChange={(e) => handleQuestionUpdate(qIndex, "questionText", e.target.value)}
+                                                    onPaste={(e) => handleMathPaste(e, q.questionText, (val) => handleQuestionUpdate(qIndex, "questionText", val))}
                                                 />
                                                 {q.questionText && (
                                                     <div className="p-3 bg-cyan-50/50 border border-cyan-100 rounded-xl text-sm font-semibold text-slate-800">
@@ -634,6 +635,7 @@ const Exams = () => {
                                                             placeholder={`Option ${oIndex + 1}`}
                                                             value={option}
                                                             onChange={(e) => handleOptionUpdate(qIndex, oIndex, e.target.value)}
+                                                            onPaste={(e) => handleMathPaste(e, option, (val) => handleOptionUpdate(qIndex, oIndex, val))}
                                                         />
                                                     </div>
                                                     {option && (

@@ -352,20 +352,29 @@ export const getAdminPaymentStats = async (req, res) => {
 
         // Determine current and previous academic year
         const now = new Date();
-        const currentAcadYear = now.getMonth() + 1 >= 7
-            ? `${now.getFullYear()}-${now.getFullYear() + 1}`
-            : `${now.getFullYear() - 1}-${now.getFullYear()}`;
-        const prevYearStart = now.getMonth() + 1 >= 7 ? now.getFullYear() - 1 : now.getFullYear() - 2;
-        const previousAcadYear = now.getMonth() + 1 >= 7
-            ? `${prevYearStart}-${prevYearStart + 1}`
-            : `${prevYearStart - 1}-${prevYearStart}`;
+        const isSecondHalf = now.getMonth() + 1 >= 7;
+        const currentYearStart = isSecondHalf ? now.getFullYear() : now.getFullYear() - 1;
+        const currentAcadYear = `${currentYearStart}-${currentYearStart + 1}`;
+        const prevYearStart = currentYearStart - 1;
+        const previousAcadYear = `${prevYearStart}-${prevYearStart + 1}`;
         const currentAcadStats = academicMap[currentAcadYear] || { academicYear: currentAcadYear, revenue: 0, expense: 0 };
         const previousAcadStats = academicMap[previousAcadYear] || { academicYear: previousAcadYear, revenue: 0, expense: 0 };
+
+        const [successCount, pendingCount, failedCount, activeSubscriptionsCount] = await Promise.all([
+            Payment.countDocuments({ status: "completed" }),
+            Payment.countDocuments({ status: "pending" }),
+            Payment.countDocuments({ status: "failed" }),
+            Subscription.countDocuments({ status: "active" }),
+        ]);
 
         res.status(200).json({
             totalRevenue,
             totalExpense,
             profit,
+            successCount,
+            pendingCount,
+            failedCount,
+            activeSubscriptionsCount,
             yearlyStats,
             academicStats,
             currentAcademicYear: currentAcadStats,

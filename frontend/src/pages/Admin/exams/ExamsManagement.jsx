@@ -1145,7 +1145,7 @@ const ExamsManagement = () => {
                               Question {qidx + 1}
                             </p>
                             <p className="text-sm font-bold text-slate-900 leading-relaxed line-clamp-2">
-                              {q.questionText}
+                              <FormattedText text={q.questionText} />
                             </p>
                             <div className="flex items-center gap-2 mt-2">
                               <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-full">

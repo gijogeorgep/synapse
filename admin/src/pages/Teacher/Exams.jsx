@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { getExamsBySpecificClassroom, createBulkExam, deleteExam, getExamDetails, getTeacherClassrooms, resetStudentResult } from "../../api/services";
+import FormattedText from "../../components/Shared/FormattedText";
+import { normalizeMathText, handleMathPaste } from "../../utils/mathText";
 
 const Exams = () => {
     const { user } = useAuth();
@@ -105,13 +107,16 @@ const Exams = () => {
 
     const handleQuestionUpdate = (index, field, value) => {
         const newQuestions = [...formData.questions];
-        newQuestions[index][field] = value;
+        newQuestions[index][field] =
+            field === "questionText" || field === "explanation"
+                ? normalizeMathText(value)
+                : value;
         setFormData({ ...formData, questions: newQuestions });
     };
 
     const handleOptionUpdate = (qIndex, oIndex, value) => {
         const newQuestions = [...formData.questions];
-        newQuestions[qIndex].options[oIndex] = value;
+        newQuestions[qIndex].options[oIndex] = normalizeMathText(value);
         setFormData({ ...formData, questions: newQuestions });
     };
 
@@ -521,7 +526,14 @@ const Exams = () => {
                                                     placeholder="Enter your question here..."
                                                     value={q.questionText}
                                                     onChange={(e) => handleQuestionUpdate(qIndex, "questionText", e.target.value)}
+                                                    onPaste={(e) => handleMathPaste(e, q.questionText, (val) => handleQuestionUpdate(qIndex, "questionText", val))}
                                                 />
+                                                {q.questionText && (
+                                                    <div className="p-3 bg-cyan-50/50 border border-cyan-100 rounded-xl text-sm font-semibold text-slate-800">
+                                                        <span className="text-[10px] font-bold text-cyan-600 uppercase tracking-widest block mb-1">Live Formula Preview:</span>
+                                                        <FormattedText text={q.questionText} />
+                                                    </div>
+                                                )}
                                             </div>
                                             {formData.questions.length > 1 && (
                                                 <button
@@ -551,6 +563,7 @@ const Exams = () => {
                                                         placeholder={`Option ${oIndex + 1}`}
                                                         value={option}
                                                         onChange={(e) => handleOptionUpdate(qIndex, oIndex, e.target.value)}
+                                                        onPaste={(e) => handleMathPaste(e, option, (val) => handleOptionUpdate(qIndex, oIndex, val))}
                                                     />
                                                 </div>
                                             ))}
@@ -644,7 +657,7 @@ const Exams = () => {
                                                         <div key={idx} className="p-6 rounded-3xl border border-slate-100 bg-slate-50/20 space-y-4">
                                                             <div className="flex items-start gap-4">
                                                                 <span className="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center font-black flex-shrink-0">{idx + 1}</span>
-                                                                <p className="text-lg font-bold text-slate-900 pt-0.5">{q.questionText}</p>
+                                                                <p className="text-lg font-bold text-slate-900 pt-0.5"><FormattedText text={q.questionText} /></p>
                                                             </div>
                                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pl-12">
                                                                 {q.options.map((opt, oIdx) => (
@@ -652,7 +665,7 @@ const Exams = () => {
                                                                         <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${q.correctAnswer === oIdx ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>
                                                                             {String.fromCharCode(65 + oIdx)}
                                                                         </span>
-                                                                        <span className="font-bold">{opt}</span>
+                                                                        <span className="font-bold"><FormattedText text={opt} /></span>
                                                                         {q.correctAnswer === oIdx && <CheckCircle2 className="w-4 h-4 ml-auto" />}
                                                                     </div>
                                                                 ))}

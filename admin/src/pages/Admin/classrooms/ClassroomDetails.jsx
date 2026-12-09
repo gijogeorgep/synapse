@@ -14,6 +14,7 @@ import {
     unassignUsersFromClassroom,
 } from '../../../api/services';
 import FormattedText from '../../../components/Shared/FormattedText';
+import { handleMathPaste } from '../../../utils/mathText';
 import Pagination from '../../../components/Shared/Pagination';
 
 
@@ -702,6 +703,7 @@ const AdminClassroomDetails = () => {
                                         <div>
                                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Question Text <span className="text-rose-500">*</span></label>
                                             <textarea rows={2} value={q.questionText} onChange={e => updateQuestion(qIdx, 'questionText', e.target.value)}
+                                                onPaste={e => handleMathPaste(e, q.questionText, val => updateQuestion(qIdx, 'questionText', val))}
                                                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none resize-none text-sm"
                                                 placeholder="Enter your question here (e.g. H2O + CO2 -> H2CO3 or $x^2$)..." />
                                             {q.questionText && (
@@ -766,6 +768,7 @@ const AdminClassroomDetails = () => {
                                                             {String.fromCharCode(65 + oIdx)}
                                                         </button>
                                                         <input value={opt} onChange={e => updateOption(qIdx, oIdx, e.target.value)}
+                                                            onPaste={e => handleMathPaste(e, opt, val => updateOption(qIdx, oIdx, val))}
                                                             className="flex-1 bg-transparent outline-none text-sm font-medium text-slate-700 placeholder-slate-400"
                                                             placeholder={`Option ${String.fromCharCode(65 + oIdx)}`} />
                                                         {q.correctAnswer === oIdx && (
@@ -780,6 +783,7 @@ const AdminClassroomDetails = () => {
                                         <div>
                                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Explanation / Why this answer is correct (optional)</label>
                                             <textarea rows={2} value={q.explanation} onChange={e => updateQuestion(qIdx, 'explanation', e.target.value)}
+                                                onPaste={e => handleMathPaste(e, q.explanation, val => updateQuestion(qIdx, 'explanation', val))}
                                                 className="w-full px-4 py-2.5 bg-cyan-50 border border-cyan-100 rounded-xl focus:ring-2 focus:ring-cyan-400 outline-none resize-none text-sm text-cyan-900"
                                                 placeholder="Explain why the selected option is the correct answer. This will be shown to students after they submit." />
                                         </div>

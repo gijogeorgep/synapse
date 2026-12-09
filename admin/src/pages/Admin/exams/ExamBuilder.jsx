@@ -43,7 +43,7 @@ import {
   deleteQuestion,
 } from "../../../api/services";
 import FormattedText from "../../../components/Shared/FormattedText";
-import { normalizeMathText } from "../../../utils/mathText";
+import { normalizeMathText, handleMathPaste } from "../../../utils/mathText";
 
 
 const ExamBuilder = () => {
@@ -1541,6 +1541,7 @@ const ExamBuilder = () => {
                                             <textarea
                                               value={q.questionText}
                                               onChange={(e) => handleQuestionChange(qIndex, "questionText", e.target.value)}
+                                              onPaste={(e) => handleMathPaste(e, q.questionText, (val) => handleQuestionChange(qIndex, "questionText", val))}
                                               className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none min-h-[60px]"
                                               placeholder="Question text (e.g. H2O + CO2 -> H2CO3 or $x^2$)"
                                             />
@@ -1564,6 +1565,7 @@ const ExamBuilder = () => {
                                                     <input
                                                       value={option}
                                                       onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
+                                                      onPaste={(e) => handleMathPaste(e, option, (val) => handleOptionChange(qIndex, oIndex, val))}
                                                       className="flex-1 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-indigo-500 outline-none"
                                                       placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
                                                     />
@@ -1642,6 +1644,11 @@ const ExamBuilder = () => {
                                           qIndex,
                                           "questionText",
                                           e.target.value,
+                                        )
+                                      }
+                                      onPaste={(e) =>
+                                        handleMathPaste(e, q.questionText, (val) =>
+                                          handleQuestionChange(qIndex, "questionText", val)
                                         )
                                       }
                                       className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none min-h-[80px]"
@@ -1778,6 +1785,11 @@ const ExamBuilder = () => {
                                           e.target.value,
                                         )
                                       }
+                                      onPaste={(e) =>
+                                        handleMathPaste(e, option, (val) =>
+                                          handleOptionChange(qIndex, oIndex, val)
+                                        )
+                                      }
                                       className="flex-1 px-4 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
                                       placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
                                       required
@@ -1802,6 +1814,11 @@ const ExamBuilder = () => {
                                     qIndex,
                                     "explanation",
                                     e.target.value,
+                                  )
+                                }
+                                onPaste={(e) =>
+                                  handleMathPaste(e, q.explanation, (val) =>
+                                    handleQuestionChange(qIndex, "explanation", val)
                                   )
                                 }
                                 className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm"

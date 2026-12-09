@@ -2,7 +2,11 @@ import React, { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import 'katex/dist/contrib/mhchem.mjs';
-import { normalizeMathText } from '../../utils/mathText';
+import {
+  normalizeMathText,
+  UNICODE_SUPERSCRIPT_MAP,
+  UNICODE_SUBSCRIPT_MAP,
+} from '../../utils/mathText';
 
 const LATEX_SYMBOL_MAP = {
   alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε',
@@ -12,18 +16,28 @@ const LATEX_SYMBOL_MAP = {
   phi: 'φ', varphi: 'ϕ', chi: 'χ', psi: 'ψ', omega: 'ω',
   Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π',
   Sigma: 'Σ', Upsilon: 'Υ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
-  times: '×', div: '÷', pm: '±', mp: '∓', cdot: '·', ast: '∗',
+  times: '×', div: '÷', pm: '±', mp: '∓', cdot: '·', ast: '∗', star: '⋆',
   leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠',
-  approx: '≈', equiv: '≡', propto: '∝', sim: '∼', cong: '≅',
+  ll: '≪', gg: '≫', prec: '≺', succ: '≻',
+  approx: '≈', equiv: '≡', propto: '∝', sim: '∼', simeq: '≃', asymp: '≍', cong: '≅', doteq: '≐',
   infty: '∞', partial: '∂', nabla: '∇', forall: '∀', exists: '∃',
   in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', supset: '⊃', supseteq: '⊇',
-  cup: '∪', cap: '∩', emptyset: '∅',
-  rightarrow: '→', to: '→', leftarrow: '←', leftrightarrow: '↔',
-  Rightarrow: '⇒', Leftarrow: '⇐', Leftrightarrow: '⇔',
-  rightleftharpoons: '⇌', uparrow: '↑', downarrow: '↓',
+  cup: '∪', cap: '∩', emptyset: '∅', setminus: '∖',
+  land: '∧', lor: '∨', wedge: '∧', vee: '∨', neg: '¬', lnot: '¬',
+  oplus: '⊕', otimes: '⊗', odot: '⊙',
+  sum: '∑', prod: '∏', int: '∫', iint: '∬', iiint: '∭', oint: '∮',
+  rightarrow: '→', to: '→', leftarrow: '←', leftrightarrow: '↔', mapsto: '↦',
+  Rightarrow: '⇒', Leftarrow: '⇐', Leftrightarrow: '⇔', implies: '⇒', iff: '⇔',
+  rightleftharpoons: '⇌', uparrow: '↑', downarrow: '↓', nearrow: '↗', searrow: '↘',
+  langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉',
+  hbar: 'ℏ', ell: 'ℓ', Re: 'ℜ', Im: 'ℑ', aleph: 'ℵ',
   circ: '°', degree: '°', prime: '′', therefore: '∴', because: '∵',
-  angle: '∠', perp: '⊥', parallel: '∥',
+  angle: '∠', perp: '⊥', parallel: '∥', triangle: '△', square: '□', Diamond: '◇',
+  dag: '†', dagger: '†', ddagger: '‡', bullet: '•',
 };
+
+const UNICODE_SUP_RE = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ]+/g;
+const UNICODE_SUB_RE = /[₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ]+/g;
 
 const PERIODIC_ELEMENTS = new Set([
   'H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar',
@@ -73,7 +87,17 @@ const formatPlainSegment = (segment) => {
   // 3. Convert standalone LaTeX symbol commands (e.g. \alpha, \times, \Delta)
   out = out.replace(/\\([a-zA-Z]+)\b/g, (m, cmd) => LATEX_SYMBOL_MAP[cmd] ?? m);
 
-  // 4. Chemical formulas (before ^/_ formatting so SO4^2- -> SO<sub>4</sub><sup>2-</sup>)
+  // 4. Convert Unicode superscripts/subscripts to crisp HTML <sup>/<sub>
+  out = out.replace(UNICODE_SUP_RE, (m) => {
+    const mapped = Array.from(m).map((ch) => UNICODE_SUPERSCRIPT_MAP[ch] ?? ch).join('');
+    return `<sup>${mapped}</sup>`;
+  });
+  out = out.replace(UNICODE_SUB_RE, (m) => {
+    const mapped = Array.from(m).map((ch) => UNICODE_SUBSCRIPT_MAP[ch] ?? ch).join('');
+    return `<sub>${mapped}</sub>`;
+  });
+
+  // 5. Chemical formulas (before ^/_ formatting so SO4^2- -> SO<sub>4</sub><sup>2-</sup>)
   out = out.replace(/\b([A-Za-z0-9()]+)\b/g, (token) => {
     if (!isChemicalFormulaToken(token)) return token;
     return token
@@ -81,14 +105,27 @@ const formatPlainSegment = (segment) => {
       .replace(/([A-Z][a-z]?)(\d+)/g, '$1<sub>$2</sub>');
   });
 
-  // 5. Plain-text superscripts: x^{2n+1}, 10^-5, min^-1, Fe^3+, Cl^-, x^2
-  out = out.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
-  out = out.replace(/\^(-?\d+[+-]?|[+-])(?![A-Za-z0-9])/g, '<sup>$1</sup>');
-  out = out.replace(/([A-Za-z0-9)\]])\^([a-zA-Z])(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
+  // 6. Plain-text superscripts: x^{2n+1}, x^(n+1), 10^-5, 10^−5, min^-1, Fe^3+, Cl^-, e^-x, x^2, x^α
+  out = out.replace(/\^\{((?:[^{}]|\{[^{}]*\})+)\}/g, '<sup>$1</sup>');
+  out = out.replace(/\^\(([^()]+)\)/g, '<sup>$1</sup>');
+  out = out.replace(
+    /\^([−–-]?(?:\d+[a-zA-Z]+|\d+[+-]?|[a-zA-Z]+|[+-]|∞|′|\*|[α-ωΑ-Ω]))(?![A-Za-z0-9_])/g,
+    '<sup>$1</sup>'
+  );
 
-  // 6. Plain-text subscripts: a_{ij}, x_0, log_10, H_2O (avoid snake_case_identifiers)
-  out = out.replace(/(?<![\w/])([A-Za-z0-9)\]]+)_\{([^{}]+)\}/g, '$1<sub>$2</sub>');
-  out = out.replace(/(?<![\w/])([A-Za-z0-9)\]]+)_(\d+|[a-zA-Z])(?![a-zA-Z0-9_])/g, '$1<sub>$2</sub>');
+  // 7. Plain-text subscripts: a_{ij}, a_(n-1), x_0, log_10, H_2O, x^2_1 (avoid snake_case_identifiers)
+  out = out.replace(
+    /(?<![\w/])([A-Za-z0-9)\]]+|(?:<\/sup>))_\{((?:[^{}]|\{[^{}]*\})+)\}/g,
+    '$1<sub>$2</sub>'
+  );
+  out = out.replace(
+    /(?<![\w/])([A-Za-z0-9)\]]+|(?:<\/sup>))_\(([^()]+)\)/g,
+    '$1<sub>$2</sub>'
+  );
+  out = out.replace(
+    /(?<![\w/])([A-Za-z0-9)\]]+|(?:<\/sup>))_(\d+|[a-zA-Z])(?![a-zA-Z0-9_])/g,
+    '$1<sub>$2</sub>'
+  );
 
   return out;
 };
@@ -146,7 +183,7 @@ const parseFormattedText = (input) => {
   // 6. Standalone \ce{...} or \pu{...}
   // 7. Standalone LaTeX commands with braces (\frac{a}{b}, \sqrt{x}, etc.)
   const mathRegex =
-    /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{(equation\*?|align\*?|gather\*?|cases|pmatrix|bmatrix|vmatrix|Bmatrix|Vmatrix|matrix|array|split)\}[\s\S]*?\\end\{\2\}|\\\(.*?\\\)|(?<!\\)\$(?!\$)(?:\\.|[^$\\])+(?<!\\)\$|\\(?:ce|pu)\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\\(?:frac|dfrac|tfrac|sqrt|vec|bar|hat|dot|ddot|overline|underline|binom|text|mathrm|mathbf|mathit)\b(?:\[[^\]]*\])?(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}){1,2})/gs;
+    /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{(equation\*?|align\*?|gather\*?|cases|pmatrix|bmatrix|vmatrix|Bmatrix|Vmatrix|matrix|array|split)\}[\s\S]*?\\end\{\2\}|\\\(.*?\\\)|(?<!\\)\$(?!\$)(?:\\.|[^$\\])+(?<!\\)\$|\\(?:ce|pu)\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\\(?:frac|dfrac|tfrac|sqrt|vec|bar|hat|dot|ddot|overline|underline|binom|text|mathrm|mathbf|mathit|boldsymbol|mathbb|mathcal|mathfrak|operatorname|xrightarrow|xleftarrow|overset|underset|stackrel)\b(?:\[[^\]]*\])?(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}){1,2})/gs;
 
   const parts = [];
   let lastIndex = 0;

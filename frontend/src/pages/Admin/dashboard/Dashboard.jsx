@@ -128,7 +128,7 @@ const AdminDashboard = () => {
                                     </div>
                                     <div className="text-right">
                                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Avg Score</p>
-                                        <p className="text-lg font-black text-cyan-600">{classroom.avgScore ?? 0}</p>
+                                        <p className="text-lg font-black text-cyan-600">{classroom.avgScore ?? 0}%</p>
                                     </div>
                                 </div>
                             ))}
