@@ -113,17 +113,17 @@ const formatPlainSegment = (segment) => {
     '<sup>$1</sup>'
   );
 
-  // 7. Plain-text subscripts: a_{ij}, a_(n-1), x_0, log_10, H_2O, x^2_1 (avoid snake_case_identifiers)
+  // 7. Plain-text subscripts: a_{ij}, a_(n-1), x_0, log_10, H_2O, x^2_1, ∫_0^1 (avoid snake_case_identifiers)
   out = out.replace(
-    /(?<![\w/])([A-Za-z0-9)\]]+|(?:<\/sup>))_\{((?:[^{}]|\{[^{}]*\})+)\}/g,
+    /(?<![\w/])([A-Za-z0-9)\]\u222B-\u222E\u2211\u220F]+|(?:<\/sup>))_\{((?:[^{}]|\{[^{}]*\})+)\}/g,
     '$1<sub>$2</sub>'
   );
   out = out.replace(
-    /(?<![\w/])([A-Za-z0-9)\]]+|(?:<\/sup>))_\(([^()]+)\)/g,
+    /(?<![\w/])([A-Za-z0-9)\]\u222B-\u222E\u2211\u220F]+|(?:<\/sup>))_\(([^()]+)\)/g,
     '$1<sub>$2</sub>'
   );
   out = out.replace(
-    /(?<![\w/])([A-Za-z0-9)\]]+|(?:<\/sup>))_(\d+|[a-zA-Z])(?![a-zA-Z0-9_])/g,
+    /(?<![\w/])([A-Za-z0-9)\]\u222B-\u222E\u2211\u220F]+|(?:<\/sup>))_(\d+|[a-zA-Z])(?![a-zA-Z0-9_])/g,
     '$1<sub>$2</sub>'
   );
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import {
     GraduationCap,
@@ -19,7 +19,8 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { getExamsBySpecificClassroom, createBulkExam, updateBulkExam, deleteExam, getExamDetails, getTeacherClassrooms, resetStudentResult } from "../../api/services";
 import FormattedText from "../../components/Shared/FormattedText";
-import { normalizeMathText, handleMathPaste } from "../../utils/mathText";
+import MathToolbar from "../../components/Shared/MathToolbar";
+import { normalizeMathText, handleMathPaste, insertMathSnippet } from "../../utils/mathText";
 
 const Exams = () => {
     const { user } = useAuth();
@@ -37,6 +38,19 @@ const Exams = () => {
     const [loadingDetails, setLoadingDetails] = useState(false);
     const [isAnswersModalOpen, setIsAnswersModalOpen] = useState(false);
     const [selectedResult, setSelectedResult] = useState(null);
+    const activeFieldRef = useRef({});
+
+    const handleToolbarInsert = (qIndex, snippet, cursorOffset) => {
+        const active = activeFieldRef.current[qIndex];
+        if (active && active.el) {
+            insertMathSnippet(active.el, active.getValue(), snippet, cursorOffset, active.setValue);
+        } else {
+            const q = formData.questions[qIndex];
+            insertMathSnippet(null, q?.questionText || "", snippet, cursorOffset, (val) =>
+                handleQuestionUpdate(qIndex, "questionText", val)
+            );
+        }
+    };
 
     // Form State
     const [formData, setFormData] = useState({
@@ -587,6 +601,7 @@ const Exams = () => {
 
                                 {formData.questions.map((q, qIndex) => (
                                     <div key={qIndex} className="p-6 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-4">
+                                        <MathToolbar onInsert={(snippet, offset) => handleToolbarInsert(qIndex, snippet, offset)} />
                                         <div className="flex items-center justify-between gap-4">
                                             <span className="font-bold text-slate-700 text-sm">Q{qIndex + 1}</span>
                                             <div className="flex-1 space-y-2">
@@ -598,6 +613,13 @@ const Exams = () => {
                                                     value={q.questionText}
                                                     onChange={(e) => handleQuestionUpdate(qIndex, "questionText", e.target.value)}
                                                     onPaste={(e) => handleMathPaste(e, q.questionText, (val) => handleQuestionUpdate(qIndex, "questionText", val))}
+                                                    onFocus={(e) => {
+                                                        activeFieldRef.current[qIndex] = {
+                                                            el: e.target,
+                                                            getValue: () => formData.questions[qIndex]?.questionText || "",
+                                                            setValue: (val) => handleQuestionUpdate(qIndex, "questionText", val),
+                                                        };
+                                                    }}
                                                 />
                                                 {q.questionText && (
                                                     <div className="p-3 bg-cyan-50/50 border border-cyan-100 rounded-xl text-sm font-semibold text-slate-800">
@@ -636,6 +658,13 @@ const Exams = () => {
                                                             value={option}
                                                             onChange={(e) => handleOptionUpdate(qIndex, oIndex, e.target.value)}
                                                             onPaste={(e) => handleMathPaste(e, option, (val) => handleOptionUpdate(qIndex, oIndex, val))}
+                                                            onFocus={(e) => {
+                                                                activeFieldRef.current[qIndex] = {
+                                                                    el: e.target,
+                                                                    getValue: () => formData.questions[qIndex]?.options?.[oIndex] || "",
+                                                                    setValue: (val) => handleOptionUpdate(qIndex, oIndex, val),
+                                                                };
+                                                            }}
                                                         />
                                                     </div>
                                                     {option && (

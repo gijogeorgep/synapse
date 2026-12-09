@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Award,
@@ -43,7 +43,8 @@ import {
   deleteQuestion,
 } from "../../../api/services";
 import FormattedText from "../../../components/Shared/FormattedText";
-import { normalizeMathText, handleMathPaste } from "../../../utils/mathText";
+import MathToolbar from "../../../components/Shared/MathToolbar";
+import { normalizeMathText, handleMathPaste, insertMathSnippet } from "../../../utils/mathText";
 
 
 const ExamBuilder = () => {
@@ -690,6 +691,20 @@ const ExamBuilder = () => {
         ? normalizeMathText(value)
         : value;
     setFormData({ ...formData, questions: newQuestions });
+  };
+
+  const activeFieldRef = useRef({});
+
+  const handleToolbarInsert = (qIndex, snippet, cursorOffset) => {
+    const active = activeFieldRef.current[qIndex];
+    if (active && active.el) {
+      insertMathSnippet(active.el, active.getValue(), snippet, cursorOffset, active.setValue);
+    } else {
+      const q = formData.questions[qIndex];
+      insertMathSnippet(null, q?.questionText || "", snippet, cursorOffset, (val) =>
+        handleQuestionChange(qIndex, "questionText", val)
+      );
+    }
   };
 
   const [uploadingImage, setUploadingImage] = useState(null);
@@ -1538,10 +1553,18 @@ const ExamBuilder = () => {
                                         
                                         {isExpanded && (
                                           <div className="p-3 bg-slate-50 border-t border-slate-100 space-y-3 cursor-default" onClick={e => e.stopPropagation()}>
+                                            <MathToolbar onInsert={(snippet, offset) => handleToolbarInsert(qIndex, snippet, offset)} />
                                             <textarea
                                               value={q.questionText}
                                               onChange={(e) => handleQuestionChange(qIndex, "questionText", e.target.value)}
                                               onPaste={(e) => handleMathPaste(e, q.questionText, (val) => handleQuestionChange(qIndex, "questionText", val))}
+                                              onFocus={(e) => {
+                                                activeFieldRef.current[qIndex] = {
+                                                  el: e.target,
+                                                  getValue: () => formData.questions[qIndex]?.questionText || "",
+                                                  setValue: (val) => handleQuestionChange(qIndex, "questionText", val),
+                                                };
+                                              }}
                                               className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none min-h-[60px]"
                                               placeholder="Question text (e.g. H2O + CO2 -> H2CO3 or $x^2$)"
                                             />
@@ -1566,6 +1589,13 @@ const ExamBuilder = () => {
                                                       value={option}
                                                       onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
                                                       onPaste={(e) => handleMathPaste(e, option, (val) => handleOptionChange(qIndex, oIndex, val))}
+                                                      onFocus={(e) => {
+                                                        activeFieldRef.current[qIndex] = {
+                                                          el: e.target,
+                                                          getValue: () => formData.questions[qIndex]?.options?.[oIndex] || "",
+                                                          setValue: (val) => handleOptionChange(qIndex, oIndex, val),
+                                                        };
+                                                      }}
                                                       className="flex-1 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-indigo-500 outline-none"
                                                       placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
                                                     />
@@ -1637,6 +1667,10 @@ const ExamBuilder = () => {
                                     <label className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
                                       Question {qIndex + 1}
                                     </label>
+                                    <MathToolbar
+                                      className="mb-2"
+                                      onInsert={(snippet, offset) => handleToolbarInsert(qIndex, snippet, offset)}
+                                    />
                                     <textarea
                                       value={q.questionText}
                                       onChange={(e) =>
@@ -1651,6 +1685,13 @@ const ExamBuilder = () => {
                                           handleQuestionChange(qIndex, "questionText", val)
                                         )
                                       }
+                                      onFocus={(e) => {
+                                        activeFieldRef.current[qIndex] = {
+                                          el: e.target,
+                                          getValue: () => formData.questions[qIndex]?.questionText || "",
+                                          setValue: (val) => handleQuestionChange(qIndex, "questionText", val),
+                                        };
+                                      }}
                                       className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none min-h-[80px]"
                                       placeholder="Enter question here (e.g. H2O + CO2 -> H2CO3 or $E = mc^2$ or H<sub>2</sub>O)..."
                                       required
@@ -1790,6 +1831,13 @@ const ExamBuilder = () => {
                                           handleOptionChange(qIndex, oIndex, val)
                                         )
                                       }
+                                      onFocus={(e) => {
+                                        activeFieldRef.current[qIndex] = {
+                                          el: e.target,
+                                          getValue: () => formData.questions[qIndex]?.options?.[oIndex] || "",
+                                          setValue: (val) => handleOptionChange(qIndex, oIndex, val),
+                                        };
+                                      }}
                                       className="flex-1 px-4 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
                                       placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
                                       required
@@ -1821,6 +1869,13 @@ const ExamBuilder = () => {
                                     handleQuestionChange(qIndex, "explanation", val)
                                   )
                                 }
+                                onFocus={(e) => {
+                                  activeFieldRef.current[qIndex] = {
+                                    el: e.target,
+                                    getValue: () => formData.questions[qIndex]?.explanation || "",
+                                    setValue: (val) => handleQuestionChange(qIndex, "explanation", val),
+                                  };
+                                }}
                                 className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
                                 placeholder="Explain why the answer is correct..."
                               />

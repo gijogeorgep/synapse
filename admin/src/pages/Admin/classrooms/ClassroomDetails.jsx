@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     ArrowLeft, BookOpen, Users, GraduationCap, Mail, AlertCircle,
@@ -14,7 +14,8 @@ import {
     unassignUsersFromClassroom,
 } from '../../../api/services';
 import FormattedText from '../../../components/Shared/FormattedText';
-import { handleMathPaste } from '../../../utils/mathText';
+import MathToolbar from '../../../components/Shared/MathToolbar';
+import { handleMathPaste, insertMathSnippet } from '../../../utils/mathText';
 import Pagination from '../../../components/Shared/Pagination';
 
 
@@ -56,6 +57,19 @@ const AdminClassroomDetails = () => {
     const [isCreatingExam, setIsCreatingExam] = useState(false);
     const [expandedQ, setExpandedQ] = useState(0);
     const [uploadingImg, setUploadingImg] = useState({}); // { [qIdx]: true|false }
+    const activeFieldRef = useRef({});
+
+    const handleToolbarInsert = (qIdx, snippet, cursorOffset) => {
+        const active = activeFieldRef.current[qIdx];
+        if (active && active.el) {
+            insertMathSnippet(active.el, active.getValue(), snippet, cursorOffset, active.setValue);
+        } else {
+            const q = questions[qIdx];
+            insertMathSnippet(null, q?.questionText || '', snippet, cursorOffset, val =>
+                updateQuestion(qIdx, 'questionText', val)
+            );
+        }
+    };
 
     // Study material form
     const [materialForm, setMaterialForm] = useState({ title: '', url: '', subject: '' });
@@ -699,11 +713,19 @@ const AdminClassroomDetails = () => {
                                 {/* Question Body */}
                                 {expandedQ === qIdx && (
                                     <div className="px-5 pb-6 space-y-4 border-t border-slate-100 pt-5">
+                                        <MathToolbar onInsert={(snippet, offset) => handleToolbarInsert(qIdx, snippet, offset)} />
                                         {/* Question Text */}
                                         <div>
                                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Question Text <span className="text-rose-500">*</span></label>
                                             <textarea rows={2} value={q.questionText} onChange={e => updateQuestion(qIdx, 'questionText', e.target.value)}
                                                 onPaste={e => handleMathPaste(e, q.questionText, val => updateQuestion(qIdx, 'questionText', val))}
+                                                onFocus={e => {
+                                                    activeFieldRef.current[qIdx] = {
+                                                        el: e.target,
+                                                        getValue: () => questions[qIdx]?.questionText || '',
+                                                        setValue: val => updateQuestion(qIdx, 'questionText', val),
+                                                    };
+                                                }}
                                                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none resize-none text-sm"
                                                 placeholder="Enter your question here (e.g. H2O + CO2 -> H2CO3 or $x^2$)..." />
                                             {q.questionText && (
@@ -769,6 +791,13 @@ const AdminClassroomDetails = () => {
                                                         </button>
                                                         <input value={opt} onChange={e => updateOption(qIdx, oIdx, e.target.value)}
                                                             onPaste={e => handleMathPaste(e, opt, val => updateOption(qIdx, oIdx, val))}
+                                                            onFocus={e => {
+                                                                activeFieldRef.current[qIdx] = {
+                                                                    el: e.target,
+                                                                    getValue: () => questions[qIdx]?.options?.[oIdx] || '',
+                                                                    setValue: val => updateOption(qIdx, oIdx, val),
+                                                                };
+                                                            }}
                                                             className="flex-1 bg-transparent outline-none text-sm font-medium text-slate-700 placeholder-slate-400"
                                                             placeholder={`Option ${String.fromCharCode(65 + oIdx)}`} />
                                                         {q.correctAnswer === oIdx && (
@@ -784,6 +813,13 @@ const AdminClassroomDetails = () => {
                                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Explanation / Why this answer is correct (optional)</label>
                                             <textarea rows={2} value={q.explanation} onChange={e => updateQuestion(qIdx, 'explanation', e.target.value)}
                                                 onPaste={e => handleMathPaste(e, q.explanation, val => updateQuestion(qIdx, 'explanation', val))}
+                                                onFocus={e => {
+                                                    activeFieldRef.current[qIdx] = {
+                                                        el: e.target,
+                                                        getValue: () => questions[qIdx]?.explanation || '',
+                                                        setValue: val => updateQuestion(qIdx, 'explanation', val),
+                                                    };
+                                                }}
                                                 className="w-full px-4 py-2.5 bg-cyan-50 border border-cyan-100 rounded-xl focus:ring-2 focus:ring-cyan-400 outline-none resize-none text-sm text-cyan-900"
                                                 placeholder="Explain why the selected option is the correct answer. This will be shown to students after they submit." />
                                         </div>

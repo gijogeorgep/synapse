@@ -290,3 +290,30 @@ export const handleMathPaste = (e, currentValue, onValueChange, options = {}) =>
     }
   });
 };
+
+/**
+ * Inserts a math symbol or LaTeX template at the current cursor position of an input/textarea.
+ */
+export const insertMathSnippet = (input, currentValue, snippet, cursorOffset, onValueChange) => {
+  const base = currentValue ?? '';
+  const hasSelection = input && typeof input.selectionStart === 'number';
+  const start = hasSelection ? input.selectionStart : base.length;
+  const end = hasSelection && typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+
+  const nextValue = normalizeMathText(base.slice(0, start) + snippet + base.slice(end));
+  onValueChange(nextValue);
+
+  const caretPos = start + (typeof cursorOffset === 'number' ? cursorOffset : snippet.length);
+  requestAnimationFrame(() => {
+    try {
+      if (input && typeof input.focus === 'function') {
+        input.focus();
+      }
+      if (input && typeof input.setSelectionRange === 'function') {
+        input.setSelectionRange(caretPos, caretPos);
+      }
+    } catch {
+      // Ignore selection errors
+    }
+  });
+};
