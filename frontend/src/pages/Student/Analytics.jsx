@@ -57,8 +57,8 @@ const StudentAnalytics = () => {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
                 <div className="flex flex-col items-center gap-4">
-                    <Loader2 className="w-10 h-10 animate-spin text-cyan-600" />
-                    <p className="text-sm font-semibold text-slate-500">Calculating your progress…</p>
+                    <Loader2 className="w-10 h-10 animate-spin text-[#1F5A96]" />
+                    <p className="text-sm font-semibold text-[#3B4E66]">Calculating your progress…</p>
                 </div>
             </div>
         );
@@ -98,32 +98,32 @@ const StudentAnalytics = () => {
             <header>
                 <button
                     onClick={() => navigate(-1)}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-cyan-700 mb-4 transition-colors"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#3B4E66] hover:text-[#1F5A96] mb-4 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4" />Back to portal
                 </button>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 shadow-lg shadow-cyan-200 flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0D356E] via-[#1F5A96] to-[#3495E6] shadow-lg shadow-[#1F5A96]/25 flex items-center justify-center">
                             <BarChart3 className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-cyan-600 uppercase tracking-[0.2em]">Academic Growth</p>
-                            <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Performance Analytics</h1>
+                            <p className="text-xs font-bold text-[#1F5A96] uppercase tracking-[0.2em]">Academic Growth</p>
+                            <h1 className="text-3xl md:text-4xl font-black text-[#0B1F3A] tracking-tight">Performance Analytics</h1>
                         </div>
                     </div>
                     
-                    <div className="bg-white px-6 py-3 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-8">
+                    <div className="glass-panel px-6 py-3 rounded-2xl border-[#DCE7F5] flex items-center gap-8">
                         <div className="text-center">
-                            <p className="text-2xl font-black text-slate-900">{overallAverage}%</p>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Aggregate Score</p>
+                            <p className="text-2xl font-black text-[#0B1F3A]">{overallAverage}%</p>
+                            <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-widest">Aggregate Score</p>
                         </div>
-                        <div className="w-px h-8 bg-slate-100" />
+                        <div className="w-px h-8 bg-[#DCE7F5]" />
                         <div className="text-center">
                             <p className={`text-2xl font-black ${improvementIndex >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                                 {improvementIndex > 0 ? `+${improvementIndex}` : improvementIndex}%
                             </p>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Growth</p>
+                            <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-widest">Growth</p>
                         </div>
                     </div>
                 </div>
@@ -132,17 +132,17 @@ const StudentAnalytics = () => {
             {/* Top Row: Mini Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                    { label: "Exams Taken", value: totalExams, icon: FileText, color: "text-indigo-600", bg: "bg-indigo-50" },
+                    { label: "Exams Taken", value: totalExams, icon: FileText, color: "text-[#0D356E]", bg: "bg-[#E1EEFD]" },
                     { label: "Mastery Level", value: overallAverage >= 80 ? "Pro" : "Advanced", icon: Award, color: "text-amber-600", bg: "bg-amber-50" },
                     { label: "Submissions", value: totalSubmissions, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
-                    { label: "Improvement", value: `${improvementIndex}%`, icon: TrendingUp, color: "text-cyan-600", bg: "bg-cyan-50" },
+                    { label: "Improvement", value: `${improvementIndex}%`, icon: TrendingUp, color: "text-[#1F5A96]", bg: "bg-[#EEF6FF]" },
                 ].map((s) => (
-                    <div key={s.label} className="bg-white rounded-[2rem] border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all">
+                    <div key={s.label} className="glass-panel rounded-[2rem] border-[#DCE7F5] p-6 hover:shadow-md transition-all">
                         <div className={`w-10 h-10 rounded-xl ${s.bg} ${s.color} flex items-center justify-center mb-3`}>
                             <s.icon className="w-5 h-5" />
                         </div>
-                        <p className="text-2xl font-black text-slate-900">{s.value}</p>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{s.label}</p>
+                        <p className="text-2xl font-black text-[#0B1F3A]">{s.value}</p>
+                        <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider">{s.label}</p>
                     </div>
                 ))}
             </div>
@@ -151,15 +151,15 @@ const StudentAnalytics = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 {/* Score Trends - Large Area Chart */}
-                <div className="lg:col-span-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 md:p-8">
+                <div className="lg:col-span-8 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-                                <TrendingUp className="w-5 h-5 text-indigo-600" />
+                            <div className="w-10 h-10 rounded-xl bg-[#E1EEFD] flex items-center justify-center">
+                                <TrendingUp className="w-5 h-5 text-[#1F5A96]" />
                             </div>
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900">Score Trends</h3>
-                                <p className="text-xs text-slate-500">Your performance progression over time</p>
+                                <h3 className="text-lg font-bold text-[#0B1F3A]">Score Trends</h3>
+                                <p className="text-xs text-[#3B4E66]">Your performance progression over time</p>
                             </div>
                         </div>
                     </div>
@@ -170,37 +170,37 @@ const StudentAnalytics = () => {
                                 <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                     <defs>
                                         <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.1}/>
-                                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                                            <stop offset="5%" stopColor="#1F5A96" stopOpacity={0.18}/>
+                                            <stop offset="95%" stopColor="#1F5A96" stopOpacity={0}/>
                                         </linearGradient>
                                     </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1EEFD" />
                                     <XAxis 
                                         dataKey="name" 
                                         axisLine={false} 
                                         tickLine={false} 
-                                        tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                                        tick={{ fill: '#3B4E66', fontSize: 11, fontWeight: 600 }}
                                         dy={10}
                                     />
                                     <YAxis 
                                         axisLine={false} 
                                         tickLine={false} 
-                                        tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                                        tick={{ fill: '#3B4E66', fontSize: 11, fontWeight: 600 }}
                                         domain={[0, 100]}
                                     />
                                     <Tooltip 
                                         contentStyle={{ 
                                             borderRadius: '16px', 
-                                            border: 'none', 
-                                            boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
+                                            border: '1px solid #CBE0F7', 
+                                            boxShadow: '0 10px 15px -3px rgba(15,55,110,0.1)',
                                             padding: '12px'
                                         }}
-                                        labelStyle={{ fontWeight: 'bold', marginBottom: '4px' }}
+                                        labelStyle={{ fontWeight: 'bold', marginBottom: '4px', color: '#0B1F3A' }}
                                     />
                                     <Area 
                                         type="monotone" 
                                         dataKey="score" 
-                                        stroke="#6366f1" 
+                                        stroke="#1F5A96" 
                                         strokeWidth={3}
                                         fillOpacity={1} 
                                         fill="url(#colorScore)" 
@@ -208,22 +208,22 @@ const StudentAnalytics = () => {
                                 </AreaChart>
                             </ResponsiveContainer>
                         ) : (
-                            <div className="h-full flex flex-col items-center justify-center bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
-                                <p className="text-sm text-slate-400 font-medium">Take more exams to see your trend data.</p>
+                            <div className="h-full flex flex-col items-center justify-center glass-subtle rounded-[2rem] border border-dashed border-[#CBE0F7]">
+                                <p className="text-sm text-[#3B4E66] font-medium">Take more exams to see your trend data.</p>
                             </div>
                         )}
                     </div>
                 </div>
 
                 {/* Subject Mastery - Radar Chart */}
-                <div className="lg:col-span-4 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 md:p-8">
+                <div className="lg:col-span-4 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
                     <div className="flex items-center gap-3 mb-8">
-                        <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center">
-                            <Target className="w-5 h-5 text-cyan-600" />
+                        <div className="w-10 h-10 rounded-xl bg-[#EEF6FF] flex items-center justify-center">
+                            <Target className="w-5 h-5 text-[#1F5A96]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-slate-900">Subject Mastery</h3>
-                            <p className="text-xs text-slate-500">Your average score across subjects</p>
+                            <h3 className="text-lg font-bold text-[#0B1F3A]">Subject Mastery</h3>
+                            <p className="text-xs text-[#3B4E66]">Your average score across subjects</p>
                         </div>
                     </div>
 
@@ -231,37 +231,37 @@ const StudentAnalytics = () => {
                         {subjectRadarData.length >= 3 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <RadarChart cx="50%" cy="50%" outerRadius="80%" data={subjectRadarData}>
-                                    <PolarGrid stroke="#f1f5f9" />
+                                    <PolarGrid stroke="#DCE7F5" />
                                     <PolarAngleAxis 
                                         dataKey="subject" 
-                                        tick={{ fill: '#64748b', fontSize: 10, fontWeight: 700 }}
+                                        tick={{ fill: '#3B4E66', fontSize: 10, fontWeight: 700 }}
                                     />
                                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
                                     <Radar
                                         name="Avg Score"
                                         dataKey="A"
-                                        stroke="#06b6d4"
-                                        fill="#06b6d4"
-                                        fillOpacity={0.6}
+                                        stroke="#1F5A96"
+                                        fill="#3495E6"
+                                        fillOpacity={0.45}
                                     />
-                                    <Tooltip contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }} />
+                                    <Tooltip contentStyle={{ borderRadius: '16px', border: '1px solid #CBE0F7', boxShadow: '0 4px 6px -1px rgba(15,55,110,0.1)' }} />
                                 </RadarChart>
                             </ResponsiveContainer>
                         ) : (
                             <div className="space-y-4">
                                 {subjectPerformance.length > 0 ? subjectPerformance.map((sub) => (
-                                    <div key={sub.subject} className="p-4 rounded-2xl bg-cyan-50/50 border border-cyan-100">
+                                    <div key={sub.subject} className="p-4 rounded-2xl bg-[#EEF6FF]/70 border border-[#CBE0F7]">
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className="text-sm font-bold text-slate-800">{sub.subject}</span>
-                                            <span className="text-lg font-black text-cyan-700">{sub.average}%</span>
+                                            <span className="text-sm font-bold text-[#0B1F3A]">{sub.subject}</span>
+                                            <span className="text-lg font-black text-[#1F5A96]">{sub.average}%</span>
                                         </div>
                                         <div className="w-full bg-white rounded-full h-2 overflow-hidden">
-                                            <div className="h-full rounded-full bg-cyan-500" style={{ width: `${sub.average}%` }} />
+                                            <div className="h-full rounded-full bg-gradient-to-r from-[#0D356E] via-[#1F5A96] to-[#3495E6]" style={{ width: `${sub.average}%` }} />
                                         </div>
                                     </div>
                                 )) : (
-                                    <div className="h-[200px] flex items-center justify-center bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                                        <p className="text-sm text-slate-400">No subject data yet.</p>
+                                    <div className="h-[200px] flex items-center justify-center glass-subtle rounded-3xl border border-dashed border-[#CBE0F7]">
+                                        <p className="text-sm text-[#3B4E66]">No subject data yet.</p>
                                     </div>
                                 )}
                             </div>
@@ -269,21 +269,21 @@ const StudentAnalytics = () => {
                     </div>
 
                     <div className="mt-8">
-                        <p className="text-xs text-slate-500 text-center font-medium">
+                        <p className="text-xs text-[#3B4E66] text-center font-medium">
                             Radar chart requires data from at least 3 subjects.
                         </p>
                     </div>
                 </div>
 
                 {/* Assignment Engagement - Pie Chart */}
-                <div className="lg:col-span-5 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 md:p-8">
+                <div className="lg:col-span-5 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
                     <div className="flex items-center gap-3 mb-8">
                         <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
                             <PieIcon className="w-5 h-5 text-emerald-600" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-slate-900">Submission Mix</h3>
-                            <p className="text-xs text-slate-500">Grading status of your work</p>
+                            <h3 className="text-lg font-bold text-[#0B1F3A]">Submission Mix</h3>
+                            <p className="text-xs text-[#3B4E66]">Grading status of your work</p>
                         </div>
                     </div>
 
@@ -305,49 +305,49 @@ const StudentAnalytics = () => {
                                         ))}
                                     </Pie>
                                     <Tooltip 
-                                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}
+                                        contentStyle={{ borderRadius: '16px', border: '1px solid #CBE0F7', boxShadow: '0 4px 6px -1px rgba(15,55,110,0.1)' }}
                                     />
                                     <Legend verticalAlign="bottom" height={36} iconType="circle" />
                                 </PieChart>
                             </ResponsiveContainer>
                         ) : (
-                            <div className="h-full flex items-center justify-center bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
-                                <p className="text-sm text-slate-400">No submissions to show.</p>
+                            <div className="h-full flex items-center justify-center glass-subtle rounded-[2rem] border border-dashed border-[#CBE0F7]">
+                                <p className="text-sm text-[#3B4E66]">No submissions to show.</p>
                             </div>
                         )}
                     </div>
                 </div>
 
                 {/* Recent Exams Table-like view */}
-                <div className="lg:col-span-7 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 md:p-8">
+                <div className="lg:col-span-7 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
                     <div className="flex items-center justify-between mb-8">
                          <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
                                 <Clock className="w-5 h-5 text-amber-600" />
                             </div>
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900">Recent Exam History</h3>
-                                <p className="text-xs text-slate-500">Last 5 assessment results</p>
+                                <h3 className="text-lg font-bold text-[#0B1F3A]">Recent Exam History</h3>
+                                <p className="text-xs text-[#3B4E66]">Last 5 assessment results</p>
                             </div>
                         </div>
                     </div>
 
                     <div className="space-y-3">
                         {performanceHistory.slice(-5).reverse().map((h, idx) => (
-                            <div key={idx} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-indigo-100 transition-colors">
+                            <div key={idx} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] hover:border-[#3495E6]/50 transition-colors">
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center shrink-0">
-                                        <span className="text-xs font-black text-indigo-600">{h.percentage}%</span>
+                                    <div className="w-10 h-10 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] flex items-center justify-center shrink-0">
+                                        <span className="text-xs font-black text-[#1F5A96]">{h.percentage}%</span>
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-bold text-slate-800 truncate">{h.examTitle}</p>
-                                        <p className="text-[11px] text-slate-500 truncate font-medium">{h.subject} • {new Date(h.date).toLocaleDateString()}</p>
+                                        <p className="text-sm font-bold text-[#0B1F3A] truncate">{h.examTitle}</p>
+                                        <p className="text-[11px] text-[#3B4E66] truncate font-medium">{h.subject} • {new Date(h.date).toLocaleDateString()}</p>
                                     </div>
                                 </div>
                                 <div className="shrink-0">
                                     <span className={`text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider ${
                                         h.percentage >= 80 ? 'bg-emerald-50 text-emerald-600' :
-                                        h.percentage >= 50 ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-50 text-rose-600'
+                                        h.percentage >= 50 ? 'bg-[#EEF6FF] text-[#1F5A96]' : 'bg-rose-50 text-rose-600'
                                     }`}>
                                         {h.percentage >= 90 ? 'A+' : h.percentage >= 80 ? 'A' : h.percentage >= 70 ? 'B' : 'C'}
                                     </span>
@@ -358,7 +358,7 @@ const StudentAnalytics = () => {
 
                     <button 
                         onClick={() => navigate("/student/exams")}
-                        className="w-full mt-6 py-4 rounded-2xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-900/20"
+                        className="btn-primary-blue w-full mt-6 py-4 rounded-2xl text-sm font-bold"
                     >
                         View Full Exam History
                     </button>

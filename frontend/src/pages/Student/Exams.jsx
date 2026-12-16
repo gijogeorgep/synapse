@@ -536,13 +536,13 @@ const StudentExams = () => {
         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700">
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <p className="text-xs font-semibold text-cyan-600 uppercase tracking-[0.16em] mb-1">
+                    <p className="text-xs font-semibold text-[#1F5A96] uppercase tracking-[0.16em] mb-1">
                         Exams & assessments
                     </p>
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] tracking-tight">
                         Your exams overview
                     </h1>
-                    <p className="mt-2 text-slate-500">
+                    <p className="mt-2 text-[#3B4E66]">
                         See upcoming tests, start available exams, and review your submitted scores.
                     </p>
                 </div>
@@ -550,20 +550,20 @@ const StudentExams = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)] gap-8">
                 {/* Upcoming / Start exams */}
-                <section className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-6 md:p-8 space-y-5">
+                <section className="glass-panel rounded-[2rem] border-[#DCE7F5] p-6 md:p-8 space-y-5">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-                            <Clock className="w-5 h-5 text-cyan-600" />
+                        <h2 className="text-lg font-semibold text-[#0B1F3A] flex items-center gap-2">
+                            <Clock className="w-5 h-5 text-[#1F5A96]" />
                             Upcoming & active exams
                         </h2>
 
                         {/* Tab Switcher */}
-                        <div className="flex items-center p-1 bg-slate-100 rounded-2xl w-fit">
+                        <div className="flex items-center p-1 bg-[#EEF6FF] border border-[#DCE7F5] rounded-2xl w-fit">
                             <button
                                 onClick={() => setActiveTab("all")}
                                 className={`px-4 py-1.5 rounded-xl text-xs font-black transition-all ${activeTab === "all"
-                                    ? 'bg-white text-cyan-600 shadow-sm'
-                                    : 'text-slate-500 hover:text-slate-700'
+                                    ? 'bg-white text-[#1F5A96] shadow-sm'
+                                    : 'text-[#3B4E66] hover:text-[#0B1F3A]'
                                     }`}
                             >
                                 All
@@ -571,8 +571,8 @@ const StudentExams = () => {
                             <button
                                 onClick={() => setActiveTab("subject-wise")}
                                 className={`px-4 py-1.5 rounded-xl text-xs font-black transition-all ${activeTab === "subject-wise"
-                                    ? 'bg-white text-cyan-600 shadow-sm'
-                                    : 'text-slate-500 hover:text-slate-700'
+                                    ? 'bg-white text-[#1F5A96] shadow-sm'
+                                    : 'text-[#3B4E66] hover:text-[#0B1F3A]'
                                     }`}
                             >
                                 Subject-wise
@@ -580,8 +580,8 @@ const StudentExams = () => {
                             <button
                                 onClick={() => setActiveTab("official")}
                                 className={`px-4 py-1.5 rounded-xl text-xs font-black transition-all ${activeTab === "official"
-                                    ? 'bg-white text-cyan-600 shadow-sm'
-                                    : 'text-slate-500 hover:text-slate-700'
+                                    ? 'bg-white text-[#1F5A96] shadow-sm'
+                                    : 'text-[#3B4E66] hover:text-[#0B1F3A]'
                                     }`}
                             >
                                 Official
@@ -591,20 +591,20 @@ const StudentExams = () => {
 
                     <div className="space-y-3">
                         {loading && !activeExam ? (
-                            <div className="text-center py-10 text-slate-400">Loading exams...</div>
+                            <div className="text-center py-10 text-[#3B4E66]">Loading exams...</div>
                         ) : filteredExams.length === 0 ? (
-                            <div className="text-center py-10 text-slate-400">No {activeTab} exams available.</div>
+                            <div className="text-center py-10 text-[#3B4E66]">No {activeTab} exams available.</div>
                         ) : (
                             filteredExams.map((exam) => (
                                 <div
                                     key={exam._id}
-                                    className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl bg-slate-50 hover:bg-cyan-50/70 border border-slate-100 hover:border-cyan-100 transition-colors"
+                                    className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl bg-white/75 hover:bg-[#EEF6FF]/70 border border-[#DCE7F5] hover:border-[#CBE0F7] transition-colors"
                                 >
                                     <div className="space-y-1">
-                                        <p className="text-base font-bold text-slate-900">
+                                        <p className="text-base font-bold text-[#0B1F3A]">
                                             {exam.title}
                                         </p>
-                                        <p className="text-sm text-slate-500">
+                                        <p className="text-sm text-[#3B4E66]">
                                             {exam.subject} • {exam.duration} mins • {new Date(exam.date).toLocaleString()}
                                         </p>
                                     </div>
@@ -616,7 +616,7 @@ const StudentExams = () => {
                                         ) : (
                                             <button
                                                 onClick={() => handleStartExam(exam)}
-                                                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-cyan-600 text-white text-sm font-bold shadow-lg shadow-cyan-600/20 hover:bg-cyan-700 transition-all hover:scale-105"
+                                                className="btn-primary-blue inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold"
                                             >
                                                 <PlayCircle className="w-4 h-4" />
                                                 <span>Start exam</span>
@@ -630,9 +630,9 @@ const StudentExams = () => {
                 </section>
 
                 {/* Submitted exams & marks placeholder */}
-                <section className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-6 md:p-8 space-y-5">
+                <section className="glass-panel rounded-[2rem] border-[#DCE7F5] p-6 md:p-8 space-y-5">
                     <div className="flex items-center justify-between gap-4">
-                        <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                        <h2 className="text-lg font-semibold text-[#0B1F3A] flex items-center gap-2">
                             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                             Submitted exams & results
                         </h2>
@@ -640,9 +640,9 @@ const StudentExams = () => {
 
                     <div className="space-y-3">
                         {loadingResults ? (
-                            <div className="text-center py-10 text-slate-400">Loading results...</div>
+                            <div className="text-center py-10 text-[#3B4E66]">Loading results...</div>
                         ) : completedExams.length === 0 ? (
-                            <div className="text-center py-10 text-slate-400">No results found yet.</div>
+                            <div className="text-center py-10 text-[#3B4E66]">No results found yet.</div>
                         ) : (
                             completedExams.map((result) => {
                                 const calculatedTotal = result.exam?.totalMarks || (result.exam?.totalQuestions * (result.exam?.marksPerQuestion || 1));
@@ -658,13 +658,13 @@ const StudentExams = () => {
                                 return (
                                     <div
                                         key={result._id}
-                                        className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-100 transition-colors"
+                                        className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 hover:bg-[#EEF6FF]/60 border border-[#DCE7F5] hover:border-[#CBE0F7] transition-colors"
                                     >
                                         <div className="space-y-1">
-                                            <p className="text-sm font-bold text-slate-900">
+                                            <p className="text-sm font-bold text-[#0B1F3A]">
                                                 {result.exam?.title || "Exam"}
                                             </p>
-                                            <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider flex items-center gap-2">
+                                            <p className="text-[10px] text-[#3B4E66] font-semibold uppercase tracking-wider flex items-center gap-2">
                                                 <span>{result.exam?.subject || 'General'} • {new Date(result.createdAt).toLocaleDateString()}</span>
                                                 {result.exam?.showAnswerKey === false && (
                                                     <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-bold">
@@ -675,10 +675,10 @@ const StudentExams = () => {
                                         </div>
                                         <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
                                             <div className="text-right">
-                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-widest">
                                                     Score
                                                 </p>
-                                                <p className="text-sm font-black text-slate-900">
+                                                <p className="text-sm font-black text-[#0B1F3A]">
                                                     {result.score}/{result.exam?.totalMarks || (result.exam?.totalQuestions * (result.exam?.marksPerQuestion || 1)) || 0}
                                                 </p>
                                             </div>
@@ -691,9 +691,9 @@ const StudentExams = () => {
                                             ) : (
                                                 <button
                                                     onClick={() => handleOpenAnswerKey(result)}
-                                                    className="px-3.5 py-1.5 bg-cyan-50 text-cyan-700 text-xs font-bold rounded-xl hover:bg-cyan-100 border border-cyan-200 transition-all flex items-center gap-1.5 shadow-sm hover:scale-105"
+                                                    className="px-3.5 py-1.5 bg-[#EEF6FF] text-[#1F5A96] text-xs font-bold rounded-xl hover:bg-[#E1EEFD] border border-[#CBE0F7] transition-all flex items-center gap-1.5 shadow-sm hover:scale-105"
                                                 >
-                                                    <Eye className="w-3.5 h-3.5 text-cyan-600" />
+                                                    <Eye className="w-3.5 h-3.5 text-[#1F5A96]" />
                                                     Answer Key
                                                 </button>
                                             )}
@@ -715,7 +715,7 @@ const StudentExams = () => {
                                                         setRanklistLoading(false);
                                                     }
                                                 }}
-                                                className="px-3.5 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-xl hover:bg-indigo-100 border border-indigo-100 transition-all flex items-center gap-1 hover:scale-105"
+                                                className="px-3.5 py-1.5 bg-[#E1EEFD] text-[#0D356E] text-xs font-bold rounded-xl hover:bg-[#CBE2FF] border border-[#CBE0F7] transition-all flex items-center gap-1 hover:scale-105"
                                             >
                                                 <Trophy className="w-3.5 h-3.5" />
                                                 Ranklist
@@ -1163,14 +1163,14 @@ const StudentExams = () => {
                                     </div>
                                     <h3 className="text-2xl sm:text-3xl font-black text-slate-900">Exam Submitted!</h3>
                                     <p className="text-slate-500 text-sm sm:text-base font-medium">Your exam has been successfully recorded. You can view your final score below.</p>
-                                    <div className="p-6 sm:p-8 rounded-[2rem] bg-slate-50 border-2 border-slate-100 flex flex-col items-center gap-2">
-                                        <span className="text-xs font-black text-slate-400 underline decoration-cyan-500 underline-offset-4 decoration-2">YOUR SCORE</span>
-                                        <span className="text-5xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-600 to-indigo-600">{examResult.score} / {activeExam.totalMarks || (activeExam.totalQuestions * (activeExam.marksPerQuestion || 1)) || (questions.length * (activeExam.marksPerQuestion || 1))}</span>
+                                    <div className="p-6 sm:p-8 rounded-[2rem] bg-[#EEF6FF] border-2 border-[#CBE0F7] flex flex-col items-center gap-2">
+                                        <span className="text-xs font-black text-[#3D6898] underline decoration-[#1F5A96] underline-offset-4 decoration-2">YOUR SCORE</span>
+                                        <span className="text-5xl sm:text-6xl font-black text-logo-gradient">{examResult.score} / {activeExam.totalMarks || (activeExam.totalQuestions * (activeExam.marksPerQuestion || 1)) || (questions.length * (activeExam.marksPerQuestion || 1))}</span>
                                     </div>
 
                                     <button
                                         onClick={() => { setActiveExam(null); setExamResult(null); }}
-                                        className="w-full py-3.5 sm:py-4 rounded-full bg-slate-900 text-white font-black shadow-xl hover:scale-[1.02] transition-all mt-6 sm:mt-8 text-sm sm:text-base"
+                                        className="btn-primary-blue w-full py-3.5 sm:py-4 rounded-full font-black mt-6 sm:mt-8 text-sm sm:text-base"
                                     >
                                         Close Portal
                                     </button>
@@ -1195,7 +1195,7 @@ const StudentExams = () => {
 
                                                     <button
                                                         onClick={() => document.getElementById("question-palette-section")?.scrollIntoView({ behavior: 'smooth' })}
-                                                        className="lg:hidden text-xs font-bold text-cyan-600 hover:underline flex items-center gap-1 bg-cyan-50 px-2.5 py-1 rounded-lg"
+                                                        className="lg:hidden text-xs font-bold text-[#1F5A96] hover:underline flex items-center gap-1 bg-[#EEF6FF] border border-[#CBE0F7] px-2.5 py-1 rounded-lg"
                                                     >
                                                         <Grid className="w-3.5 h-3.5" />
                                                         <span>Palette Below ↓</span>
@@ -1222,20 +1222,20 @@ const StudentExams = () => {
                                                             key={oIdx}
                                                             onClick={() => handleAnswerSelect(questions[currentQuestionIndex]._id, oIdx)}
                                                             className={`p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border-2 text-left transition-all group ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
-                                                                ? 'bg-cyan-50 border-cyan-500 shadow-sm'
-                                                                : 'bg-white border-slate-100 hover:border-cyan-200 shadow-sm'
+                                                                ? 'bg-[#EEF6FF] border-[#1F5A96] shadow-sm'
+                                                                : 'bg-white border-[#DCE7F5] hover:border-[#3495E6]/60 shadow-sm'
                                                                 }`}
                                                         >
                                                             <div className="flex items-center gap-3 sm:gap-4">
                                                                 <span className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-xs sm:text-base shrink-0 transition-all ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
-                                                                    ? 'bg-cyan-600 text-white shadow-md'
-                                                                    : 'bg-slate-50 text-slate-400 group-hover:bg-cyan-50 group-hover:text-cyan-600'
+                                                                    ? 'bg-[#1F5A96] text-white shadow-md'
+                                                                    : 'bg-[#F5F9FF] text-[#3D6898] group-hover:bg-[#EEF6FF] group-hover:text-[#1F5A96]'
                                                                     }`}>
                                                                     {String.fromCharCode(65 + oIdx)}
                                                                 </span>
                                                                 <span className={`font-semibold text-xs sm:text-base break-words flex-1 ${selectedAnswers[questions[currentQuestionIndex]._id] === oIdx
-                                                                    ? 'text-cyan-900 font-bold'
-                                                                    : 'text-slate-700'
+                                                                    ? 'text-[#0B1F3A] font-bold'
+                                                                    : 'text-[#3B4E66]'
                                                                     }`}>
                                                                     <FormattedText text={option} />
                                                                 </span>
@@ -1285,7 +1285,7 @@ const StudentExams = () => {
                                                             setCurrentQuestionIndex(idx);
                                                         }}
                                                         title={cfg.label}
-                                                        className={`relative w-9 h-9 sm:w-10 sm:h-10 ${shapeClass} border-2 font-black text-xs flex items-center justify-center transition-all ${cfg.buttonClass} ${isCurrent ? 'ring-2 ring-cyan-500 ring-offset-2 scale-105' : ''}`}
+                                                        className={`relative w-9 h-9 sm:w-10 sm:h-10 ${shapeClass} border-2 font-black text-xs flex items-center justify-center transition-all ${cfg.buttonClass} ${isCurrent ? 'ring-2 ring-[#1F5A96] ring-offset-2 scale-105' : ''}`}
                                                     >
                                                         {idx + 1}
                                                         {status === "answeredMarkedForReview" && (
@@ -1394,7 +1394,7 @@ const StudentExams = () => {
 
                                             <button
                                                 onClick={goToNextQuestion}
-                                                className="flex items-center justify-center gap-1 h-9 sm:h-12 px-3 sm:px-8 rounded-full bg-slate-900 text-white font-black hover:bg-cyan-600 transition-all shadow-md text-xs sm:text-sm"
+                                                className="btn-primary-blue flex items-center justify-center gap-1 h-9 sm:h-12 px-3 sm:px-8 rounded-full font-black text-xs sm:text-sm"
                                             >
                                                 <span>Next</span>
                                                 <span className="hidden sm:inline"> Question</span>
@@ -1441,12 +1441,12 @@ const StudentExams = () => {
                     <div className="bg-white w-full max-w-2xl h-[95dvh] sm:h-auto sm:max-h-[90vh] rounded-2xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
                         <div className="p-4 sm:p-8 space-y-4 sm:space-y-8 flex-1 flex flex-col overflow-hidden">
                             <div className="flex items-center gap-3 sm:gap-6 shrink-0">
-                                <div className="p-2.5 sm:p-4 bg-cyan-600 text-white rounded-xl sm:rounded-[1.5rem] shadow-xl shadow-cyan-100 shrink-0">
+                                <div className="p-2.5 sm:p-4 bg-gradient-to-br from-[#0D356E] via-[#1F5A96] to-[#3495E6] text-white rounded-xl sm:rounded-[1.5rem] shadow-xl shadow-[#1F5A96]/25 shrink-0">
                                     <Shield className="w-6 h-6 sm:w-8 sm:h-8" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <h2 className="text-lg sm:text-2xl font-black text-slate-900 truncate">Exam Guidelines</h2>
-                                    <p className="text-slate-500 text-xs sm:text-base font-medium truncate">Please read carefully.</p>
+                                    <h2 className="text-lg sm:text-2xl font-black text-[#0B1F3A] truncate">Exam Guidelines</h2>
+                                    <p className="text-[#3B4E66] text-xs sm:text-base font-medium truncate">Please read carefully.</p>
                                 </div>
                             </div>
 
@@ -1581,13 +1581,13 @@ const StudentExams = () => {
                                         setIsInstructionsOpen(false);
                                         setPendingExam(null);
                                     }}
-                                    className="flex-1 py-3 sm:py-4 px-4 sm:px-6 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-all text-xs sm:text-base"
+                                    className="flex-1 py-3 sm:py-4 px-4 sm:px-6 rounded-full bg-[#EEF6FF] text-[#1F5A96] font-bold hover:bg-[#E1EEFD] transition-all text-xs sm:text-base"
                                 >
                                     Go Back
                                 </button>
                                 <button
                                     onClick={confirmStartExam}
-                                    className="flex-[2] py-3 sm:py-4 px-4 sm:px-6 rounded-full bg-slate-900 text-white font-black shadow-xl shadow-slate-200 hover:scale-[1.02] active:scale-95 transition-all text-xs sm:text-base"
+                                    className="btn-primary-blue flex-[2] py-3 sm:py-4 px-4 sm:px-6 rounded-full font-black text-xs sm:text-base"
                                 >
                                     I Agree & Start Exam
                                 </button>

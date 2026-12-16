@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X, LogIn, LogOut, Layout, ChevronDown, Bell, Download } from "lucide-react";
 
 import AuthModal from "../Shared/AuthModal";
@@ -111,7 +112,7 @@ const Navbar = () => {
                         <img
                             src="/synapse_logo_xmas.png"
                             alt="Synapse Logo"
-                            className="h-11 md:h-14 w-auto object-contain"
+                            className="h-9 md:h-12 w-auto object-contain"
                         />
 
                     </Link>
@@ -304,79 +305,89 @@ const Navbar = () => {
                 </div>
 
                 {/* Mobile Navigation */}
-                <div className={`fixed inset-0 z-40 md:hidden ${isOpen ? "" : "pointer-events-none"}`}>
-                    <button
-                        aria-label="Close mobile menu"
-                        className={`absolute inset-0 bg-slate-950/30 backdrop-blur-[2px] transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0"}`}
-                        onClick={() => setIsOpen(false)}
-                    />
-                    <nav
-                        className={`absolute left-0 top-0 flex h-screen w-[86vw] max-w-sm flex-col overflow-y-auto border-r border-white/35 bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(255,255,255,0.28))] px-5 pb-8 pt-6 shadow-[18px_0_60px_rgba(15,23,42,0.22)] backdrop-blur-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
-                    >
-                        <div className="mb-6 flex items-center justify-between">
-                            <div className="rounded-full border border-white/40 bg-white/18 px-4 py-2 text-xs font-bold uppercase tracking-[0.32em] text-cyan-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]">
-                                Menu
-                            </div>
-                            <button
-                                className="rounded-full border border-white/35 bg-white/18 p-2.5 text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition-all duration-300 hover:bg-white/28 hover:text-cyan-800"
+                <AnimatePresence>
+                    {isOpen && (
+                        <div className="fixed inset-0 z-40 md:hidden">
+                            <motion.button
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.28 }}
+                                aria-label="Close mobile menu"
+                                className="absolute inset-0 bg-[#0B1F3A]/35 backdrop-blur-sm"
                                 onClick={() => setIsOpen(false)}
+                            />
+                            <motion.nav
+                                initial={{ clipPath: "circle(0% at 90% 36px)", opacity: 0.75, scale: 0.96 }}
+                                animate={{ clipPath: "circle(155% at 90% 36px)", opacity: 1, scale: 1 }}
+                                exit={{ clipPath: "circle(0% at 90% 36px)", opacity: 0, scale: 0.96 }}
+                                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                className="fixed top-3 bottom-3 left-3 right-3 sm:right-auto sm:w-[86vw] sm:max-w-sm flex flex-col overflow-y-auto rounded-[2rem] border border-white/85 bg-white/88 px-5 pb-7 pt-5 shadow-[0_24px_60px_-15px_rgba(11,31,58,0.28)] backdrop-blur-2xl"
                             >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
+                                <div className="mb-6 flex items-center justify-between">
+                                    <div className="rounded-full border border-[#CBE0F7] bg-[#EEF6FF] px-4 py-2 text-xs font-bold uppercase tracking-[0.28em] text-[#1F5A96]">
+                                        Menu
+                                    </div>
+                                    <button
+                                        className="rounded-full border border-[#CBE0F7] bg-white/80 p-2.5 text-[#3B4E66] shadow-sm transition-all duration-300 hover:bg-[#EEF6FF] hover:text-[#1F5A96]"
+                                        onClick={() => setIsOpen(false)}
+                                    >
+                                        <X className="h-5 w-5" />
+                                    </button>
+                                </div>
 
-
-
-
-                        {!isDashboard && navItems.map((item) => (
-                            item.isDropdown ? (
-                                <div key={item.name} className="mb-3 space-y-2">
-                                    <span className="block rounded-2xl border border-white/25 bg-white/14 px-3 py-2.5 text-sm font-semibold text-slate-700">
-                                        {item.name}
-                                    </span>
-                                    <div className="ml-3 space-y-2 border-l-2 border-cyan-200/40 pl-4">
-                                        {item.children.map((child) => (
+                                {!isDashboard && navItems.map((item, idx) => (
+                                    <motion.div
+                                        key={item.name}
+                                        initial={{ opacity: 0, x: -14 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ delay: 0.1 + idx * 0.04, duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                    >
+                                        {item.isDropdown ? (
+                                            <div className="mb-3 space-y-2">
+                                                <span className="block rounded-2xl border border-[#DCE7F5] bg-white/60 px-3 py-2.5 text-sm font-semibold text-[#0B1F3A]">
+                                                    {item.name}
+                                                </span>
+                                                <div className="ml-3 space-y-2 border-l-2 border-[#CBE0F7] pl-4">
+                                                    {item.children.map((child) => (
+                                                        <a
+                                                            key={child.name}
+                                                            href="/"
+                                                            onClick={(e) => {
+                                                                e.preventDefault();
+                                                                setIsOpen(false);
+                                                                scrollToHomeSection(child.sectionId, navigate, location.pathname);
+                                                            }}
+                                                            className="block rounded-2xl px-3 py-2.5 text-sm font-medium text-[#3B4E66] transition-all duration-200 hover:bg-[#EEF6FF] hover:text-[#1F5A96]"
+                                                        >
+                                                            {child.name}
+                                                        </a>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ) : item.sectionId ? (
                                             <a
-                                                key={child.name}
                                                 href="/"
                                                 onClick={(e) => {
                                                     e.preventDefault();
                                                     setIsOpen(false);
-                                                    scrollToHomeSection(child.sectionId, navigate, location.pathname);
+                                                    scrollToHomeSection(item.sectionId, navigate, location.pathname);
                                                 }}
-                                                className="block rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-white/34 hover:text-cyan-800"
+                                                className="mb-2 block rounded-2xl border border-transparent px-4 py-3 text-sm font-semibold text-[#0B1F3A] transition-all duration-200 hover:border-[#CBE0F7] hover:bg-[#EEF6FF] hover:text-[#1F5A96]"
                                             >
-                                                {child.name}
+                                                {item.name}
                                             </a>
-                                        ))}
-                                    </div>
-                                </div>
-                            ) : (
-                                item.sectionId ? (
-                                    <a
-                                        key={item.name}
-                                        href="/"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            setIsOpen(false);
-                                            scrollToHomeSection(item.sectionId, navigate, location.pathname);
-                                        }}
-                                        className="mb-3 block rounded-2xl border border-transparent px-3 py-2.5 text-sm font-semibold text-slate-700 transition-all duration-200 hover:border-white/30 hover:bg-white/26 hover:text-cyan-800"
-                                    >
-                                        {item.name}
-                                    </a>
-                                ) : (
-                                    <Link
-                                        key={item.name}
-                                        to={item.href}
-                                        onClick={() => setIsOpen(false)}
-                                        className="mb-3 block rounded-2xl border border-transparent px-3 py-2.5 text-sm font-semibold text-slate-700 transition-all duration-200 hover:border-white/30 hover:bg-white/26 hover:text-cyan-800"
-                                    >
-                                        {item.name}
-                                    </Link>
-                                )
-                            )
-                        ))}
+                                        ) : (
+                                            <Link
+                                                to={item.href}
+                                                onClick={() => setIsOpen(false)}
+                                                className="mb-2 block rounded-2xl border border-transparent px-4 py-3 text-sm font-semibold text-[#0B1F3A] transition-all duration-200 hover:border-[#CBE0F7] hover:bg-[#EEF6FF] hover:text-[#1F5A96]"
+                                            >
+                                                {item.name}
+                                            </Link>
+                                        )}
+                                    </motion.div>
+                                ))}
 
                         <div className="mt-auto space-y-3 border-t border-white/35 pt-5">
                             {user && isAdminUser && isDashboard ? (
@@ -493,8 +504,10 @@ const Navbar = () => {
                                 </>
                             )}
                         </div>
-                    </nav>
+                    </motion.nav>
                 </div>
+                    )}
+                </AnimatePresence>
 
             </header>
 

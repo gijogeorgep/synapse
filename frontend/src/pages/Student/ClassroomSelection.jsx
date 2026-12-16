@@ -93,7 +93,7 @@ const ClassroomSelection = () => {
                     contact: user?.phoneNumber
                 },
                 theme: {
-                    color: "#06b6d4"
+                    color: "#1F5A96"
                 },
                 modal: {
                     ondismiss: function () {
@@ -124,23 +124,24 @@ const ClassroomSelection = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50">
-                <Loader2 className="w-10 h-10 text-cyan-600 animate-spin" />
+            <div className="min-h-screen flex items-center justify-center home-mesh-bg">
+                <Loader2 className="w-10 h-10 text-[#1F5A96] animate-spin" />
             </div>
         );
     }
 
     return (
+        <div className="min-h-screen home-mesh-bg">
         <div className="max-w-6xl mx-auto px-4 py-16">
             <div className="text-center mb-16">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-50 text-cyan-700 text-xs font-bold uppercase tracking-wider mb-4">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-subtle border-[#CBE0F7] text-[#1F5A96] text-xs font-bold uppercase tracking-wider mb-4">
                     <GraduationCap className="w-4 h-4" />
                     <span>Step 2: Choose Your Batch</span>
                 </div>
-                <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-4">
-                    Select Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-indigo-600">Classroom</span>
+                <h1 className="text-4xl md:text-5xl font-black text-[#0B1F3A] mb-4">
+                    Select Your <span className="text-logo-gradient">Classroom</span>
                 </h1>
-                <p className="text-slate-500 text-lg max-w-2xl mx-auto">
+                <p className="text-[#3B4E66] text-lg max-w-2xl mx-auto">
                     Choose the program that fits your goals. Get access to comprehensive study materials and MCQ tests instantly after enrollment.
                 </p>
             </div>
@@ -155,14 +156,14 @@ const ClassroomSelection = () => {
                 {classrooms.map((cls) => (
                     <div
                         key={cls._id}
-                        className="group relative bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 p-8 hover:border-cyan-200 transition-all duration-500 hover:-translate-y-2 overflow-hidden"
+                        className="group relative glass-panel rounded-[2.5rem] border-[#DCE7F5] p-8 hover:border-[#3495E6]/50 transition-all duration-500 hover:-translate-y-2 overflow-hidden"
                     >
                         {/* Decorative Background */}
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-cyan-50 to-transparent -mr-16 -mt-16 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#CBE2FF]/50 to-transparent -mr-16 -mt-16 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
 
                         <div className="relative z-10">
-                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-sm border ${cls.programType === 'E-Zone' ? 'bg-indigo-50 border-indigo-100 text-indigo-600' :
-                                cls.programType === 'PrimeOne' ? 'bg-cyan-50 border-cyan-100 text-cyan-600' :
+                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-sm border ${cls.programType === 'E-Zone' ? 'bg-[#E1EEFD] border-[#CBE0F7] text-[#0D356E]' :
+                                cls.programType === 'PrimeOne' ? 'bg-[#EEF6FF] border-[#CBE0F7] text-[#1F5A96]' :
                                     cls.programType === 'Cluster' ? 'bg-rose-50 border-rose-100 text-rose-600' :
                                         'bg-emerald-50 border-emerald-100 text-emerald-600'
                                 }`}>
@@ -170,14 +171,14 @@ const ClassroomSelection = () => {
                             </div>
 
                             <div className="flex items-center gap-2 mb-2">
-                                <span className="px-2 py-0.5 bg-slate-100 text-[10px] font-black text-slate-600 rounded uppercase tracking-tighter border border-slate-200">
+                                <span className="px-2 py-0.5 bg-[#EEF6FF] text-[10px] font-black text-[#1F5A96] rounded uppercase tracking-tighter border border-[#CBE0F7]">
                                     {cls.programType}
                                 </span>
                             </div>
 
-                            <h3 className="text-2xl font-bold text-slate-900 mb-2">{cls.name}</h3>
-                            <div className="flex items-center gap-2 text-slate-500 text-sm mb-6">
-                                <span className="font-semibold text-cyan-600">
+                            <h3 className="text-2xl font-bold text-[#0B1F3A] mb-2">{cls.name}</h3>
+                            <div className="flex items-center gap-2 text-[#3B4E66] text-sm mb-6">
+                                <span className="font-semibold text-[#1F5A96]">
                                     {cls.programType === 'E-Zone' ? (cls.subjects?.[0] || 'Entrance') : `Class ${cls.className}`}
                                 </span>
                                 <span>•</span>
@@ -185,7 +186,7 @@ const ClassroomSelection = () => {
                             </div>
 
                             <div className="space-y-4 mb-8">
-                                <div className="flex items-center gap-3 text-slate-600">
+                                <div className="flex items-center gap-3 text-[#3B4E66]">
                                     <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                                     <span className="text-sm">
                                         {cls.programType === 'E-Zone'
@@ -193,20 +194,20 @@ const ClassroomSelection = () => {
                                             : 'Real exam pattern'}
                                     </span>
                                 </div>
-                                <div className="flex items-center gap-3 text-slate-600">
+                                <div className="flex items-center gap-3 text-[#3B4E66]">
                                     <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                                     <span className="text-sm">instant perfomance analysis</span>
                                 </div>
-                                <div className="flex items-center gap-3 text-slate-600">
+                                <div className="flex items-center gap-3 text-[#3B4E66]">
                                     <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                                     <span className="text-sm">All india Ranking </span>
                                 </div>
                             </div>
 
-                            <div className="pt-6 border-t border-slate-50 flex items-center justify-between mb-8">
+                            <div className="pt-6 border-t border-[#DCE7F5] flex items-center justify-between mb-8">
                                 <div>
-                                    <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Course Price</p>
-                                    <p className="text-3xl font-black text-slate-900">₹{cls.price}</p>
+                                    <p className="text-[#3D6898] text-xs font-bold uppercase tracking-wider">Course Price</p>
+                                    <p className="text-3xl font-black text-[#0B1F3A]">₹{cls.price}</p>
                                 </div>
                             </div>
 
@@ -215,7 +216,7 @@ const ClassroomSelection = () => {
                                 disabled={enrolling !== null}
                                 className={`w-full py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all active:scale-95 ${enrolling === cls._id
                                     ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                                    : 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-slate-900/20'
+                                    : 'btn-primary-blue'
                                     }`}
                             >
                                 {enrolling === cls._id ? (
@@ -236,11 +237,12 @@ const ClassroomSelection = () => {
             <div className="mt-12 text-center">
                 <button
                     onClick={logout}
-                    className="text-slate-400 hover:text-slate-600 font-medium transition-colors"
+                    className="text-[#3D6898] hover:text-[#0B1F3A] font-medium transition-colors"
                 >
                     Back to Login
                 </button>
             </div>
+        </div>
         </div>
     );
 };

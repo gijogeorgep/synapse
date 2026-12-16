@@ -169,30 +169,30 @@ const TeacherSettings = () => {
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl mx-auto p-4 md:p-8">
             <header>
-                <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h1 className="text-3xl font-extrabold text-[#0B1F3A] tracking-tight">
                     Teacher Settings
                 </h1>
-                <p className="mt-2 text-slate-500">
+                <p className="mt-2 text-[#3B4E66]">
                     Manage your profile, account security, and portal preferences.
                 </p>
             </header>
 
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)] gap-8">
                 {/* Profile & avatar */}
-                <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+                <section className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
                     <div className="flex items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-lg font-semibold text-slate-900">
+                            <h2 className="text-lg font-semibold text-[#0B1F3A]">
                                 Personal Information
                             </h2>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-[#3B4E66]">
                                 Update your public profile details.
                             </p>
                         </div>
                         {!isEditingProfile && (
                             <button
                                 onClick={() => setIsEditingProfile(true)}
-                                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200 transition-all flex items-center gap-2"
+                                className="px-4 py-2 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all flex items-center gap-2"
                             >
                                 <User className="w-4 h-4" />
                                 Edit Profile
@@ -200,9 +200,9 @@ const TeacherSettings = () => {
                         )}
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-8 items-center sm:items-start border-t border-slate-50 pt-6">
+                    <div className="flex flex-col sm:flex-row gap-8 items-center sm:items-start border-t border-[#DCE7F5] pt-6">
                         <div className="relative group">
-                            <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white text-4xl font-bold overflow-hidden shadow-lg border-4 border-white">
+                            <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-[#0D356E] via-[#1F5A96] to-[#3495E6] flex items-center justify-center text-white text-4xl font-bold overflow-hidden shadow-lg border-4 border-white">
                                 {avatarPreview ? (
                                     <img
                                         src={avatarPreview}
@@ -219,8 +219,8 @@ const TeacherSettings = () => {
                                     </div>
                                 )}
                             </div>
-                            <label className="absolute -bottom-2 -right-2 inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white border border-slate-200 shadow-md cursor-pointer hover:bg-slate-50 transition-all hover:scale-110 active:scale-95 group-hover:border-cyan-200">
-                                <Camera className="w-5 h-5 text-cyan-600" />
+                            <label className="absolute -bottom-2 -right-2 inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white border border-[#CBE0F7] shadow-md cursor-pointer hover:bg-[#EEF6FF] transition-all hover:scale-110 active:scale-95 group-hover:border-[#1F5A96]">
+                                <Camera className="w-5 h-5 text-[#1F5A96]" />
                                 <input
                                     type="file"
                                     accept="image/*"
@@ -313,14 +313,14 @@ const TeacherSettings = () => {
                                     <button
                                         type="button"
                                         onClick={() => setIsEditingProfile(false)}
-                                        className="px-6 py-3 rounded-2xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200 transition-all"
+                                        className="px-6 py-3 rounded-2xl bg-[#EEF6FF] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={saving}
-                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-cyan-600 text-white text-sm font-bold shadow-lg shadow-cyan-600/20 hover:bg-cyan-700 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="btn-primary-blue inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {saving ? (
                                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -336,21 +336,21 @@ const TeacherSettings = () => {
                 </section>
 
                 {/* Password */}
-                <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+                <section className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
                     <div>
                         <div className="flex items-center justify-between gap-4">
                             <div>
-                                <h2 className="text-lg font-semibold text-slate-900">
+                                <h2 className="text-lg font-semibold text-[#0B1F3A]">
                                     Security Settings
                                 </h2>
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-[#3B4E66]">
                                     Update your password regularly.
                                 </p>
                             </div>
                             {!isEditingPassword && (
                                 <button
                                     onClick={() => setIsEditingPassword(true)}
-                                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200 transition-all flex items-center gap-2"
+                                    className="px-4 py-2 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all flex items-center gap-2"
                                 >
                                     <Lock className="w-4 h-4" />
                                     Change Password
@@ -359,7 +359,7 @@ const TeacherSettings = () => {
                         </div>
                     </div>
 
-                    <form onSubmit={handleChangePassword} className="space-y-5 border-t border-slate-50 pt-6">
+                    <form onSubmit={handleChangePassword} className="space-y-5 border-t border-[#DCE7F5] pt-6">
                         <div className="space-y-1.5">
                             <label className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">
                                 Current Password
@@ -447,14 +447,14 @@ const TeacherSettings = () => {
                                 <button
                                     type="button"
                                     onClick={() => setIsEditingPassword(false)}
-                                    className="flex-1 px-6 py-3 rounded-2xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200 transition-all"
+                                    className="flex-1 px-6 py-3 rounded-2xl bg-[#EEF6FF] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={updatingPassword}
-                                    className="flex-[2] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-lg shadow-slate-900/20 hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="btn-primary-blue flex-[2] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {updatingPassword ? (
                                         <Loader2 className="w-4 h-4 animate-spin" />

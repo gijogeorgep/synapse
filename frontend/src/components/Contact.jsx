@@ -2,11 +2,13 @@ import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send, Instagram, Facebook, Linkedin, MessageCircle } from "lucide-react";
 import { submitContactForm } from "../api/services";
 import useGsapReveal from "../hooks/useGsapReveal";
+import CustomSelect from "./Shared/CustomSelect";
 
 const Contact = () => {
   const scopeRef = useGsapReveal();
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
+  const [program, setProgram] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,6 +27,7 @@ const Contact = () => {
 
       setStatus("success");
       form.reset();
+      setProgram("");
       setTimeout(() => setStatus(""), 4000);
     } catch (error) {
       console.error(error);
@@ -123,16 +126,19 @@ const Contact = () => {
 
                   <div className="space-y-2.5">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Program of interest</label>
-                    <select
-                      name="program"
-                      className="w-full bg-slate-50/50 border border-slate-200 rounded-2xl px-6 py-4.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500/50 transition-all font-medium appearance-none cursor-pointer"
-                    >
-                      <option value="">Select a Program</option>
-                      <option value="prime-one">PRIME ONE (1-on-1 Tuition)</option>
-                      <option value="cluster">CLUSTER (Batch Intensive)</option>
-                      <option value="plan-b">PLAN B (Revision Program)</option>
-                      <option value="deep-roots">DEEP ROOTS (Bridge Course)</option>
-                    </select>
+                    <input type="hidden" name="program" value={program} />
+                    <CustomSelect
+                      value={program}
+                      onChange={setProgram}
+                      placeholder="Select a Program"
+                      options={[
+                        { value: "prime-one", label: "PRIME ONE (1-on-1 Tuition)" },
+                        { value: "cluster", label: "CLUSTER (Batch Intensive)" },
+                        { value: "plan-b", label: "PLAN B (Revision Program)" },
+                        { value: "deep-roots", label: "DEEP ROOTS (Bridge Course)" },
+                      ]}
+                      buttonClassName="px-6 py-4.5 rounded-2xl font-medium"
+                    />
                   </div>
 
                   <div className="space-y-2.5">

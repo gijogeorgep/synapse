@@ -94,14 +94,14 @@ const TeacherDashboard = () => {
         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700">
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <div className="flex items-center space-x-2 text-cyan-600 font-bold tracking-wide uppercase text-xs mb-2">
+                    <div className="flex items-center space-x-2 text-[#1F5A96] font-bold tracking-wide uppercase text-xs mb-2">
                         <GraduationCap className="w-4 h-4" />
                         <span>Teacher Portal</span>
                     </div>
-                    <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">
-                        Welcome, <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-indigo-600">{user?.name?.split(" ")[0] || "Teacher"}</span>!
+                    <h1 className="text-4xl font-extrabold text-[#0B1F3A] tracking-tight">
+                        Welcome, <span className="text-logo-gradient">{user?.name?.split(" ")[0] || "Teacher"}</span>!
                     </h1>
-                    <p className="text-slate-500 mt-2 text-lg">
+                    <p className="text-[#3B4E66] mt-2 text-lg">
                         Manage your classrooms, post live links, upload materials, and review student
                         work.
                     </p>
@@ -111,14 +111,14 @@ const TeacherDashboard = () => {
                     <button
                         type="button"
                         onClick={() => navigate("/teacher/classrooms")}
-                        className="px-5 py-3 rounded-full bg-cyan-600 text-white text-sm font-semibold shadow-sm hover:bg-cyan-700 transition-colors"
+                        className="btn-primary-blue px-5 py-3 rounded-full text-sm font-semibold"
                     >
                         My classrooms
                     </button>
                     <button
                         type="button"
                         onClick={() => navigate("/teacher/exams")}
-                        className="px-5 py-3 rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-semibold shadow-sm hover:bg-slate-50 transition-colors"
+                        className="glass-panel px-5 py-3 rounded-full border-[#CBE0F7] text-[#0B1F3A] text-sm font-semibold hover:bg-white transition-colors"
                     >
                         Manage exams
                     </button>
@@ -128,8 +128,8 @@ const TeacherDashboard = () => {
             {/* Stats */}
             {loadingStats ? (
                 <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-cyan-600" />
-                    <span className="ml-3 text-slate-500 text-sm font-medium">Loading dashboard data...</span>
+                    <Loader2 className="w-8 h-8 animate-spin text-[#1F5A96]" />
+                    <span className="ml-3 text-[#3B4E66] text-sm font-medium">Loading dashboard data...</span>
                 </div>
             ) : (
                 <>
@@ -139,20 +139,20 @@ const TeacherDashboard = () => {
                                 label: "My classes",
                                 value: String(stats?.totalClassrooms ?? classrooms.length),
                                 icon: GraduationCap,
-                                tone: "bg-cyan-50 text-cyan-700 border-cyan-100",
+                                tone: "bg-[#EEF6FF] text-[#1F5A96] border-[#CBE0F7]",
                             },
                             {
                                 label: "Total students",
                                 value: String(totalStudents),
                                 icon: Users,
-                                tone: "bg-indigo-50 text-indigo-700 border-indigo-100",
+                                tone: "bg-[#E1EEFD] text-[#0D356E] border-[#CBE0F7]",
                             },
                             {
                                 label: "Hours Taught",
                                 value: `${totalHours} Hrs`,
                                 sub: `${totalLessons} classes logged`,
                                 icon: Clock,
-                                tone: "bg-violet-50 text-violet-700 border-violet-100",
+                                tone: "bg-[#DCEEFF] text-[#1F5A96] border-[#CBE0F7]",
                             },
                             {
                                 label: "Pending submissions",
@@ -172,13 +172,13 @@ const TeacherDashboard = () => {
                         ].map((stat) => (
                             <div
                                 key={stat.label}
-                                className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex items-center justify-between gap-4"
+                                className="glass-panel rounded-3xl border-[#DCE7F5] p-6 flex items-center justify-between gap-4"
                             >
                                 <div>
-                                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                                    <p className="text-xs font-semibold text-[#3D6898] uppercase tracking-wide">
                                         {stat.label}
                                     </p>
-                                    <p className="mt-2 text-3xl font-extrabold text-slate-900">
+                                    <p className="mt-2 text-3xl font-extrabold text-[#0B1F3A]">
                                         {stat.value}
                                     </p>
                                     {stat.sub && (
@@ -197,19 +197,19 @@ const TeacherDashboard = () => {
                     {/* Analytics Section */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Classroom Performance Breakdown */}
-                        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
+                        <div className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8">
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-                                    <BarChart3 className="w-5 h-5 text-indigo-600" />
+                                <div className="w-10 h-10 rounded-2xl bg-[#E1EEFD] border border-[#CBE0F7] flex items-center justify-center">
+                                    <BarChart3 className="w-5 h-5 text-[#0D356E]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-bold text-slate-900">Classroom Performance</h3>
-                                    <p className="text-xs text-slate-500">Average student scores per classroom</p>
+                                    <h3 className="text-base font-bold text-[#0B1F3A]">Classroom Performance</h3>
+                                    <p className="text-xs text-[#3B4E66]">Average student scores per classroom</p>
                                 </div>
                             </div>
                             {classroomBreakdown.length === 0 ? (
-                                <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                                    <p className="text-sm text-slate-400">No classroom data yet.</p>
+                                <div className="text-center py-10 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                    <p className="text-sm text-[#3B4E66]">No classroom data yet.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -217,8 +217,8 @@ const TeacherDashboard = () => {
                                         <div key={cls._id} className="space-y-2">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2 min-w-0">
-                                                    <span className="text-sm font-semibold text-slate-800 truncate">{cls.name}</span>
-                                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">
+                                                    <span className="text-sm font-semibold text-[#0B1F3A] truncate">{cls.name}</span>
+                                                    <span className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider shrink-0">
                                                         {cls.studentCount} students
                                                     </span>
                                                 </div>
@@ -228,20 +228,20 @@ const TeacherDashboard = () => {
                                                             {cls.pendingCount} pending
                                                         </span>
                                                     )}
-                                                    <span className="text-sm font-extrabold text-slate-900">{cls.avgPerformance}%</span>
+                                                    <span className="text-sm font-extrabold text-[#0B1F3A]">{cls.avgPerformance}%</span>
                                                 </div>
                                             </div>
-                                            <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                            <div className="w-full bg-[#DCE7F5] rounded-full h-2.5 overflow-hidden">
                                                 <div
                                                     className={`h-full rounded-full transition-all duration-700 ${
                                                         cls.avgPerformance >= 70 ? "bg-emerald-500" :
                                                         cls.avgPerformance >= 40 ? "bg-amber-500" :
-                                                        cls.avgPerformance > 0 ? "bg-rose-500" : "bg-slate-200"
+                                                        cls.avgPerformance > 0 ? "bg-rose-500" : "bg-[#CBE0F7]"
                                                     }`}
                                                     style={{ width: `${Math.max(cls.avgPerformance, 2)}%` }}
                                                 />
                                             </div>
-                                            <div className="flex gap-3 text-[10px] font-semibold text-slate-400">
+                                            <div className="flex gap-3 text-[10px] font-semibold text-[#3D6898]">
                                                 <span>{cls.examCount} exams</span>
                                                 <span>•</span>
                                                 <span>{cls.assignmentCount} assignments</span>
@@ -253,19 +253,19 @@ const TeacherDashboard = () => {
                         </div>
 
                         {/* Subject Performance */}
-                        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
+                        <div className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8">
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="w-10 h-10 rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center">
-                                    <TrendingUp className="w-5 h-5 text-cyan-600" />
+                                <div className="w-10 h-10 rounded-2xl bg-[#EEF6FF] border border-[#CBE0F7] flex items-center justify-center">
+                                    <TrendingUp className="w-5 h-5 text-[#1F5A96]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-bold text-slate-900">Subject Performance</h3>
-                                    <p className="text-xs text-slate-500">Average scores by subject across all exams</p>
+                                    <h3 className="text-base font-bold text-[#0B1F3A]">Subject Performance</h3>
+                                    <p className="text-xs text-[#3B4E66]">Average scores by subject across all exams</p>
                                 </div>
                             </div>
                             {subjectPerformance.length === 0 ? (
-                                <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                                    <p className="text-sm text-slate-400">No exam results yet.</p>
+                                <div className="text-center py-10 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                    <p className="text-sm text-[#3B4E66]">No exam results yet.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -276,7 +276,7 @@ const TeacherDashboard = () => {
                                         return (
                                             <div key={sub.subject} className={`p-4 rounded-2xl border ${bgClass}`}>
                                                 <div className="flex items-center justify-between mb-2">
-                                                    <span className="text-sm font-bold text-slate-800">{sub.subject}</span>
+                                                    <span className="text-sm font-bold text-[#0B1F3A]">{sub.subject}</span>
                                                     <span className={`text-lg font-extrabold ${textClass}`}>{sub.average}%</span>
                                                 </div>
                                                 <div className="w-full bg-white rounded-full h-2 overflow-hidden">
@@ -285,7 +285,7 @@ const TeacherDashboard = () => {
                                                         style={{ width: `${sub.average}%` }}
                                                     />
                                                 </div>
-                                                <p className="text-[10px] font-semibold text-slate-400 mt-2">{sub.examsTaken} exams taken by students</p>
+                                                <p className="text-[10px] font-semibold text-[#3B4E66] mt-2">{sub.examsTaken} exams taken by students</p>
                                             </div>
                                         );
                                     })}
@@ -294,47 +294,47 @@ const TeacherDashboard = () => {
 
                             {/* Quick stats row */}
                             <div className="mt-6 grid grid-cols-2 gap-3">
-                                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <p className="text-2xl font-extrabold text-slate-900">{materialsUploaded}</p>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Materials uploaded</p>
+                                <div className="p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] text-center">
+                                    <p className="text-2xl font-extrabold text-[#0B1F3A]">{materialsUploaded}</p>
+                                    <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider mt-1">Materials uploaded</p>
                                 </div>
-                                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <p className="text-2xl font-extrabold text-slate-900">{avgPerformance}%</p>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Avg performance</p>
+                                <div className="p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] text-center">
+                                    <p className="text-2xl font-extrabold text-[#0B1F3A]">{avgPerformance}%</p>
+                                    <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider mt-1">Avg performance</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     {/* Recent Submissions */}
-                    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
+                    <div className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8">
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center">
                                     <FileCheck className="w-5 h-5 text-amber-600" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-bold text-slate-900">Recent Submissions</h3>
-                                    <p className="text-xs text-slate-500">{stats?.totalSubmissions ?? 0} total submissions • {pendingSubmissions} pending review</p>
+                                    <h3 className="text-base font-bold text-[#0B1F3A]">Recent Submissions</h3>
+                                    <p className="text-xs text-[#3B4E66]">{stats?.totalSubmissions ?? 0} total submissions • {pendingSubmissions} pending review</p>
                                 </div>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => navigate("/teacher/classrooms")}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors"
+                                className="glass-subtle inline-flex items-center gap-1.5 px-4 py-2 rounded-full border-[#CBE0F7] text-[#1F5A96] text-xs font-semibold hover:bg-white transition-colors"
                             >
                                 <span>Review all</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
                             </button>
                         </div>
                         {recentSubmissions.length === 0 ? (
-                            <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                                <p className="text-sm text-slate-400">No submissions received yet.</p>
+                            <div className="text-center py-10 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                <p className="text-sm text-[#3B4E66]">No submissions received yet.</p>
                             </div>
                         ) : (
                             <div className="space-y-3">
                                 {recentSubmissions.map((sub) => (
-                                    <div key={sub._id} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition-colors">
+                                    <div key={sub._id} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] hover:border-[#CBE0F7] transition-colors">
                                         <div className="flex items-center gap-3 min-w-0">
                                             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                                                 sub.status === 'Graded' ? 'bg-emerald-50' : 'bg-amber-50'
@@ -344,8 +344,8 @@ const TeacherDashboard = () => {
                                                     : <Clock className="w-4.5 h-4.5 text-amber-600" />}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-sm font-semibold text-slate-800 truncate">{sub.studentName}</p>
-                                                <p className="text-[11px] text-slate-500 truncate">{sub.assignmentTitle}</p>
+                                                <p className="text-sm font-semibold text-[#0B1F3A] truncate">{sub.studentName}</p>
+                                                <p className="text-[11px] text-[#3B4E66] truncate">{sub.assignmentTitle}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3 shrink-0">
@@ -361,7 +361,7 @@ const TeacherDashboard = () => {
                                             }`}>
                                                 {sub.status}
                                             </span>
-                                            <span className="text-[10px] text-slate-400 font-medium">
+                                            <span className="text-[10px] text-[#3D6898] font-medium">
                                                 {new Date(sub.submittedAt).toLocaleDateString()}
                                             </span>
                                         </div>
@@ -374,9 +374,9 @@ const TeacherDashboard = () => {
             )}
 
             {/* Quick actions */}
-            <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
-                <h3 className="text-lg font-semibold text-slate-900 mb-2">Quick actions</h3>
-                <p className="text-sm text-slate-500 mb-6">
+            <div className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8">
+                <h3 className="text-lg font-semibold text-[#0B1F3A] mb-2">Quick actions</h3>
+                <p className="text-sm text-[#3B4E66] mb-6">
                     Post live links, upload lecture notes, and review student submissions.
                 </p>
 
@@ -417,14 +417,14 @@ const TeacherDashboard = () => {
                             key={card.title}
                             type="button"
                             onClick={card.onClick}
-                            className="text-left p-5 rounded-2xl border border-slate-100 bg-slate-50 hover:bg-cyan-50/60 hover:border-cyan-100 transition-colors group"
+                            className="text-left p-5 rounded-2xl border border-[#DCE7F5] bg-white/75 hover:bg-[#EEF6FF] hover:border-[#CBE0F7] transition-colors group"
                         >
-                            <div className="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center mb-3">
-                                <card.icon className="w-5 h-5 text-cyan-600" />
+                            <div className="w-10 h-10 rounded-xl bg-[#E1EEFD] flex items-center justify-center mb-3">
+                                <card.icon className="w-5 h-5 text-[#1F5A96]" />
                             </div>
-                            <p className="text-sm font-bold text-slate-900">{card.title}</p>
-                            <p className="mt-1 text-sm text-slate-500">{card.desc}</p>
-                            <div className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-cyan-700">
+                            <p className="text-sm font-bold text-[#0B1F3A]">{card.title}</p>
+                            <p className="mt-1 text-sm text-[#3B4E66]">{card.desc}</p>
+                            <div className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#1F5A96]">
                                 <span>Open</span>
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </div>
@@ -434,16 +434,16 @@ const TeacherDashboard = () => {
             </div>
 
             {/* My classes preview */}
-            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+            <div className="glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8 space-y-6">
                 <div className="flex items-center justify-between gap-4 mb-4">
                     <div>
-                        <h3 className="text-lg md:text-xl font-semibold text-slate-900">Your Allocated Classrooms</h3>
-                        <p className="text-sm text-slate-500">The batches you are assigned to teach.</p>
+                        <h3 className="text-lg md:text-xl font-semibold text-[#0B1F3A]">Your Allocated Classrooms</h3>
+                        <p className="text-sm text-[#3B4E66]">The batches you are assigned to teach.</p>
                     </div>
                     <button
                         type="button"
                         onClick={() => navigate("/teacher/classrooms")}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors"
+                        className="glass-subtle inline-flex items-center gap-2 px-4 py-2 rounded-full border-[#CBE0F7] text-[#1F5A96] text-xs font-semibold hover:bg-white transition-colors"
                     >
                         <span>View all</span>
                         <ArrowRight className="w-4 h-4" />
@@ -452,9 +452,9 @@ const TeacherDashboard = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {loadingClassrooms ? (
-                        <div className="md:col-span-3 text-center py-10 text-slate-400">Loading your classrooms...</div>
+                        <div className="md:col-span-3 text-center py-10 text-[#3B4E66]">Loading your classrooms...</div>
                     ) : classrooms.length === 0 ? (
-                        <div className="md:col-span-3 text-center py-10 text-slate-400 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                        <div className="md:col-span-3 text-center py-10 text-[#3B4E66] glass-subtle rounded-3xl border border-dashed border-[#CBE0F7]">
                             You have not been assigned to teach any classrooms yet.
                         </div>
                     ) : (
@@ -463,7 +463,7 @@ const TeacherDashboard = () => {
                             const bd = classroomBreakdown.find(b => b._id === c._id) || {};
                             const styles = getThemeStyles(c.themeColor);
                             return (
-                                <div key={c._id} onClick={() => navigate("/teacher/classrooms")} className="p-5 border rounded-3xl bg-white shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden group" style={styles.borderStyle}>
+                                <div key={c._id} onClick={() => navigate("/teacher/classrooms")} className="p-5 border border-[#DCE7F5] rounded-3xl bg-white/80 shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden group" style={styles.borderStyle}>
                                     <div 
                                         className="absolute top-0 right-0 w-32 h-32 -mr-16 -mt-16 rounded-full group-hover:scale-150 transition-transform duration-700 z-0 opacity-15"
                                         style={styles.bannerStyle}
@@ -475,19 +475,19 @@ const TeacherDashboard = () => {
                                         >
                                             <GraduationCap className="w-6 h-6" />
                                         </div>
-                                        <h3 className="font-bold text-xl text-slate-800 mb-1">{c.name}</h3>
+                                        <h3 className="font-bold text-xl text-[#0B1F3A] mb-1">{c.name}</h3>
                                         <p className="text-sm font-medium" style={styles.textColorStyle}>Class {c.className} • {c.board}</p>
 
                                         <div className="mt-4 flex flex-wrap gap-2">
                                             {c.subjects?.slice(0, 3).map(sub => (
-                                                <span key={sub} className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-slate-50 text-slate-600 rounded-lg">
+                                                <span key={sub} className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-[#EEF6FF] text-[#1F5A96] rounded-lg">
                                                     {sub}
                                                 </span>
                                             ))}
                                         </div>
 
-                                        <div className="mt-6 flex items-center justify-between border-t border-slate-50 pt-4">
-                                            <div className="flex items-center space-x-2 text-slate-500 text-xs font-semibold">
+                                        <div className="mt-6 flex items-center justify-between border-t border-[#DCE7F5] pt-4">
+                                            <div className="flex items-center space-x-2 text-[#3B4E66] text-xs font-semibold">
                                                 <Users className="w-4 h-4" />
                                                 <span>{c.students?.length || 0} Students</span>
                                             </div>
@@ -496,7 +496,7 @@ const TeacherDashboard = () => {
                                                     {bd.pendingCount} pending
                                                 </span>
                                             )}
-                                            <span className="text-xs font-semibold text-slate-400 group-hover:text-slate-600 transition-colors">Manage</span>
+                                            <span className="text-xs font-semibold text-[#3D6898] group-hover:text-[#1F5A96] transition-colors">Manage</span>
                                         </div>
                                     </div>
                                 </div>

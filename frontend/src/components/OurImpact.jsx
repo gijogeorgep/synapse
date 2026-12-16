@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Users, TrendingUp, HeartHandshake, Calendar } from "lucide-react";
+import { Users, TrendingUp, HeartHandshake, Calendar, IndianRupee } from "lucide-react";
 import useGsapReveal from "../hooks/useGsapReveal";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -28,6 +28,7 @@ const impactStats = [
     value: "26000+",
     target: 26000,
     suffix: "+",
+    showRupee: true,
     label: "Student Fee Support",
     subtext: "Fee concessions and financial assistance provided.",
   },
@@ -105,13 +106,21 @@ const OurImpact = () => {
                 <stat.icon className="w-6 h-6" />
               </div>
 
-              <p
-                className="impact-counter text-logo-gradient text-4xl sm:text-5xl font-bold tracking-tight font-['Outfit'] leading-tight"
-                data-target={stat.target}
-                data-suffix={stat.suffix}
-              >
-                {stat.value}
-              </p>
+              <div className="flex items-center justify-center gap-1">
+                {stat.showRupee && (
+                  <IndianRupee
+                    className="w-7 h-7 sm:w-9 sm:h-9 text-[#1F5A96] shrink-0"
+                    strokeWidth={2.5}
+                  />
+                )}
+                <p
+                  className="impact-counter text-logo-gradient text-4xl sm:text-5xl font-bold tracking-tight font-['Outfit'] leading-tight"
+                  data-target={stat.target}
+                  data-suffix={stat.suffix}
+                >
+                  {stat.value}
+                </p>
+              </div>
 
               <h3 className="text-base sm:text-lg font-bold text-[#0B1F3A] mt-3">
                 {stat.label}

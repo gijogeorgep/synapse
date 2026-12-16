@@ -412,7 +412,7 @@ const TeacherClassroom = () => {
             <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-cyan-700"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#3B4E66] hover:text-[#1F5A96] transition-colors"
             >
                 <ArrowLeft className="w-4 h-4" />
                 Back to classrooms
@@ -472,21 +472,21 @@ const TeacherClassroom = () => {
 
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <p className="text-xs font-semibold text-cyan-600 uppercase tracking-[0.16em] mb-1">
+                    <p className="text-xs font-semibold text-[#1F5A96] uppercase tracking-[0.16em] mb-1">
                         Manage classroom
                     </p>
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] tracking-tight">
                         {classroom?.name || fallbackSubject}
                     </h1>
                     <div className="flex items-center gap-2 mt-2">
-                        <span className="px-2.5 py-1 rounded-md bg-cyan-50 text-cyan-700 text-xs font-bold uppercase tracking-wider">
+                        <span className="px-2.5 py-1 rounded-md bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-xs font-bold uppercase tracking-wider">
                             Class {fallbackClass}
                         </span>
-                        <span className="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider">
+                        <span className="px-2.5 py-1 rounded-md bg-[#E1EEFD] border border-[#CBE0F7] text-[#0D356E] text-xs font-bold uppercase tracking-wider">
                             {classroom?.board || "Board"}
                         </span>
                     </div>
-                    <p className="mt-2 text-slate-500">
+                    <p className="mt-2 text-[#3B4E66]">
                         Post live link, upload lecture notes, and view student submissions.
                     </p>
                 </div>
@@ -494,14 +494,14 @@ const TeacherClassroom = () => {
                     {!isEZone && (
                         <button
                             onClick={() => navigate("/teacher/lesson-tracker")}
-                            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-700 font-bold border border-slate-200 shadow-sm hover:shadow-md hover:bg-slate-50 transition-all"
+                            className="glass-panel inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[#0B1F3A] font-bold border-[#CBE0F7] hover:bg-white transition-all"
                         >
-                            <FileSpreadsheet className="w-5 h-5 text-cyan-600" />
+                            <FileSpreadsheet className="w-5 h-5 text-[#1F5A96]" />
                             Lesson Tracker
                         </button>
                     )}
                     {meetLink && (
-                        <a href={meetLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-cyan-600 text-white font-bold shadow-lg shadow-cyan-200 hover:bg-cyan-700 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                        <a href={meetLink} target="_blank" rel="noopener noreferrer" className="btn-primary-blue inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold">
                             <Video className="w-5 h-5" />Start Class
                         </a>
                     )}
@@ -513,12 +513,12 @@ const TeacherClassroom = () => {
 
 
                     {/* Upload lecture notes */}
-                    <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
-                        <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
-                            <Upload className="w-5 h-5 text-indigo-600" />
+                    <section className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8">
+                        <h2 className="text-lg font-semibold text-[#0B1F3A] flex items-center gap-2 mb-4">
+                            <Upload className="w-5 h-5 text-[#1F5A96]" />
                             Lecture notes & resources
                         </h2>
-                        <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer transition-colors">
+                        <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] hover:bg-[#E1EEFD] text-[#1F5A96] text-sm font-semibold cursor-pointer transition-colors">
                             <Upload className="w-4 h-4" />
                             Upload (PDF, PPT, Slides)
                             <input
@@ -533,13 +533,13 @@ const TeacherClassroom = () => {
                             {lectures.map((lec, index) => (
                                 <div
                                     key={lec._id || index}
-                                    className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100"
+                                    className="flex items-center justify-between p-3 rounded-2xl bg-white/75 border border-[#DCE7F5]"
                                 >
                                     <div className="flex-1 min-w-0 mr-4">
-                                        <p className="text-sm font-semibold text-slate-900 truncate">
+                                        <p className="text-sm font-semibold text-[#0B1F3A] truncate">
                                             {lec.title}
                                         </p>
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-xs text-[#3B4E66]">
                                             {new Date(lec.createdAt).toLocaleDateString()}
                                         </p>
                                     </div>
@@ -547,7 +547,7 @@ const TeacherClassroom = () => {
                                         <button
                                             type="button"
                                             onClick={() => setSelectedMaterial({ ...lec, isLecture: true, _id: lec?._id || lec?.id })}
-                                            className="text-xs font-semibold text-cyan-600 hover:text-cyan-700"
+                                            className="text-xs font-semibold text-[#1F5A96] hover:text-[#0B2A5B]"
                                         >
                                             View
                                         </button>
@@ -566,15 +566,15 @@ const TeacherClassroom = () => {
 
                     {/* Assignments & Tasks */}
                     {!isEZone && (
-                        <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
+                        <section className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8">
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                            <h2 className="text-lg font-semibold text-[#0B1F3A] flex items-center gap-2">
                                 <FileCheck className="w-5 h-5 text-emerald-600" />
                                 Assignments & Tasks
                             </h2>
                             <button
                                 onClick={() => setIsCreatingAssignment(!isCreatingAssignment)}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-all"
+                                className="btn-primary-blue inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold"
                             >
                                 <Plus className="w-4 h-4" />
                                 {isCreatingAssignment ? "Cancel" : "Assign task"}
@@ -621,7 +621,7 @@ const TeacherClassroom = () => {
                                         <button
                                             type="submit"
                                             disabled={creatingAction}
-                                            className="w-full py-2.5 rounded-xl bg-cyan-600 text-white text-sm font-bold hover:bg-cyan-700 transition-all disabled:opacity-50"
+                                            className="btn-primary-blue w-full py-2.5 rounded-xl text-sm font-bold disabled:opacity-50"
                                         >
                                             {creatingAction ? "Posting..." : "Post assignment"}
                                         </button>
@@ -693,8 +693,8 @@ const TeacherClassroom = () => {
                                         onClick={() => setSelectedAssignment(a)}
                                         className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
                                             selectedAssignment?._id === a._id
-                                                ? 'bg-cyan-600 border-cyan-600 text-white shadow-lg shadow-cyan-600/20'
-                                                : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-200'
+                                                ? 'btn-primary-blue border-transparent'
+                                                : 'bg-white border-[#CBE0F7] text-[#3B4E66] hover:border-[#1F5A96] hover:text-[#1F5A96]'
                                         }`}
                                     >
                                         {a.title} • {a.maxPoints || 100} pts
@@ -886,7 +886,7 @@ const TeacherClassroom = () => {
                                         <button
                                             type="submit"
                                             disabled={isGrading}
-                                            className="flex-[2] py-3 rounded-xl bg-cyan-600 text-white font-bold text-sm shadow-lg shadow-cyan-600/20 hover:bg-cyan-700 disabled:opacity-50"
+                                            className="btn-primary-blue flex-[2] py-3 rounded-xl font-bold text-sm disabled:opacity-50"
                                         >
                                             {isGrading ? "Saving..." : "Save Grade"}
                                         </button>
@@ -1144,10 +1144,10 @@ const TeacherClassroom = () => {
                                     })()}
                                 </div>
 
-                                <div className="p-4 md:p-6 border-t border-slate-100 flex items-center justify-end gap-3 bg-white">
+                                <div className="p-4 md:p-6 border-t border-[#DCE7F5] flex items-center justify-end gap-3 bg-white">
                                     <button
                                         onClick={() => setSelectedMaterial(null)}
-                                        className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors shadow-lg"
+                                        className="btn-primary-blue px-6 py-2.5 rounded-xl text-xs font-bold"
                                     >
                                         Close Preview
                                     </button>
@@ -1161,42 +1161,42 @@ const TeacherClassroom = () => {
                 <div className="space-y-8">
                     {/* Classroom Lesson Tracking & Progress */}
                     {!isEZone && (
-                        <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+                        <aside className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
                         <div>
-                            <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                                <FileSpreadsheet className="w-4 h-4 text-cyan-600" />
+                            <h3 className="text-base font-semibold text-[#0B1F3A] flex items-center gap-2">
+                                <FileSpreadsheet className="w-4 h-4 text-[#1F5A96]" />
                                 Lesson Log & Progress
                             </h3>
-                            <p className="text-sm text-slate-500 mt-1">
+                            <p className="text-sm text-[#3B4E66] mt-1">
                                 Track classroom coverage and hours
                             </p>
                         </div>
 
                         {loadingLessons ? (
-                            <div className="text-center py-5 text-sm text-slate-400">Loading lesson logs...</div>
+                            <div className="text-center py-5 text-sm text-[#3B4E66]">Loading lesson logs...</div>
                         ) : (
                             <div className="space-y-4">
                                 {/* Summary Mini Cards */}
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                                        <p className="text-lg font-black text-slate-900">{classTotalHours} Hrs</p>
-                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Taught</p>
+                                    <div className="p-3 bg-white/75 rounded-2xl border border-[#DCE7F5] text-center">
+                                        <p className="text-lg font-black text-[#0B1F3A]">{classTotalHours} Hrs</p>
+                                        <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider">Total Taught</p>
                                     </div>
-                                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                                        <p className="text-lg font-black text-slate-900">{lessonReports.length}</p>
-                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Classes Logged</p>
+                                    <div className="p-3 bg-white/75 rounded-2xl border border-[#DCE7F5] text-center">
+                                        <p className="text-lg font-black text-[#0B1F3A]">{lessonReports.length}</p>
+                                        <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider">Classes Logged</p>
                                     </div>
                                 </div>
 
                                 {/* Recent Timeline/Logs */}
                                 <div>
-                                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">Recent Lessons</h4>
+                                    <h4 className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider mb-3">Recent Lessons</h4>
                                     {lessonReports.length === 0 ? (
-                                        <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                                            <p className="text-xs text-slate-400 font-medium">No lessons logged for this class.</p>
+                                        <div className="text-center py-6 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                            <p className="text-xs text-[#3B4E66] font-medium">No lessons logged for this class.</p>
                                             <button 
                                                 onClick={() => navigate("/teacher/lesson-tracker")}
-                                                className="text-xs text-cyan-600 font-bold hover:underline mt-2 inline-block"
+                                                className="text-xs text-[#1F5A96] font-bold hover:underline mt-2 inline-block"
                                             >
                                                 Log first lesson
                                             </button>
@@ -1206,20 +1206,20 @@ const TeacherClassroom = () => {
                                             {lessonReports.slice(0, 5).map((rep) => (
                                                 <div 
                                                     key={rep._id || rep.id} 
-                                                    className="p-3 bg-slate-50 hover:bg-slate-100/70 border border-slate-100 rounded-xl transition-all"
+                                                    className="p-3 bg-white/75 hover:bg-[#EEF6FF]/70 border border-[#DCE7F5] rounded-xl transition-all"
                                                 >
                                                     <div className="flex justify-between items-start gap-2 mb-1.5">
-                                                        <span className="text-[10px] font-bold text-slate-400">
+                                                        <span className="text-[10px] font-bold text-[#3D6898]">
                                                             {new Date(rep.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
                                                         </span>
-                                                        <span className="text-[9px] font-extrabold bg-cyan-50 text-cyan-700 px-1.5 py-0.5 rounded-md border border-cyan-100">
+                                                        <span className="text-[9px] font-extrabold bg-[#EEF6FF] text-[#1F5A96] px-1.5 py-0.5 rounded-md border border-[#CBE0F7]">
                                                             {rep.duration}
                                                         </span>
                                                     </div>
-                                                    <p className="text-xs font-bold text-slate-800 line-clamp-1">{rep.chapter}</p>
-                                                    <p className="text-[11px] text-slate-500 line-clamp-1">{rep.topic}</p>
+                                                    <p className="text-xs font-bold text-[#0B1F3A] line-clamp-1">{rep.chapter}</p>
+                                                    <p className="text-[11px] text-[#3B4E66] line-clamp-1">{rep.topic}</p>
                                                     {rep.remark && (
-                                                        <p className="text-[10px] text-slate-400 italic mt-1 border-t border-slate-200/50 pt-1">
+                                                        <p className="text-[10px] text-[#3D6898] italic mt-1 border-t border-[#DCE7F5] pt-1">
                                                             "{rep.remark}"
                                                         </p>
                                                     )}
@@ -1234,39 +1234,39 @@ const TeacherClassroom = () => {
                     )}
 
                     {/* Students in class */}
-                    <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+                    <aside className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
                         <div>
-                            <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                                <Users className="w-4 h-4 text-cyan-600" />
+                            <h3 className="text-base font-semibold text-[#0B1F3A] flex items-center gap-2">
+                                <Users className="w-4 h-4 text-[#1F5A96]" />
                                 Students in this class
                             </h3>
-                            <p className="text-sm text-slate-500 mt-1">
+                            <p className="text-sm text-[#3B4E66] mt-1">
                                 {students.length} students enrolled
                             </p>
                         </div>
 
                         {loadingStudents ? (
-                            <div className="text-center py-5 text-sm text-slate-400">Loading students...</div>
+                            <div className="text-center py-5 text-sm text-[#3B4E66]">Loading students...</div>
                         ) : students.length === 0 ? (
-                            <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                                <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                                <p className="text-sm text-slate-500 font-medium">No students enrolled</p>
+                            <div className="text-center py-6 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                <Users className="w-8 h-8 text-[#3D6898]/50 mx-auto mb-2" />
+                                <p className="text-sm text-[#3B4E66] font-medium">No students enrolled</p>
                             </div>
                         ) : (
                             <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
                                 {students.map((s) => (
                                     <div
                                         key={s._id || s.id}
-                                        className="flex items-center justify-between gap-3 p-3 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-colors group"
+                                        className="flex items-center justify-between gap-3 p-3 rounded-xl hover:bg-[#EEF6FF] border border-transparent hover:border-[#CBE0F7] transition-colors group"
                                     >
-                                        <div className="w-9 h-9 rounded-full bg-cyan-100 flex items-center justify-center text-sm font-bold text-cyan-700 shadow-sm border border-cyan-200 group-hover:scale-105 transition-transform" title={s.email}>
+                                        <div className="w-9 h-9 rounded-full bg-[#EEF6FF] flex items-center justify-center text-sm font-bold text-[#1F5A96] shadow-sm border border-[#CBE0F7] group-hover:scale-105 transition-transform" title={s.email}>
                                             {(s.name || "?")[0].toUpperCase()}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-bold text-slate-800 truncate">
+                                            <p className="text-sm font-bold text-[#0B1F3A] truncate">
                                                 {s.name}
                                             </p>
-                                            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+                                            <p className="text-[10px] text-[#3D6898] font-medium uppercase tracking-wider">
                                                 {s.uniqueId || "Student"}
                                             </p>
                                         </div>

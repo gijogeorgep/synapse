@@ -302,7 +302,7 @@ const StudentClassroom = () => {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-cyan-700"><ArrowLeft className="w-4 h-4" />Back to dashboard</button>
+      <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-sm font-semibold text-[#3B4E66] hover:text-[#1F5A96] transition-colors"><ArrowLeft className="w-4 h-4" />Back to dashboard</button>
 
       {/* ── Live Class Banner (Classroom-linked) ── */}
       {classroomLiveClass && (
@@ -375,26 +375,26 @@ const StudentClassroom = () => {
       )}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-cyan-600 uppercase tracking-[0.16em] mb-1">Online classroom</p>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">{classroom?.name || fallbackSubject}</h1>
+          <p className="text-xs font-semibold text-[#1F5A96] uppercase tracking-[0.16em] mb-1">Online classroom</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] tracking-tight">{classroom?.name || fallbackSubject}</h1>
           <div className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="px-2.5 py-1 rounded-md bg-cyan-50 text-cyan-700 text-xs font-bold uppercase tracking-wider">Class {fallbackClass}</span>
-            <span className="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider">{classroom?.board || "Board"}</span>
-            {classroom?.subjects?.slice(0, 2).map((sub) => <span key={sub} className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">{sub}</span>)}
+            <span className="px-2.5 py-1 rounded-md bg-[#EEF6FF] text-[#1F5A96] border border-[#CBE0F7] text-xs font-bold uppercase tracking-wider">Class {fallbackClass}</span>
+            <span className="px-2.5 py-1 rounded-md bg-[#E1EEFD] text-[#0D356E] border border-[#CBE0F7] text-xs font-bold uppercase tracking-wider">{classroom?.board || "Board"}</span>
+            {classroom?.subjects?.slice(0, 2).map((sub) => <span key={sub} className="px-2.5 py-1 rounded-md glass-subtle border-[#DCE7F5] text-[#3B4E66] text-xs font-bold uppercase tracking-wider">{sub}</span>)}
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
           {!isEZone && (
             <button
               onClick={() => navigate("/student/lesson-tracker")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-700 font-bold border border-slate-200 shadow-sm hover:shadow-md hover:bg-slate-50 transition-all"
+              className="glass-panel inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[#0B1F3A] font-bold border-[#CBE0F7] hover:bg-white transition-all"
             >
-              <FileText className="w-5 h-5 text-cyan-600" />
+              <FileText className="w-5 h-5 text-[#1F5A96]" />
               Lesson History
             </button>
           )}
           {classroom?.onlineClassLink && (
-            <a href={classroom.onlineClassLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-cyan-600 text-white font-bold shadow-lg shadow-cyan-200 hover:bg-cyan-700 hover:scale-[1.02] active:scale-[0.98] transition-all">
+            <a href={classroom.onlineClassLink} target="_blank" rel="noopener noreferrer" className="btn-primary-blue inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold">
               <Video className="w-5 h-5" />Join Class
             </a>
           )}
@@ -422,22 +422,22 @@ const StudentClassroom = () => {
             label: "Exams Attended",
             value: String(stats.attended),
             icon: ClipboardCheck,
-            tone: "bg-cyan-50 text-cyan-700 border-cyan-100",
+            tone: "bg-[#EEF6FF] text-[#1F5A96] border-[#CBE0F7]",
             desc: "Completed assessments"
           },
         ].map((stat) => (
           <div
             key={stat.label}
-            className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex items-center justify-between gap-4"
+            className="glass-panel rounded-3xl border-[#DCE7F5] p-6 flex items-center justify-between gap-4"
           >
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+              <p className="text-xs font-semibold text-[#3D6898] uppercase tracking-wide">
                 {stat.label}
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-slate-900">
+              <p className="mt-2 text-3xl font-extrabold text-[#0B1F3A]">
                 {stat.value}
               </p>
-              <p className="mt-1 text-[10px] font-medium text-slate-400">{stat.desc}</p>
+              <p className="mt-1 text-[10px] font-medium text-[#3B4E66]">{stat.desc}</p>
             </div>
             <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${stat.tone}`}>
               <stat.icon className="w-6 h-6" />
@@ -447,22 +447,22 @@ const StudentClassroom = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-8">
-        <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+        <section className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2"><BookOpen className="w-5 h-5 text-indigo-600" />Study materials & resources</h2>
-              <p className="text-sm text-slate-500">View lecture notes and other study materials shared by your teachers.</p>
+              <h2 className="text-lg font-semibold text-[#0B1F3A] flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#1F5A96]" />Study materials & resources</h2>
+              <p className="text-sm text-[#3B4E66]">View lecture notes and other study materials shared by your teachers.</p>
             </div>
-            <div className="flex items-center p-1 bg-slate-100 rounded-xl">
+            <div className="flex items-center p-1 bg-[#EEF6FF] border border-[#DCE7F5] rounded-xl">
               <button
                 onClick={() => setViewMode("recent")}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "recent" ? "bg-white text-cyan-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "recent" ? "bg-white text-[#1F5A96] shadow-sm" : "text-[#3B4E66] hover:text-[#0B1F3A]"}`}
               >
                 Recent
               </button>
               <button
                 onClick={() => setViewMode("subject")}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "subject" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "subject" ? "bg-white text-[#1F5A96] shadow-sm" : "text-[#3B4E66] hover:text-[#0B1F3A]"}`}
               >
                 Subject-wise
               </button>
@@ -471,7 +471,7 @@ const StudentClassroom = () => {
           <div className="space-y-4">
             {materialsLoading ? (
               <div className="flex justify-center py-10">
-                <div className="w-10 h-10 border-4 border-slate-200 border-t-cyan-500 rounded-full animate-spin" />
+                <div className="w-10 h-10 border-4 border-[#DCE7F5] border-t-[#1F5A96] rounded-full animate-spin" />
               </div>
             ) : (classroomMaterials.length > 0 || lectures.length > 0) ? (
               <div className="space-y-6">
@@ -479,20 +479,20 @@ const StudentClassroom = () => {
                   <div className="grid grid-cols-1 gap-4">
                     {/* Priority 1: Direct Lecture Notes from Teachers */}
                     {lectures.map((lecture, index) => (
-                      <div key={`lecture-${lecture._id || index}`} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-cyan-200 hover:bg-cyan-50/30 transition-all shadow-sm group">
+                      <div key={`lecture-${lecture._id || index}`} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/80 border border-[#DCE7F5] hover:border-[#3495E6]/50 hover:bg-[#EEF6FF]/40 transition-all shadow-sm group">
                         <div className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onClick={() => setSelectedMaterial({ ...lecture, isLecture: true, _id: lecture._id || lecture.id })}>
-                          <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 group-hover:bg-indigo-100 transition-colors">
-                            <FileText className="w-5 h-5 text-indigo-600" />
+                          <div className="w-10 h-10 rounded-xl bg-[#E1EEFD] flex items-center justify-center shrink-0 group-hover:bg-[#CBE2FF] transition-colors">
+                            <FileText className="w-5 h-5 text-[#0D356E]" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-slate-900 truncate group-hover:text-cyan-700 transition-colors">{lecture.title}</p>
-                            <p className="text-[11px] text-slate-500 font-medium">{lecture.subject || "Lecture Note"} • {lecture.createdAt ? new Date(lecture.createdAt).toLocaleDateString() : "Recent"}</p>
+                            <p className="text-sm font-bold text-[#0B1F3A] truncate group-hover:text-[#1F5A96] transition-colors">{lecture.title}</p>
+                            <p className="text-[11px] text-[#3B4E66] font-medium">{lecture.subject || "Lecture Note"} • {lecture.createdAt ? new Date(lecture.createdAt).toLocaleDateString() : "Recent"}</p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => setSelectedMaterial({ ...lecture, isLecture: true, _id: lecture._id || lecture.id })}
-                          className="px-4 py-2 rounded-xl bg-slate-50 text-cyan-700 text-xs font-bold hover:bg-cyan-600 hover:text-white transition-all border border-cyan-100"
+                          className="px-4 py-2 rounded-xl bg-[#EEF6FF] text-[#1F5A96] text-xs font-bold hover:bg-[#1F5A96] hover:text-white transition-all border border-[#CBE0F7]"
                         >
                           View
                         </button>
@@ -502,20 +502,20 @@ const StudentClassroom = () => {
                     {/* Priority 2: Matching Study Materials from Library */}
                     {classroomMaterials.map((material) => {
                       return (
-                        <div key={`material-${material._id}`} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-cyan-200 hover:bg-cyan-50/30 transition-all shadow-sm group">
+                        <div key={`material-${material._id}`} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/80 border border-[#DCE7F5] hover:border-[#3495E6]/50 hover:bg-[#EEF6FF]/40 transition-all shadow-sm group">
                           <div className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onClick={() => setSelectedMaterial(material)}>
-                            <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center shrink-0 group-hover:bg-cyan-100 transition-colors">
-                              <BookOpen className="w-5 h-5 text-cyan-600" />
+                            <div className="w-10 h-10 rounded-xl bg-[#EEF6FF] flex items-center justify-center shrink-0 group-hover:bg-[#E1EEFD] transition-colors">
+                              <BookOpen className="w-5 h-5 text-[#1F5A96]" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-bold text-slate-900 truncate group-hover:text-cyan-700 transition-colors">{material.title}</p>
-                              <p className="text-[11px] text-slate-500 font-medium">{material.subject || "Study Material"} • {(material.fileType || "Resource").toUpperCase()}</p>
+                              <p className="text-sm font-bold text-[#0B1F3A] truncate group-hover:text-[#1F5A96] transition-colors">{material.title}</p>
+                              <p className="text-[11px] text-[#3B4E66] font-medium">{material.subject || "Study Material"} • {(material.fileType || "Resource").toUpperCase()}</p>
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => setSelectedMaterial(material)}
-                            className="px-4 py-2 rounded-xl bg-slate-50 text-cyan-700 text-xs font-bold hover:bg-cyan-600 hover:text-white transition-all border border-cyan-100"
+                            className="px-4 py-2 rounded-xl bg-[#EEF6FF] text-[#1F5A96] text-xs font-bold hover:bg-[#1F5A96] hover:text-white transition-all border border-[#CBE0F7]"
                           >
                             View
                           </button>
@@ -528,26 +528,26 @@ const StudentClassroom = () => {
                     {Object.entries(materialsBySubject).map(([subject, items]) => (
                       <div key={subject} className="space-y-3">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                          <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">{subject}</h3>
-                          <span className="text-[10px] text-slate-400 font-bold ml-auto">{items.length} materials</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1F5A96]" />
+                          <h3 className="text-sm font-black text-[#0B1F3A] uppercase tracking-widest">{subject}</h3>
+                          <span className="text-[10px] text-[#3D6898] font-bold ml-auto">{items.length} materials</span>
                         </div>
                         <div className="grid grid-cols-1 gap-3">
                           {items.map((item, idx) => (
-                            <div key={idx} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50/50 border border-slate-100 hover:border-cyan-200 hover:bg-white transition-all group">
+                            <div key={idx} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] hover:border-[#3495E6]/50 hover:bg-white transition-all group">
                               <div className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onClick={() => setSelectedMaterial(item.isLecture ? { ...item, isLecture: true, _id: item._id || item.id } : item)}>
-                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${item.isLecture ? "bg-indigo-50 text-indigo-600" : "bg-cyan-50 text-cyan-600"}`}>
+                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${item.isLecture ? "bg-[#E1EEFD] text-[#0D356E]" : "bg-[#EEF6FF] text-[#1F5A96]"}`}>
                                   {item.isLecture ? <FileText className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-sm font-bold text-slate-900 truncate group-hover:text-cyan-700 transition-colors">{item.title}</p>
-                                  <p className="text-[10px] text-slate-500 font-medium">{item.isLecture ? "Lecture Note" : (item.fileType || "Resource").toUpperCase()}</p>
+                                  <p className="text-sm font-bold text-[#0B1F3A] truncate group-hover:text-[#1F5A96] transition-colors">{item.title}</p>
+                                  <p className="text-[10px] text-[#3B4E66] font-medium">{item.isLecture ? "Lecture Note" : (item.fileType || "Resource").toUpperCase()}</p>
                                 </div>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => setSelectedMaterial(item.isLecture ? { ...item, isLecture: true, _id: item._id || item.id } : item)}
-                                className="p-2 rounded-lg bg-white text-cyan-700 border border-slate-200 hover:bg-cyan-600 hover:text-white transition-all shadow-sm"
+                                className="p-2 rounded-lg bg-white text-[#1F5A96] border border-[#CBE0F7] hover:bg-[#1F5A96] hover:text-white transition-all shadow-sm"
                               >
                                 <Eye className="w-4 h-4" />
                               </button>
@@ -560,25 +560,25 @@ const StudentClassroom = () => {
                 )}
               </div>
             ) : (
-              <div className="text-center py-10 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                <p className="text-sm text-slate-400">No classroom materials yet. Check back soon!</p>
+              <div className="text-center py-10 glass-subtle rounded-3xl border border-dashed border-[#CBE0F7]">
+                <p className="text-sm text-[#3B4E66]">No classroom materials yet. Check back soon!</p>
               </div>
             )}
           </div>
-          <div className="mt-8 border-t border-slate-100 pt-6 space-y-4">
-            <div className="flex items-center justify-between"><h3 className="text-base font-semibold text-slate-900 flex items-center gap-2"><FileText className="w-4 h-4 text-emerald-600" />Upcoming & active exams</h3><span className="text-xs font-medium text-slate-400">{availableExams?.length || 0} exams</span></div>
-            <div className="space-y-3">{loadingExams ? <div className="text-center py-4 text-slate-400 text-sm">Loading exams...</div> : availableExams.length === 0 ? <div className="text-center py-4 text-slate-400 text-sm">No exams scheduled for this subject.</div> : availableExams.map((exam) => <div key={exam._id} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-100 hover:border-emerald-100 transition-colors"><div className="space-y-1"><p className="text-sm font-semibold text-slate-900">{exam.title}</p><p className="text-xs text-slate-500 flex items-center gap-2"><Clock className="w-3 h-3" />{exam.duration} mins • {exam.isActive ? "Active" : "Archived"}</p></div><button onClick={() => navigate("/student/exams", { state: { startExamId: exam._id } })} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-cyan-600 text-white text-xs font-semibold shadow-sm hover:bg-cyan-700 transition-colors"><PlayCircle className="w-4 h-4" /><span>Take exam</span></button></div>)}</div>
+          <div className="mt-8 border-t border-[#DCE7F5] pt-6 space-y-4">
+            <div className="flex items-center justify-between"><h3 className="text-base font-semibold text-[#0B1F3A] flex items-center gap-2"><FileText className="w-4 h-4 text-emerald-600" />Upcoming & active exams</h3><span className="text-xs font-medium text-[#3D6898]">{availableExams?.length || 0} exams</span></div>
+            <div className="space-y-3">{loadingExams ? <div className="text-center py-4 text-[#3B4E66] text-sm">Loading exams...</div> : availableExams.length === 0 ? <div className="text-center py-4 text-[#3B4E66] text-sm">No exams scheduled for this subject.</div> : availableExams.map((exam) => <div key={exam._id} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 hover:bg-[#EEF6FF]/70 border border-[#DCE7F5] hover:border-[#CBE0F7] transition-colors"><div className="space-y-1"><p className="text-sm font-semibold text-[#0B1F3A]">{exam.title}</p><p className="text-xs text-[#3B4E66] flex items-center gap-2"><Clock className="w-3 h-3" />{exam.duration} mins • {exam.isActive ? "Active" : "Archived"}</p></div><button onClick={() => navigate("/student/exams", { state: { startExamId: exam._id } })} className="btn-primary-blue inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold"><PlayCircle className="w-4 h-4" /><span>Take exam</span></button></div>)}</div>
           </div>
 
           {!isEZone && (
-            <div className="mt-8 border-t border-slate-100 pt-6 space-y-4">
-              <div className="flex items-center justify-between"><h3 className="text-base font-semibold text-slate-900 flex items-center gap-2"><BookOpen className="w-4 h-4 text-cyan-600" />Assignments & classwork</h3><span className="text-xs font-medium text-slate-400">{assignments?.length || 0} items</span></div>
+            <div className="mt-8 border-t border-[#DCE7F5] pt-6 space-y-4">
+              <div className="flex items-center justify-between"><h3 className="text-base font-semibold text-[#0B1F3A] flex items-center gap-2"><BookOpen className="w-4 h-4 text-[#1F5A96]" />Assignments & classwork</h3><span className="text-xs font-medium text-[#3D6898]">{assignments?.length || 0} items</span></div>
               <div className="space-y-4">
                 {loadingAssignments ? (
-                  <div className="text-center py-4 text-slate-400 text-sm">Loading assignments...</div>
+                  <div className="text-center py-4 text-[#3B4E66] text-sm">Loading assignments...</div>
                 ) : assignments.length === 0 ? (
-                  <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-100">
-                    <p className="text-sm text-slate-400">No assignments posted for this classroom.</p>
+                  <div className="text-center py-6 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                    <p className="text-sm text-[#3B4E66]">No assignments posted for this classroom.</p>
                   </div>
                 ) : (
                   assignments.map((work) => {
@@ -586,15 +586,15 @@ const StudentClassroom = () => {
                     const isSubmitted = !!submission;
                     const isGraded = submission?.status === "Graded";
                     return (
-                      <div key={work._id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">
+                      <div key={work._id} className="p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] space-y-3">
                         <div className="flex items-start justify-between gap-4">
                           <div className="space-y-1">
-                            <p className="text-sm font-bold text-slate-900">{work.title}</p>
-                            <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                            <p className="text-sm font-bold text-[#0B1F3A]">{work.title}</p>
+                            <p className="text-xs text-[#3B4E66] flex items-center gap-1.5">
                               <Calendar className="w-3 h-3" /> Due {new Date(work.dueDate).toLocaleDateString()}
                             </p>
                             {typeof work.maxPoints === "number" && (
-                              <p className="text-[11px] text-slate-400 font-semibold">{work.maxPoints} points</p>
+                              <p className="text-[11px] text-[#3D6898] font-semibold">{work.maxPoints} points</p>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
@@ -603,7 +603,7 @@ const StudentClassroom = () => {
                                 Graded
                               </span>
                             ) : isSubmitted ? (
-                              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700">
+                              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E1EEFD] text-[#0D356E]">
                                 Submitted
                               </span>
                             ) : (
@@ -614,7 +614,7 @@ const StudentClassroom = () => {
                           </div>
                         </div>
                         {work.description && (
-                          <p className="text-xs text-slate-600 line-clamp-2">{work.description}</p>
+                          <p className="text-xs text-[#3B4E66] line-clamp-2">{work.description}</p>
                         )}
                         {work.attachments && work.attachments.length > 0 && (
                           <div className="flex flex-wrap gap-2 mt-2">
@@ -633,9 +633,9 @@ const StudentClassroom = () => {
                                     isAttachment: true
                                   });
                                 }}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white text-[11px] font-semibold text-cyan-700 border border-slate-200 hover:border-cyan-300 hover:bg-cyan-50/30 transition-all shadow-sm"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white text-[11px] font-semibold text-[#1F5A96] border border-[#CBE0F7] hover:border-[#3495E6] hover:bg-[#EEF6FF] transition-all shadow-sm"
                               >
-                                <ExternalLink className="w-3 h-3 text-cyan-600" />
+                                <ExternalLink className="w-3 h-3 text-[#1F5A96]" />
                                 <span className="truncate max-w-[150px]">{att.title || `Attachment ${idx + 1}`}</span>
                               </button>
                             ))}
@@ -654,7 +654,7 @@ const StudentClassroom = () => {
                             <button
                               type="button"
                               onClick={() => openSubmitModal(work)}
-                              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-700 transition-all shadow-sm"
+                              className="btn-primary-blue inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold"
                             >
                               <PlayCircle className="w-3.5 h-3.5" />
                               <span>Submit Homework</span>
@@ -703,59 +703,59 @@ const StudentClassroom = () => {
         <div className="space-y-8">
           {/* Classroom Lesson Tracking & Progress */}
           {!isEZone && (
-            <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
+            <aside className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
               <div>
-                <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-cyan-600" />
+                <h3 className="text-base font-semibold text-[#0B1F3A] flex items-center gap-2">
+                <FileSpreadsheet className="w-4 h-4 text-[#1F5A96]" />
                 Lesson Log & Progress
               </h3>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-[#3B4E66] mt-1">
                 Track classroom coverage and hours
               </p>
             </div>
 
             {loadingLessons ? (
-              <div className="text-center py-5 text-sm text-slate-400">Loading lesson logs...</div>
+              <div className="text-center py-5 text-sm text-[#3B4E66]">Loading lesson logs...</div>
             ) : (
               <div className="space-y-4">
                 {/* Summary Mini Cards */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                    <p className="text-lg font-black text-slate-900">{classTotalHours} Hrs</p>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Taught</p>
+                  <div className="p-3 bg-white/75 rounded-2xl border border-[#DCE7F5] text-center">
+                    <p className="text-lg font-black text-[#0B1F3A]">{classTotalHours} Hrs</p>
+                    <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider">Total Taught</p>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                    <p className="text-lg font-black text-slate-900">{lessonReports.length}</p>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Classes Logged</p>
+                  <div className="p-3 bg-white/75 rounded-2xl border border-[#DCE7F5] text-center">
+                    <p className="text-lg font-black text-[#0B1F3A]">{lessonReports.length}</p>
+                    <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider">Classes Logged</p>
                   </div>
                 </div>
 
                 {/* Recent Timeline/Logs */}
                 <div>
-                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">Recent Lessons</h4>
+                  <h4 className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider mb-3">Recent Lessons</h4>
                   {lessonReports.length === 0 ? (
-                    <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                      <p className="text-xs text-slate-400 font-medium">No lessons logged for this class.</p>
+                    <div className="text-center py-6 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                      <p className="text-xs text-[#3B4E66] font-medium">No lessons logged for this class.</p>
                     </div>
                   ) : (
                     <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                       {lessonReports.slice(0, 5).map((rep) => (
                         <div 
                           key={rep._id || rep.id} 
-                          className="p-3 bg-slate-50 hover:bg-slate-100/70 border border-slate-100 rounded-xl transition-all"
+                          className="p-3 bg-white/75 hover:bg-[#EEF6FF]/70 border border-[#DCE7F5] rounded-xl transition-all"
                         >
                           <div className="flex justify-between items-start gap-2 mb-1.5">
-                            <span className="text-[10px] font-bold text-slate-400">
+                            <span className="text-[10px] font-bold text-[#3D6898]">
                               {new Date(rep.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
                             </span>
-                            <span className="text-[9px] font-extrabold bg-cyan-50 text-cyan-700 px-1.5 py-0.5 rounded-md border border-cyan-100">
+                            <span className="text-[9px] font-extrabold bg-[#EEF6FF] text-[#1F5A96] px-1.5 py-0.5 rounded-md border border-[#CBE0F7]">
                               {rep.duration}
                             </span>
                           </div>
-                          <p className="text-xs font-bold text-slate-800 line-clamp-1">{rep.chapter}</p>
-                          <p className="text-[11px] text-slate-500 line-clamp-1">{rep.topic}</p>
+                          <p className="text-xs font-bold text-[#0B1F3A] line-clamp-1">{rep.chapter}</p>
+                          <p className="text-[11px] text-[#3B4E66] line-clamp-1">{rep.topic}</p>
                           {rep.remark && (
-                            <p className="text-[10px] text-slate-400 italic mt-1 border-t border-slate-200/50 pt-1">
+                            <p className="text-[10px] text-[#3D6898] italic mt-1 border-t border-[#DCE7F5] pt-1">
                               "{rep.remark}"
                             </p>
                           )}
@@ -769,27 +769,27 @@ const StudentClassroom = () => {
           </aside>
           )}
 
-          <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8 space-y-6">
-            <div className="space-y-2"><h3 className="text-base font-semibold text-slate-900 flex items-center gap-2"><BookOpen className="w-4 h-4 text-indigo-600" />Class overview</h3><p className="text-sm text-slate-500">One place for all your MCQ tests, assignments, and study materials for this subject.</p><ul className="mt-1 text-sm text-slate-600 space-y-1 list-disc list-inside"><li>Take MCQ tests and download resources</li><li>Access study materials shared by your tutor</li></ul></div>
-            <div className="border-t border-slate-100 pt-4 space-y-5">
+          <aside className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
+            <div className="space-y-2"><h3 className="text-base font-semibold text-[#0B1F3A] flex items-center gap-2"><BookOpen className="w-4 h-4 text-[#1F5A96]" />Class overview</h3><p className="text-sm text-[#3B4E66]">One place for all your MCQ tests, assignments, and study materials for this subject.</p><ul className="mt-1 text-sm text-[#3B4E66] space-y-1 list-disc list-inside"><li>Take MCQ tests and download resources</li><li>Access study materials shared by your tutor</li></ul></div>
+            <div className="border-t border-[#DCE7F5] pt-4 space-y-5">
               {!isEZone && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-slate-900">Teachers</h4>
-                  <span className="text-xs text-slate-400">{teachers.length} {teachers.length === 1 ? "teacher" : "teachers"}</span>
+                    <h4 className="text-sm font-semibold text-[#0B1F3A]">Teachers</h4>
+                  <span className="text-xs text-[#3D6898]">{teachers.length} {teachers.length === 1 ? "teacher" : "teachers"}</span>
                 </div>
                 <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                   {teachers.length === 0 ? (
-                    <div className="text-xs text-slate-400 py-2">No teachers assigned</div>
+                    <div className="text-xs text-[#3B4E66] py-2">No teachers assigned</div>
                   ) : (
                     teachers.map((teacher) => (
-                      <div key={teacher._id || teacher.id || teacher.email || teacher.name} className="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors">
-                        <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-xs font-bold text-indigo-700 overflow-hidden shrink-0">
+                      <div key={teacher._id || teacher.id || teacher.email || teacher.name} className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#EEF6FF] transition-colors">
+                        <div className="w-8 h-8 rounded-full bg-[#E1EEFD] flex items-center justify-center text-xs font-bold text-[#0D356E] overflow-hidden shrink-0">
                           {teacher.avatarUrl ? <img src={teacher.avatarUrl} alt={teacher.name} className="w-full h-full object-cover" /> : (teacher.name?.[0] || "?").toUpperCase()}
                         </div>
                         <div className="flex flex-col min-w-0">
-                          <span className="text-sm text-slate-800 font-medium truncate">{teacher.name || "Assigned Teacher"}</span>
-                          <span className="text-[11px] text-slate-400 truncate">{teacher.email || "Teacher"}</span>
+                          <span className="text-sm text-[#0B1F3A] font-medium truncate">{teacher.name || "Assigned Teacher"}</span>
+                          <span className="text-[11px] text-[#3B4E66] truncate">{teacher.email || "Teacher"}</span>
                         </div>
                       </div>
                     ))
@@ -799,26 +799,26 @@ const StudentClassroom = () => {
               )}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-semibold text-slate-900">Classmates</h4>
-                  <span className="text-xs text-slate-400">{classmates.length} students</span>
+                  <h4 className="text-sm font-semibold text-[#0B1F3A]">Classmates</h4>
+                  <span className="text-xs text-[#3D6898]">{classmates.length} students</span>
                 </div>
                 <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
                   {classmates.length === 0 ? (
-                    <div className="text-xs text-slate-400 py-2">No classmates enrolled yet</div>
+                    <div className="text-xs text-[#3B4E66] py-2">No classmates enrolled yet</div>
                   ) : (
                     classmates.map((mate) => {
                       const isMe = user?.email && mate?.email && user.email.toLowerCase() === mate.email.toLowerCase();
                       return (
-                        <div key={mate._id || mate.id || mate.email || mate.name} className="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors">
-                          <div className="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center text-xs font-bold text-cyan-700 overflow-hidden shrink-0">
+                        <div key={mate._id || mate.id || mate.email || mate.name} className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#EEF6FF] transition-colors">
+                          <div className="w-8 h-8 rounded-full bg-[#EEF6FF] border border-[#CBE0F7] flex items-center justify-center text-xs font-bold text-[#1F5A96] overflow-hidden shrink-0">
                             {mate.avatarUrl ? <img src={mate.avatarUrl} alt={mate.name} className="w-full h-full object-cover" /> : (mate.initial || mate.name?.[0] || "?").toUpperCase()}
                           </div>
                           <div className="flex flex-col min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-sm text-slate-800 font-medium truncate">{mate.name || "Student"}</span>
-                              {isMe && <span className="px-2 py-0.5 rounded-full bg-slate-900 text-[10px] font-bold uppercase tracking-wider text-white">You</span>}
+                              <span className="text-sm text-[#0B1F3A] font-medium truncate">{mate.name || "Student"}</span>
+                              {isMe && <span className="px-2 py-0.5 rounded-full bg-[#0D356E] text-[10px] font-bold uppercase tracking-wider text-white">You</span>}
                             </div>
-                            <span className="text-[11px] text-slate-400 truncate">{mate.email || "Student"}</span>
+                            <span className="text-[11px] text-[#3B4E66] truncate">{mate.email || "Student"}</span>
                           </div>
                         </div>
                       );
@@ -826,32 +826,32 @@ const StudentClassroom = () => {
                   )}
                 </div>
               </div>
-              <div className="space-y-3"><div className="flex items-center justify-between"><h4 className="text-sm font-semibold text-slate-900">Exams</h4><span className="text-xs text-slate-400">{exams.length}</span></div><div className="space-y-2 max-h-44 overflow-y-auto pr-1">{loadingExams ? <div className="flex items-center justify-center py-4 text-slate-400"><Loader2 className="w-4 h-4 animate-spin" /></div> : exams.length > 0 ? exams.map((exam) => <div key={exam._id} className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all hover:border-cyan-200 hover:bg-cyan-50/50"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-medium text-slate-900 truncate">{exam.title}</p><p className="mt-1 text-xs text-slate-500">{exam.subject} • {exam.duration} mins</p></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-500 border border-slate-200">{exam.examCategory || "scheduled"}</span></div><p className="mt-2 text-xs text-slate-500">{exam.date ? new Date(exam.date).toLocaleDateString() : "Scheduled soon"}</p></div>) : <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center"><p className="text-sm text-slate-500">No exams scheduled yet.</p></div>}</div></div>
+              <div className="space-y-3"><div className="flex items-center justify-between"><h4 className="text-sm font-semibold text-[#0B1F3A]">Exams</h4><span className="text-xs text-[#3D6898]">{exams.length}</span></div><div className="space-y-2 max-h-44 overflow-y-auto pr-1">{loadingExams ? <div className="flex items-center justify-center py-4 text-[#1F5A96]"><Loader2 className="w-4 h-4 animate-spin" /></div> : exams.length > 0 ? exams.map((exam) => <div key={exam._id} className="rounded-2xl border border-[#DCE7F5] bg-white/75 px-4 py-3 transition-all hover:border-[#3495E6]/50 hover:bg-[#EEF6FF]/60"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-medium text-[#0B1F3A] truncate">{exam.title}</p><p className="mt-1 text-xs text-[#3B4E66]">{exam.subject} • {exam.duration} mins</p></div><span className="rounded-full bg-[#EEF6FF] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#1F5A96] border border-[#CBE0F7]">{exam.examCategory || "scheduled"}</span></div><p className="mt-2 text-xs text-[#3D6898]">{exam.date ? new Date(exam.date).toLocaleDateString() : "Scheduled soon"}</p></div>) : <div className="rounded-2xl border border-dashed border-[#CBE0F7] glass-subtle px-4 py-6 text-center"><p className="text-sm text-[#3B4E66]">No exams scheduled yet.</p></div>}</div></div>
             </div>
           </aside>
         </div>
       </div>
       {isSubmitModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl p-8 md:p-10 space-y-6 animate-in zoom-in-95 duration-300">
+          <div className="glass-panel w-full max-w-md rounded-[2.5rem] border-[#DCE7F5] shadow-2xl p-8 md:p-10 space-y-6 animate-in zoom-in-95 duration-300">
             <div className="text-center">
-              <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-4"><Upload className="w-8 h-8" /></div>
-              <h3 className="text-2xl font-black text-slate-900">Submit Homework</h3>
-              <p className="text-slate-500 text-sm mt-2">Uploading for: <span className="font-bold text-slate-700">{selectedAssignment?.title}</span></p>
+              <div className="w-16 h-16 bg-[#EEF6FF] text-[#1F5A96] border border-[#CBE0F7] rounded-3xl flex items-center justify-center mx-auto mb-4"><Upload className="w-8 h-8" /></div>
+              <h3 className="text-2xl font-black text-[#0B1F3A]">Submit Homework</h3>
+              <p className="text-[#3B4E66] text-sm mt-2">Uploading for: <span className="font-bold text-[#0B1F3A]">{selectedAssignment?.title}</span></p>
             </div>
             <form onSubmit={handleSubmitHomework} className="space-y-6">
               <div className="space-y-2">
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Upload Document or Image</label>
+                <label className="block text-[10px] font-black text-[#3D6898] uppercase tracking-widest pl-1">Upload Document or Image</label>
                 <div className="relative group">
                   <input type="file" accept="application/pdf,image/jpeg,image/jpg,image/png" onChange={handleFileChange} className="hidden" id="homework-file" />
-                  <label htmlFor="homework-file" className={`flex flex-col items-center justify-center w-full h-32 px-4 bg-slate-50 border-2 border-dashed rounded-[2rem] cursor-pointer group-hover:bg-slate-100 transition-all ${selectedFile ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200 group-hover:border-indigo-300"}`}>
-                    <div className="flex flex-col items-center justify-center py-6">{selectedFile ? <><CheckCircle2 className="w-8 h-8 text-emerald-500 mb-2" /><p className="text-xs font-bold text-emerald-700 truncate max-w-[200px]">{selectedFile.name}</p><p className="text-[10px] text-emerald-600/60 mt-1 uppercase font-black">Ready to submit</p></> : <><FileText className="w-8 h-8 text-slate-400 mb-2 group-hover:text-indigo-500 transition-colors" /><p className="text-xs font-bold text-slate-600">Click to browse</p><p className="text-[10px] text-slate-400 mt-1">PDF, JPG or PNG (Max 5MB)</p></>}</div>
+                  <label htmlFor="homework-file" className={`flex flex-col items-center justify-center w-full h-32 px-4 bg-white/75 border-2 border-dashed rounded-[2rem] cursor-pointer group-hover:bg-[#EEF6FF]/60 transition-all ${selectedFile ? "border-emerald-300 bg-emerald-50/30" : "border-[#CBE0F7] group-hover:border-[#1F5A96]"}`}>
+                    <div className="flex flex-col items-center justify-center py-6">{selectedFile ? <><CheckCircle2 className="w-8 h-8 text-emerald-500 mb-2" /><p className="text-xs font-bold text-emerald-700 truncate max-w-[200px]">{selectedFile.name}</p><p className="text-[10px] text-emerald-600/60 mt-1 uppercase font-black">Ready to submit</p></> : <><FileText className="w-8 h-8 text-[#3D6898] mb-2 group-hover:text-[#1F5A96] transition-colors" /><p className="text-xs font-bold text-[#0B1F3A]">Click to browse</p><p className="text-[10px] text-[#3B4E66] mt-1">PDF, JPG or PNG (Max 5MB)</p></>}</div>
                   </label>
                 </div>
               </div>
               <div className="flex gap-4">
-                <button type="button" onClick={() => { setIsSubmitModalOpen(false); setSelectedAssignment(null); setSelectedFile(null); }} className="flex-1 py-4 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm hover:bg-slate-200 transition-colors">Cancel</button>
-                <button type="submit" disabled={submitting || !selectedFile} className="flex-[2] py-4 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-xl shadow-slate-900/20 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">{submitting ? <><Loader2 className="w-4 h-4 animate-spin" />Submitting...</> : "Submit File"}</button>
+                <button type="button" onClick={() => { setIsSubmitModalOpen(false); setSelectedAssignment(null); setSelectedFile(null); }} className="flex-1 py-4 rounded-2xl bg-[#EEF6FF] text-[#1F5A96] font-bold text-sm hover:bg-[#E1EEFD] transition-colors">Cancel</button>
+                <button type="submit" disabled={submitting || !selectedFile} className="btn-primary-blue flex-[2] py-4 rounded-2xl font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">{submitting ? <><Loader2 className="w-4 h-4 animate-spin" />Submitting...</> : "Submit File"}</button>
               </div>
             </form>
           </div>
@@ -860,9 +860,9 @@ const StudentClassroom = () => {
       {/* Submission Preview - Reusing the same logic but triggering unified modal */}
       {previewLoading && !selectedMaterial && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl p-8 flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 animate-spin text-cyan-600" />
-            <p className="text-sm font-bold text-slate-700">Loading submission preview...</p>
+          <div className="glass-panel rounded-3xl p-8 flex flex-col items-center gap-4">
+            <Loader2 className="w-10 h-10 animate-spin text-[#1F5A96]" />
+            <p className="text-sm font-bold text-[#0B1F3A]">Loading submission preview...</p>
           </div>
         </div>
       )}
@@ -885,12 +885,12 @@ const StudentClassroom = () => {
           <div className="bg-white w-full max-w-5xl h-[85vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-300">
             <div className="flex items-center justify-between p-4 md:p-6 border-b border-slate-100">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-cyan-600" />
+                <div className="w-10 h-10 rounded-xl bg-[#EEF6FF] flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-[#1F5A96]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 leading-tight">{selectedMaterial.title}</h3>
-                  <p className="text-xs text-slate-500">{selectedMaterial.isLecture ? "Lecture Note" : selectedMaterial.isSubmission ? "Assignment Submission" : selectedMaterial.isAttachment ? "Attachment" : (selectedMaterial.subject || fallbackSubject)}</p>
+                  <h3 className="font-bold text-[#0B1F3A] leading-tight">{selectedMaterial.title}</h3>
+                  <p className="text-xs text-[#3B4E66]">{selectedMaterial.isLecture ? "Lecture Note" : selectedMaterial.isSubmission ? "Assignment Submission" : selectedMaterial.isAttachment ? "Attachment" : (selectedMaterial.subject || fallbackSubject)}</p>
                 </div>
               </div>
               <button
@@ -1031,11 +1031,11 @@ const StudentClassroom = () => {
 
                 return (
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-white text-center">
-                    <div className="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center mb-4">
-                      <BookOpen className="w-10 h-10 text-cyan-600" />
+                    <div className="w-20 h-20 rounded-full bg-[#EEF6FF] flex items-center justify-center mb-4">
+                      <BookOpen className="w-10 h-10 text-[#1F5A96]" />
                     </div>
-                    <h4 className="text-lg font-bold text-slate-900">Preview Not Supported</h4>
-                    <p className="text-sm text-slate-500 max-w-xs mt-2">
+                    <h4 className="text-lg font-bold text-[#0B1F3A]">Preview Not Supported</h4>
+                    <p className="text-sm text-[#3B4E66] max-w-xs mt-2">
                       This file type cannot be previewed directly.
                       You can try opening it in a new tab or downloading it.
                     </p>
@@ -1044,7 +1044,7 @@ const StudentClassroom = () => {
                         href={publicUrl || url || rawUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className={`px-6 py-3 rounded-xl font-bold text-sm ${publicUrl || url || rawUrl ? "bg-cyan-600 text-white" : "bg-slate-200 text-slate-400 pointer-events-none"}`}
+                        className={`px-6 py-3 rounded-xl font-bold text-sm ${publicUrl || url || rawUrl ? "btn-primary-blue" : "bg-slate-200 text-slate-400 pointer-events-none"}`}
                       >
                         Open in New Tab
                       </a>
@@ -1060,10 +1060,10 @@ const StudentClassroom = () => {
               })()}
             </div>
 
-            <div className="p-4 md:p-6 border-t border-slate-100 flex items-center justify-end gap-3 bg-white">
+            <div className="p-4 md:p-6 border-t border-[#DCE7F5] flex items-center justify-end gap-3 bg-white">
               <button
                 onClick={() => { setSelectedMaterial(null); setPreviewSubmission(null); }}
-                className="px-8 py-3 rounded-2xl bg-cyan-600 text-white text-sm font-bold hover:bg-cyan-700 transition-colors shadow-md"
+                className="btn-primary-blue px-8 py-3 rounded-2xl text-sm font-bold"
               >
                 Close Preview
               </button>

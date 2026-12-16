@@ -61,29 +61,29 @@ const StudentMaterials = () => {
         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700">
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <p className="text-xs font-semibold text-cyan-600 uppercase tracking-[0.16em] mb-1">
+                    <p className="text-xs font-semibold text-[#1F5A96] uppercase tracking-[0.16em] mb-1">
                         Official resources
                     </p>
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] tracking-tight">
                         Study materials & question papers
                     </h1>
-                    <p className="mt-2 text-slate-500">
+                    <p className="mt-2 text-[#3B4E66]">
                         Synapse official notes, worksheets, and previous/model question papers for{" "}
-                        <span className="font-semibold text-slate-700">Class {userClass}</span>.
+                        <span className="font-semibold text-[#0B1F3A]">Class {userClass}</span>.
                     </p>
                 </div>
             </header>
 
             {/* Tabs + filters */}
-            <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 md:p-6">
+            <div className="glass-panel rounded-3xl border-[#DCE7F5] p-5 md:p-6">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="inline-flex p-1 bg-slate-100 rounded-2xl">
+                    <div className="inline-flex p-1 bg-[#EEF6FF] border border-[#DCE7F5] rounded-2xl">
                         <button
                             type="button"
                             onClick={() => setActiveTab("materials")}
                             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${activeTab === "materials"
-                                    ? "bg-white text-cyan-700 shadow-sm"
-                                    : "text-slate-600 hover:text-slate-800"
+                                    ? "bg-white text-[#1F5A96] shadow-sm"
+                                    : "text-[#3B4E66] hover:text-[#0B1F3A]"
                                 }`}
                         >
                             Study materials
@@ -92,8 +92,8 @@ const StudentMaterials = () => {
                             type="button"
                             onClick={() => setActiveTab("papers")}
                             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${activeTab === "papers"
-                                    ? "bg-white text-cyan-700 shadow-sm"
-                                    : "text-slate-600 hover:text-slate-800"
+                                    ? "bg-white text-[#1F5A96] shadow-sm"
+                                    : "text-[#3B4E66] hover:text-[#0B1F3A]"
                                 }`}
                         >
                             Question papers
@@ -102,21 +102,21 @@ const StudentMaterials = () => {
 
                     <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
                         <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#3D6898]" />
                             <input
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder="Search title, subject, type, year…"
-                                className="w-full sm:w-80 pl-9 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white text-sm"
+                                className="w-full sm:w-80 pl-9 pr-3 py-2.5 rounded-2xl border border-[#CBE0F7] bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#1F5A96] focus:bg-white text-sm text-[#0B1F3A]"
                             />
                         </div>
 
                         <div className="relative">
-                            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#3D6898]" />
                             <select
                                 value={subjectFilter}
                                 onChange={(e) => setSubjectFilter(e.target.value)}
-                                className="w-full sm:w-56 pl-9 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white text-sm appearance-none"
+                                className="w-full sm:w-56 pl-9 pr-3 py-2.5 rounded-2xl border border-[#CBE0F7] bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#1F5A96] focus:bg-white text-sm text-[#0B1F3A] appearance-none"
                             >
                                 <option value="All">All subjects</option>
                                 {subjects.map((s) => (
@@ -134,31 +134,31 @@ const StudentMaterials = () => {
                     <div className="lg:col-span-2 space-y-3">
                         {loading ? (
                             <div className="flex justify-center py-10">
-                                <Loader2 className="w-8 h-8 animate-spin text-cyan-600" />
+                                <Loader2 className="w-8 h-8 animate-spin text-[#1F5A96]" />
                             </div>
                         ) : items.length === 0 ? (
-                            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 text-slate-600 text-sm">
+                            <div className="p-6 rounded-2xl glass-subtle border-[#CBE0F7] text-[#3B4E66] text-sm">
                                 No results found. Try changing subject filter or search keywords.
                             </div>
                         ) : (
                             items.map((it) => (
                                 <div
                                     key={it._id}
-                                    className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-100 hover:border-cyan-100 transition-colors"
+                                    className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 hover:bg-[#EEF6FF]/70 border border-[#DCE7F5] hover:border-[#CBE0F7] transition-colors"
                                 >
                                     <div className="flex items-start gap-3 flex-1 cursor-pointer" onClick={() => setSelectedMaterial(it)}>
-                                        <div className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                                        <div className="w-11 h-11 rounded-2xl bg-[#EEF6FF] border border-[#CBE0F7] flex items-center justify-center shrink-0">
                                             {activeTab === "materials" ? (
-                                                <BookOpen className="w-5 h-5 text-indigo-600" />
+                                                <BookOpen className="w-5 h-5 text-[#1F5A96]" />
                                             ) : (
                                                 <FileText className="w-5 h-5 text-emerald-600" />
                                             )}
                                         </div>
                                         <div className="space-y-1 min-w-0">
-                                            <p className="text-sm font-semibold text-slate-900 truncate hover:text-cyan-600 transition-colors">
+                                            <p className="text-sm font-semibold text-[#0B1F3A] truncate hover:text-[#1F5A96] transition-colors">
                                                 {it.title}
                                             </p>
-                                            <p className="text-xs text-slate-500">
+                                            <p className="text-xs text-[#3B4E66]">
                                                 {it.subject}
                                                 {activeTab === "papers" && it.year ? ` • ${it.year}` : ""}
                                                 {" • "}
@@ -174,7 +174,7 @@ const StudentMaterials = () => {
                                         <button
                                             type="button"
                                             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSelectedMaterial(it); }}
-                                            className="inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full bg-cyan-600 text-white text-xs font-bold shadow-sm hover:bg-cyan-700 transition-all hover:scale-105"
+                                            className="btn-primary-blue inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full text-xs font-bold"
                                             title="View File"
                                         >
                                             <Eye className="w-4 h-4" />
@@ -187,17 +187,17 @@ const StudentMaterials = () => {
                     </div>
 
                     {/* Info card */}
-                    <aside className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 h-fit">
-                        <h3 className="text-sm font-bold text-slate-900">
+                    <aside className="glass-subtle rounded-2xl border-[#DCE7F5] p-5 h-fit">
+                        <h3 className="text-sm font-bold text-[#0B1F3A]">
                             What you’ll find here
                         </h3>
-                        <ul className="mt-3 text-sm text-slate-600 space-y-2 list-disc list-inside">
+                        <ul className="mt-3 text-sm text-[#3B4E66] space-y-2 list-disc list-inside">
                             <li>Synapse official notes & worksheets</li>
                             <li>Slides / PPT links shared by Synapse</li>
                             <li>Previous year and model question papers</li>
                         </ul>
-                        <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                            <p className="text-xs text-slate-500">
+                        <div className="mt-4 p-4 rounded-2xl bg-white/75 border border-[#DCE7F5]">
+                            <p className="text-xs text-[#3B4E66]">
                                 Tip: Use the subject filter to quickly find resources for a specific
                                 subject.
                             </p>
@@ -218,12 +218,12 @@ const StudentMaterials = () => {
                     <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-300">
                         <div className="flex items-center justify-between p-4 md:p-6 border-b border-slate-100">
                             <div className="flex items-center gap-4">
-                                <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center">
-                                    <FileText className="w-6 h-6 text-cyan-600" />
+                                <div className="w-10 h-10 rounded-xl bg-[#EEF6FF] flex items-center justify-center">
+                                    <FileText className="w-6 h-6 text-[#1F5A96]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-bold text-slate-900 line-clamp-1">{selectedMaterial.title}</h3>
-                                    <p className="text-xs text-slate-500">Study Material</p>
+                                    <h3 className="text-lg font-bold text-[#0B1F3A] line-clamp-1">{selectedMaterial.title}</h3>
+                                    <p className="text-xs text-[#3B4E66]">Study Material</p>
                                 </div>
                             </div>
                             <button 
@@ -283,11 +283,11 @@ const StudentMaterials = () => {
                                 } else {
                                     return (
                                         <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-white text-center">
-                                            <div className="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center mb-4">
-                                                <FileText className="w-10 h-10 text-cyan-600" />
+                                            <div className="w-20 h-20 rounded-full bg-[#EEF6FF] flex items-center justify-center mb-4">
+                                                <FileText className="w-10 h-10 text-[#1F5A96]" />
                                             </div>
-                                            <h4 className="text-lg font-bold text-slate-900">Preview Not Supported</h4>
-                                            <p className="text-sm text-slate-500 max-w-xs mt-2">
+                                            <h4 className="text-lg font-bold text-[#0B1F3A]">Preview Not Supported</h4>
+                                            <p className="text-sm text-[#3B4E66] max-w-xs mt-2">
                                                 This file type cannot be previewed directly. 
                                                 You can try opening it in a new tab or downloading it.
                                             </p>
@@ -296,7 +296,7 @@ const StudentMaterials = () => {
                                                     href={url} 
                                                     target="_blank" 
                                                     rel="noreferrer"
-                                                    className="px-6 py-3 bg-cyan-600 text-white rounded-xl font-bold text-sm"
+                                                    className="btn-primary-blue px-6 py-3 rounded-xl font-bold text-sm"
                                                 >
                                                     Open in New Tab
                                                 </a>
@@ -313,10 +313,10 @@ const StudentMaterials = () => {
                             })()}
                         </div>
 
-                        <div className="p-4 md:p-6 border-t border-slate-100 flex items-center justify-end gap-3 bg-white">
+                        <div className="p-4 md:p-6 border-t border-[#DCE7F5] flex items-center justify-end gap-3 bg-white">
                             <button
                                 onClick={() => setSelectedMaterial(null)}
-                                className="px-8 py-3 rounded-2xl bg-cyan-600 text-white text-sm font-bold hover:bg-cyan-700 transition-colors shadow-md"
+                                className="btn-primary-blue px-8 py-3 rounded-2xl text-sm font-bold"
                             >
                                 Close Preview
                             </button>

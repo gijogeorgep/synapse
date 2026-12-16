@@ -23,6 +23,8 @@ import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import apiClient from '../../api/apiClient';
+import CustomSelect from '../../components/Shared/CustomSelect';
+import CustomTimePicker from '../../components/Shared/CustomTimePicker';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -435,8 +437,8 @@ const LessonTracker = () => {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Lesson Tracker</h1>
-          <p className="text-slate-500 text-sm">Digital version of the teacher's lesson tracking spreadsheet</p>
+          <h1 className="text-2xl font-bold text-[#0B1F3A] tracking-tight">Lesson Tracker</h1>
+          <p className="text-[#3B4E66] text-sm">Digital version of the teacher's lesson tracking spreadsheet</p>
         </div>
         {canManage && (
           <div className="flex items-center gap-2">
@@ -475,7 +477,7 @@ const LessonTracker = () => {
                 }
                 setShowForm(!showForm);
               }}
-              className="flex items-center gap-2 px-5 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-all font-bold text-sm shadow-lg shadow-cyan-100"
+              className="btn-primary-blue flex items-center gap-2 px-5 py-2 rounded-lg font-bold text-sm"
             >
               {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               {showForm ? 'CANCEL' : 'ADD NEW ENTRY'}
@@ -488,15 +490,15 @@ const LessonTracker = () => {
       {showForm && (
         <div className="bg-slate-50/50 p-1 border-y border-slate-200 -mx-4 md:-mx-8 animate-in fade-in slide-in-from-top-4 duration-500">
           <div className="max-w-5xl mx-auto p-6">
-            <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
-              <div className="bg-cyan-600 px-6 py-4 flex items-center justify-between">
+            <div className="glass-panel rounded-2xl border-[#DCE7F5] overflow-hidden">
+              <div className="bg-gradient-to-r from-[#0D356E] via-[#1F5A96] to-[#3495E6] px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="bg-white/20 p-2 rounded-lg">
                     {isEditing ? <Edit className="w-5 h-5 text-white" /> : <Plus className="w-5 h-5 text-white" />}
                   </div>
                   <div>
                     <h2 className="text-white font-bold">{isEditing ? 'Edit Lesson Log' : 'New Lesson Log'}</h2>
-                    <p className="text-cyan-100 text-[11px] uppercase tracking-widest font-medium">Session Details</p>
+                    <p className="text-[#DCEEFF] text-[11px] uppercase tracking-widest font-medium">Session Details</p>
                   </div>
                 </div>
                 <button
@@ -537,25 +539,25 @@ const LessonTracker = () => {
                       </label>
                       {isAdmin ? (
                         <div className="relative">
-                          <select
-                            name="faculty"
+                          <input
+                            type="text"
                             required
                             value={formData.faculty}
-                            onChange={handleInputChange}
-                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm appearance-none cursor-pointer pr-10"
-                          >
-                            <option value="">Select Faculty</option>
-                            {teachers.map((teacher) => (
-                              <option key={teacher._id || teacher.name} value={teacher.name}>
-                                {teacher.name}
-                              </option>
-                            ))}
-                          </select>
-                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-                            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                            </svg>
-                          </div>
+                            onChange={() => {}}
+                            className="sr-only"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                          />
+                          <CustomSelect
+                            value={formData.faculty}
+                            onChange={(val) => handleInputChange({ target: { name: 'faculty', value: val } })}
+                            placeholder="Select Faculty"
+                            options={teachers.map((teacher) => ({
+                              value: teacher.name,
+                              label: teacher.name,
+                            }))}
+                            buttonClassName="rounded-xl py-2.5"
+                          />
                         </div>
                       ) : (
                         <input
@@ -572,20 +574,29 @@ const LessonTracker = () => {
 
                     <div className="space-y-2">
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                        <GraduationCap className="w-3.5 h-3.5 text-cyan-500" /> Class / Batch
+                        <GraduationCap className="w-3.5 h-3.5 text-[#1F5A96]" /> Class / Batch
                       </label>
-                      <select
-                        name="class"
-                        required
-                        value={formData.class}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm appearance-none cursor-pointer"
-                      >
-                        <option value="">Select Classroom</option>
-                        {classrooms.map(cls => (
-                          <option key={cls._id} value={cls.name}>{cls.name}</option>
-                        ))}
-                      </select>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          required
+                          value={formData.class}
+                          onChange={() => {}}
+                          className="sr-only"
+                          tabIndex={-1}
+                          aria-hidden="true"
+                        />
+                        <CustomSelect
+                          value={formData.class}
+                          onChange={(val) => handleInputChange({ target: { name: 'class', value: val } })}
+                          placeholder="Select Classroom"
+                          options={classrooms.map((cls) => ({
+                            value: cls.name,
+                            label: cls.name,
+                          }))}
+                          buttonClassName="rounded-xl py-2.5"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -641,29 +652,25 @@ const LessonTracker = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-cyan-500" /> Start
+                        <label className="text-xs font-bold text-[#0B1F3A] flex items-center gap-2">
+                          <Clock className="w-3.5 h-3.5 text-[#1F5A96]" /> Start
                         </label>
-                        <input
-                          type="time"
-                          name="startTime"
-                          required
+                        <CustomTimePicker
                           value={formData.startTime}
-                          onChange={handleInputChange}
-                          className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm"
+                          required
+                          placeholder="Start time"
+                          onChange={(val) => handleInputChange({ target: { name: 'startTime', value: val } })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-cyan-500" /> End
+                        <label className="text-xs font-bold text-[#0B1F3A] flex items-center gap-2">
+                          <Clock className="w-3.5 h-3.5 text-[#1F5A96]" /> End
                         </label>
-                        <input
-                          type="time"
-                          name="endTime"
-                          required
+                        <CustomTimePicker
                           value={formData.endTime}
-                          onChange={handleInputChange}
-                          className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm"
+                          required
+                          placeholder="End time"
+                          onChange={(val) => handleInputChange({ target: { name: 'endTime', value: val } })}
                         />
                       </div>
                     </div>
@@ -703,7 +710,7 @@ const LessonTracker = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-10 py-3 bg-cyan-600 text-white rounded-xl font-bold hover:bg-cyan-700 transition-all shadow-xl shadow-cyan-200 uppercase text-xs tracking-widest flex items-center gap-2"
+                    className="btn-primary-blue px-10 py-3 rounded-xl font-bold uppercase text-xs tracking-widest flex items-center gap-2"
                   >
                     {isEditing ? <Edit className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                     {isEditing ? 'Update Entry' : 'Save Entry'}
@@ -721,8 +728,8 @@ const LessonTracker = () => {
           onClick={() => setActiveClassroom('All')}
           className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
             activeClassroom === 'All'
-              ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-100'
-              : 'bg-white text-slate-500 border border-slate-200 hover:border-cyan-200 hover:text-cyan-600'
+              ? 'btn-primary-blue'
+              : 'glass-panel text-[#3B4E66] border-[#CBE0F7] hover:border-[#1F5A96] hover:text-[#1F5A96]'
           }`}
         >
           All Classes
@@ -733,8 +740,8 @@ const LessonTracker = () => {
             onClick={() => setActiveClassroom(cls.name)}
             className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
               activeClassroom === cls.name
-                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-100'
-                : 'bg-white text-slate-500 border border-slate-200 hover:border-cyan-200 hover:text-cyan-600'
+                ? 'btn-primary-blue'
+                : 'glass-panel text-[#3B4E66] border-[#CBE0F7] hover:border-[#1F5A96] hover:text-[#1F5A96]'
             }`}
           >
             {cls.name}
@@ -743,17 +750,17 @@ const LessonTracker = () => {
       </div>
 
       {/* Table Section */}
-      <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] border border-slate-200 shadow-xl shadow-slate-100 overflow-hidden">
-        <div className="p-4 md:p-6 border-b border-slate-100 bg-white space-y-4 md:space-y-6">
+      <div className="glass-panel rounded-[1.5rem] md:rounded-[2rem] border-[#DCE7F5] overflow-hidden">
+        <div className="p-4 md:p-6 border-b border-[#DCE7F5] bg-white/75 space-y-4 md:space-y-6">
           {/* Top Bar: Search & Status */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-3 md:gap-4">
-              <div className="bg-cyan-50 p-2.5 md:p-3 rounded-xl md:rounded-2xl">
-                <FileSpreadsheet className="w-5 h-5 md:w-6 md:h-6 text-cyan-600" />
+              <div className="bg-[#EEF6FF] border border-[#CBE0F7] p-2.5 md:p-3 rounded-xl md:rounded-2xl">
+                <FileSpreadsheet className="w-5 h-5 md:w-6 md:h-6 text-[#1F5A96]" />
               </div>
               <div>
-                <h2 className="text-lg md:text-xl font-bold text-slate-800">Lesson History</h2>
-                <p className="text-slate-400 text-[10px] md:text-xs font-medium uppercase tracking-widest">
+                <h2 className="text-lg md:text-xl font-bold text-[#0B1F3A]">Lesson History</h2>
+                <p className="text-[#3D6898] text-[10px] md:text-xs font-medium uppercase tracking-widest">
                   Showing {activeClassroom} Records
                 </p>
               </div>
@@ -761,21 +768,21 @@ const LessonTracker = () => {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 md:gap-4 flex-1 lg:justify-end">
               <div className="relative flex-1 lg:max-w-md">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#3D6898]" />
                 <input
                   type="text"
                   placeholder="Search Subject, Faculty, Topic..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 md:py-3 text-sm rounded-xl md:rounded-2xl bg-slate-50 border-transparent focus:bg-white focus:border-cyan-500 focus:ring-4 focus:ring-cyan-50/50 outline-none transition-all"
+                  className="w-full pl-11 pr-4 py-2.5 md:py-3 text-sm rounded-xl md:rounded-2xl bg-white/80 border border-[#CBE0F7] focus:bg-white focus:border-[#1F5A96] focus:ring-4 focus:ring-[#1F5A96]/10 outline-none transition-all text-[#0B1F3A]"
                 />
               </div>
-              <div className="bg-slate-100 px-4 py-2.5 md:py-3 rounded-xl md:rounded-2xl flex items-center justify-between sm:justify-start gap-3">
+              <div className="bg-[#EEF6FF] border border-[#CBE0F7] px-4 py-2.5 md:py-3 rounded-xl md:rounded-2xl flex items-center justify-between sm:justify-start gap-3">
                 <div className="flex items-center gap-2">
-                  <Filter className="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-500" />
-                  <span className="text-xs md:text-sm font-bold text-slate-600">Total</span>
+                  <Filter className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#1F5A96]" />
+                  <span className="text-xs md:text-sm font-bold text-[#0B1F3A]">Total</span>
                 </div>
-                <span className="text-sm font-bold text-cyan-600 bg-white px-2 py-0.5 rounded-md shadow-sm">{filteredReports.length}</span>
+                <span className="text-sm font-bold text-[#1F5A96] bg-white px-2 py-0.5 rounded-md shadow-sm">{filteredReports.length}</span>
               </div>
             </div>
           </div>
@@ -852,7 +859,7 @@ const LessonTracker = () => {
         {/* Desktop View: Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse table-fixed min-w-[1200px]">
-            <thead className="bg-[#4472c4] text-white text-[11px] font-bold uppercase tracking-wider">
+            <thead className="bg-gradient-to-r from-[#0D356E] to-[#1F5A96] text-white text-[11px] font-bold uppercase tracking-wider">
               <tr>
                 <th className="px-3 py-4 border border-slate-300 w-28">DATE</th>
                 <th className="px-3 py-4 border border-slate-300 w-32">SUBJECT</th>
@@ -1033,16 +1040,15 @@ const LessonTracker = () => {
               Showing <span className="font-semibold text-slate-700">{filteredReports.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}</span>–<span className="font-semibold text-slate-700">{Math.min(currentPage * itemsPerPage, filteredReports.length)}</span> of <span className="font-semibold text-slate-700">{filteredReports.length}</span> entries
             </p>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 font-medium">Rows per page:</span>
-              <select
+              <span className="text-xs text-[#3D6898] font-medium">Rows per page:</span>
+              <CustomSelect
                 value={itemsPerPage}
-                onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                className="text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-1.5 outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer"
-              >
-                {[10, 25, 50, 100].map(n => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
+                onChange={(val) => { setItemsPerPage(Number(val)); setCurrentPage(1); }}
+                options={[10, 25, 50, 100]}
+                placement="top"
+                size="sm"
+                className="w-20"
+              />
             </div>
           </div>
           {/* Right: page navigation */}
@@ -1068,8 +1074,8 @@ const LessonTracker = () => {
                       onClick={() => handlePageChange(pageNum)}
                       className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                         currentPage === pageNum
-                          ? "bg-cyan-600 text-white shadow-sm"
-                          : "border border-slate-200 text-slate-600 hover:bg-slate-100"
+                          ? "btn-primary-blue"
+                          : "border border-[#CBE0F7] text-[#3B4E66] hover:bg-[#EEF6FF]"
                       }`}
                     >
                       {pageNum}
