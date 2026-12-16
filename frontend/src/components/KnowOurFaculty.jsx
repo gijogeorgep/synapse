@@ -12,11 +12,11 @@ const KnowOurFaculty = () => {
     <section
       ref={scopeRef}
       id="faculty"
-      className="relative w-full py-16 md:py-24 px-4 sm:px-6 bg-[#f8fafc] font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden scroll-mt-20 md:scroll-mt-24"
+      className="relative w-full py-16 md:py-24 px-4 sm:px-6 bg-transparent font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden scroll-mt-20 md:scroll-mt-24"
     >
-      {/* Subtle Ambient Blobs matching Synapse Blue/Cyan Theme */}
-      <div className="pointer-events-none absolute top-0 left-1/4 w-72 h-72 bg-cyan-400/10 rounded-full blur-[110px]" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 w-80 h-80 bg-blue-500/10 rounded-full blur-[120px]" />
+      {/* Subtle Ambient Blobs */}
+      <div className="pointer-events-none absolute top-0 left-1/4 w-72 h-72 bg-[#CBE2FF]/50 rounded-full blur-[110px]" />
+      <div className="pointer-events-none absolute bottom-0 right-1/4 w-80 h-80 bg-[#D4EAFF]/50 rounded-full blur-[120px]" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
@@ -24,9 +24,9 @@ const KnowOurFaculty = () => {
           <div
             data-gsap="reveal"
             data-y="18"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-100/60 border border-cyan-200 text-cyan-700 text-[10px] font-extrabold uppercase tracking-widest mb-5"
+            className="glass-subtle inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border-[#CBE0F7] text-[#3D6898] text-[10px] font-extrabold uppercase tracking-widest mb-5"
           >
-            <GraduationCap className="w-3.5 h-3.5" />
+            <GraduationCap className="w-3.5 h-3.5 text-[#1F5A96]" />
             Academic Mentors
           </div>
 
@@ -34,10 +34,10 @@ const KnowOurFaculty = () => {
             data-gsap="reveal"
             data-y="26"
             data-delay="0.06"
-            className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter font-['Outfit'] leading-tight mb-4"
+            className="text-4xl md:text-5xl lg:text-6xl font-black text-[#0B1F3A] tracking-tighter font-['Outfit'] leading-tight mb-4"
           >
             Know Our{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-600">
+            <span className="text-logo-gradient">
               Faculty
             </span>
           </h2>
@@ -46,7 +46,7 @@ const KnowOurFaculty = () => {
             data-gsap="reveal"
             data-y="26"
             data-delay="0.12"
-            className="text-slate-500 font-medium text-base md:text-lg leading-relaxed"
+            className="text-[#3B4E66] font-medium text-base md:text-lg leading-relaxed"
           >
             Learn from passionate subject specialists dedicated to making every
             concept clear, engaging, and exam-ready.
@@ -69,7 +69,7 @@ const KnowOurFaculty = () => {
         >
           <Link
             to="/faculties"
-            className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl font-bold text-sm uppercase tracking-wider text-white bg-gradient-to-r from-[#0c4a6e] via-[#0284c7] to-[#06b6d4] shadow-[0_14px_30px_rgba(2,132,199,0.28)] hover:shadow-[0_18px_38px_rgba(2,132,199,0.4)] hover:-translate-y-1 transition-all duration-300"
+            className="btn-primary-blue inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider"
           >
             Explore More
             <ArrowRight className="w-4 h-4" />

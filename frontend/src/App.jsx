@@ -23,8 +23,9 @@ import FAQ from "./components/FAQ";
 import Testimonials from "./components/Testimonials";
 import PromotionBanner from "./components/PromotionBanner";
 import LiveClassPopup from "./components/LiveClassPopup";
+import OurImpact from "./components/OurImpact";
 import AboutPage from "./pages/AboutPage";
-import KnowOurFaculty from "./components/KnowOurFaculty";
+import TechLeads from "./components/TechLeads";
 import FacultiesPage from "./pages/FacultiesPage";
 import MaintenancePage from "./pages/MaintenancePage";
 import NotFound from "./pages/NotFound";
@@ -112,44 +113,54 @@ function LandingPage() {
   }, []);
 
   return (
-    <>
-      <section id="home" className="scroll-mt-20 md:scroll-mt-24">
-        <Hero />
-      </section>
-      {showBanners && activeBanners.length > 0 && (
-        <PromotionBanner
-          banners={activeBanners}
-        />
-      )}
-      <section id="programs" className="scroll-mt-20 md:scroll-mt-24">
-        <Program />
-      </section>
-      <section id="about" className="scroll-mt-20 md:scroll-mt-24">
-        <About />
-        <div className="bg-[#f8fafc] pb-20 text-center">
-          <Link
-            to="/about"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-cyan-700 rounded-2xl font-bold border border-cyan-100 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all"
-          >
-            Learn more about our mission
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
-      <KnowOurFaculty />
-      <TutorsMultilanguage />
-      <VideoCard />
-      <Crescent />
-      <section id="reviews" className="scroll-mt-20 md:scroll-mt-24">
-        <Testimonials />
-      </section>
-      <section id="faq" className="scroll-mt-20 md:scroll-mt-24">
-        <FAQ />
-      </section>
-      <section id="contact" className="scroll-mt-20 md:scroll-mt-24">
-        <Contact />
-      </section>
-    </>
+    <div className="relative home-mesh-bg overflow-hidden">
+      {/* Subtle blurred ambient glow orbs across the home page */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute top-[18%] -left-32 h-[34rem] w-[34rem] rounded-full bg-[#CBE2FF]/45 blur-[130px]" />
+        <div className="absolute top-[48%] -right-32 h-[36rem] w-[36rem] rounded-full bg-[#D4EAFF]/50 blur-[140px]" />
+        <div className="absolute bottom-[8%] left-[22%] h-[30rem] w-[30rem] rounded-full bg-[#DCEEFF]/55 blur-[120px]" />
+      </div>
+
+      <div className="relative z-10">
+        <section id="home" className="scroll-mt-20 md:scroll-mt-24">
+          <Hero />
+        </section>
+        {showBanners && activeBanners.length > 0 && (
+          <PromotionBanner
+            banners={activeBanners}
+          />
+        )}
+        <OurImpact />
+        <section id="about" className="scroll-mt-20 md:scroll-mt-24">
+          <About />
+          <div className="pb-16 text-center">
+            <Link
+              to="/about"
+              className="glass-panel inline-flex items-center gap-2 px-8 py-4 text-[#0B1F3A] rounded-full font-bold hover:-translate-y-0.5 hover:shadow-lg transition-all"
+            >
+              Learn more about our mission
+              <ArrowRight className="w-4 h-4 text-[#1F5A96]" />
+            </Link>
+          </div>
+        </section>
+        <section id="programs" className="scroll-mt-20 md:scroll-mt-24">
+          <Program />
+        </section>
+        <TechLeads />
+        <TutorsMultilanguage />
+        <VideoCard />
+        <Crescent />
+        <section id="reviews" className="scroll-mt-20 md:scroll-mt-24">
+          <Testimonials />
+        </section>
+        <section id="faq" className="scroll-mt-20 md:scroll-mt-24">
+          <FAQ />
+        </section>
+        <section id="contact" className="scroll-mt-20 md:scroll-mt-24">
+          <Contact />
+        </section>
+      </div>
+    </div>
   );
 }
 
@@ -321,7 +332,7 @@ function AppContent() {
   const showNavbar = !isDashboardRoute && !showMaintenance;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col home-mesh-bg">
       <RouteSeo />
       <LiveClassPopup />
       {showNavbar && <Navbar />}
@@ -392,15 +403,19 @@ function AppContent() {
 }
 
 function App() {
-  const shouldSkipSplash = (() => {
+  const isPwaStandalone = (() => {
     try {
-      return window.location.pathname.startsWith("/form");
+      if (window.location.pathname.startsWith("/form")) return false;
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+      );
     } catch {
       return false;
     }
   })();
 
-  const [showSplash, setShowSplash] = useState(!shouldSkipSplash);
+  const [showSplash, setShowSplash] = useState(isPwaStandalone);
 
   return (
     <>

@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CheckCircle2,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Sparkles,
   Zap,
   Users,
@@ -22,17 +24,13 @@ const iconMap = {
   Clock
 };
 
-const ProgramCard = ({ program, index }) => {
+const ProgramCard = ({ program }) => {
   const navigate = useNavigate();
   const features = Array.isArray(program.features) ? program.features : [];
 
   return (
-    <div
-      data-gsap="reveal"
-      data-y="34"
-      data-delay={String(index * 0.07)}
-    >
-      <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden hover:shadow-xl transition-all group h-full flex flex-col">
+    <div className="h-full">
+      <div className="glass-panel rounded-[2rem] overflow-hidden hover:shadow-xl transition-all group h-full flex flex-col">
         {/* Image */}
         <div className="relative h-48">
           <img
@@ -53,18 +51,18 @@ const ProgramCard = ({ program, index }) => {
 
         {/* Content */}
         <div className="p-6 flex-1 flex flex-col">
-          <p className="text-sm text-slate-600 line-clamp-2 mb-4">
+          <p className="text-sm text-[#475569] line-clamp-2 mb-4">
             {program.description}
           </p>
           <div className="flex flex-wrap gap-2 mb-6">
             {features.slice(0, 3).map((f, i) => (
-              <div key={i} className="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-lg text-[10px] font-bold text-slate-500 uppercase">
-                <CheckCircle2 className="w-3 h-3 text-cyan-500" />
+              <div key={i} className="glass-subtle flex items-center gap-1 px-2.5 py-1 rounded-full border-[#DCE7F5] text-[10px] font-bold text-[#3B4E66] uppercase">
+                <CheckCircle2 className="w-3 h-3 text-[#1F5A96]" />
                 {f}
               </div>
             ))}
             {features.length > 3 && (
-              <div className="bg-slate-50 px-2 py-1 rounded-lg text-[10px] font-bold text-slate-500">
+              <div className="glass-subtle px-2.5 py-1 rounded-full border-[#DCE7F5] text-[10px] font-bold text-[#3B4E66]">
                 +{features.length - 3} more
               </div>
             )}
@@ -73,8 +71,8 @@ const ProgramCard = ({ program, index }) => {
           {/* CTA */}
           <button
             onClick={() => navigate(`/programs/${program._id}`)}
-            className="mt-auto w-full py-3 rounded-xl font-black text-[11px] uppercase tracking-widest text-white transition-all duration-300 active:scale-95 shadow-lg hover:opacity-90 cursor-pointer"
-            style={{ background: program.gradient || "linear-gradient(135deg, #0c4a6e 0%, #0e7490 50%, #06b6d4 100%)" }}
+            className="btn-primary-blue mt-auto w-full py-3 rounded-full font-black text-[11px] uppercase tracking-widest cursor-pointer"
+
           >
             <span className="flex items-center justify-center gap-2">
               Get Started <ArrowRight className="w-3.5 h-3.5" />
@@ -94,6 +92,48 @@ const Program = () => {
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(3);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    const updateVisibleCount = () => {
+      if (window.innerWidth >= 1024) {
+        setVisibleCount(3);
+      } else if (window.innerWidth >= 640) {
+        setVisibleCount(2);
+      } else {
+        setVisibleCount(1);
+      }
+    };
+    updateVisibleCount();
+    window.addEventListener("resize", updateVisibleCount);
+    return () => window.removeEventListener("resize", updateVisibleCount);
+  }, []);
+
+  const maxIndex = Math.max(0, programs.length - visibleCount);
+
+  useEffect(() => {
+    if (currentIndex > maxIndex) {
+      setCurrentIndex(maxIndex);
+    }
+  }, [currentIndex, maxIndex]);
+
+  const handleNext = useCallback(() => {
+    if (maxIndex === 0) return;
+    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+  }, [maxIndex]);
+
+  const handlePrev = useCallback(() => {
+    if (maxIndex === 0) return;
+    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
+  }, [maxIndex]);
+
+  useEffect(() => {
+    if (isPaused || maxIndex === 0) return;
+    const timer = setInterval(handleNext, 4500);
+    return () => clearInterval(timer);
+  }, [isPaused, maxIndex, handleNext]);
 
   useEffect(() => {
     const fetchProgramsData = async () => {
@@ -122,7 +162,7 @@ const Program = () => {
           font-family: 'Plus Jakarta Sans', sans-serif;
           width: 100%;
           min-height: 100vh;
-          background: #f8fafc;
+          background: transparent;
           padding: 40px 24px 140px;
           position: relative;
         }
@@ -134,13 +174,13 @@ const Program = () => {
           height: 800px;
           border-radius: 50%;
           filter: blur(120px);
-          opacity: 0.15;
+          opacity: 0.45;
           pointer-events: none;
           z-index: 0;
         }
 
-        .orb-1 { top: -200px; right: -200px; background: #06b6d4; }
-        .orb-2 { bottom: -200px; left: -200px; background: #0ea5e9; }
+        .orb-1 { top: -200px; right: -200px; background: #CBE2FF; }
+        .orb-2 { bottom: -200px; left: -200px; background: #D4EAFF; }
 
         .programs-grid {
           display: grid;
@@ -178,14 +218,14 @@ const Program = () => {
 
         <div className="text-center mb-10 relative z-10">
           <div data-gsap="reveal" data-y="20">
-            <span className="inline-block px-4 py-1.5 mb-6 text-[10px] font-black tracking-[0.2em] text-cyan-600 bg-cyan-50 border border-cyan-100 rounded-full uppercase">
+            <span className="glass-subtle inline-block px-4 py-1.5 mb-6 text-[10px] font-black tracking-[0.2em] text-[#3D6898] border-[#CBE0F7] rounded-full uppercase">
               Curated Opportunities
             </span>
           </div>
-          <h1 data-gsap="reveal" data-y="30" data-delay="0.08" className="text-4xl md:text-6xl font-black text-slate-900 mb-6 tracking-tight font-['Outfit']">
-            Elevate Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-indigo-600">Learning Journey</span>
+          <h1 data-gsap="reveal" data-y="30" data-delay="0.08" className="text-4xl md:text-6xl font-bold text-[#0B1F3A] mb-6 tracking-tight font-['Outfit']">
+            Elevate Your <span className="text-logo-gradient">Learning Journey</span>
           </h1>
-          <p data-gsap="reveal" data-y="26" data-delay="0.16" className="text-lg text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed">
+          <p data-gsap="reveal" data-y="26" data-delay="0.16" className="text-lg text-[#3B4E66] max-w-2xl mx-auto font-medium leading-relaxed">
             Explore academic programs tailored specifically for diverse educational goals, providing a clear path to excellence and personal growth.
           </p>
         </div>
@@ -221,10 +261,69 @@ const Program = () => {
             </div>
           </div>
         ) : (
-          <div className="programs-grid">
-            {programs.map((program, index) => (
-              <ProgramCard key={program._id || index} program={program} index={index} />
-            ))}
+          <div
+            className="max-w-[1200px] mx-auto relative z-10"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            {/* Carousel Viewport */}
+            <div className="overflow-hidden -mx-3 py-2">
+              <div
+                className="flex transition-transform duration-500 ease-out"
+                style={{
+                  transform: `translateX(-${currentIndex * (100 / visibleCount)}%)`,
+                }}
+              >
+                {programs.map((program, index) => (
+                  <div
+                    key={program._id || index}
+                    className="px-3 shrink-0"
+                    style={{ width: `${100 / visibleCount}%` }}
+                  >
+                    <ProgramCard program={program} />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Carousel Controls */}
+            {maxIndex > 0 && (
+              <div className="mt-8 flex items-center justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous programs"
+                  className="glass-panel w-11 h-11 rounded-full flex items-center justify-center text-[#0B1F3A] hover:text-[#1F5A96] hover:-translate-y-0.5 transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+
+                <div className="glass-subtle px-4 py-2 rounded-full border-[#CBE0F7] flex items-center gap-2">
+                  {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      aria-label={`Go to slide ${idx + 1}`}
+                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                        idx === currentIndex
+                          ? "w-7 bg-gradient-to-r from-[#0D356E] via-[#1F5A96] to-[#3495E6]"
+                          : "w-2 bg-[#CBE0F7] hover:bg-[#95C6FA]"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next programs"
+                  className="glass-panel w-11 h-11 rounded-full flex items-center justify-center text-[#0B1F3A] hover:text-[#1F5A96] hover:-translate-y-0.5 transition-all cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

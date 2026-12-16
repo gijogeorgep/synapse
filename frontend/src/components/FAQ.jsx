@@ -4,15 +4,15 @@ import useGsapReveal from "../hooks/useGsapReveal";
 
 const FAQItem = ({ question, answer, isOpen, onClick }) => {
   return (
-    <div className={`group border-b border-slate-200/60 last:border-0 transition-all duration-300 ${isOpen ? 'bg-white/50' : 'hover:bg-slate-50/50'}`}>
+    <div className={`group border-b border-[#DCE7F5] last:border-0 transition-all duration-300 ${isOpen ? 'bg-white/45' : 'hover:bg-white/25'}`}>
       <button
         onClick={onClick}
         className="w-full flex items-center justify-between py-6 px-4 md:px-8 text-left focus:outline-none"
       >
-        <span className={`text-lg font-bold tracking-tight transition-colors duration-300 ${isOpen ? 'text-cyan-700' : 'text-slate-800 group-hover:text-cyan-600'}`}>
+        <span className={`text-lg font-bold tracking-tight transition-colors duration-300 ${isOpen ? 'text-[#1F5A96]' : 'text-[#0B1F3A] group-hover:text-[#1F5A96]'}`}>
           {question}
         </span>
-        <div className={`flex-shrink-0 ml-4 transition-transform duration-500 rounded-full p-2 ${isOpen ? 'rotate-180 bg-cyan-100 text-cyan-700' : 'bg-slate-100 text-slate-400 group-hover:bg-cyan-50 group-hover:text-cyan-500'}`}>
+        <div className={`flex-shrink-0 ml-4 transition-transform duration-500 rounded-full p-2 ${isOpen ? 'rotate-180 bg-[#E1EEFD] text-[#1F5A96]' : 'bg-white/60 text-[#3D6898] group-hover:bg-[#EEF6FF] group-hover:text-[#1F5A96]'}`}>
           <ChevronDown size={20} />
         </div>
       </button>
@@ -21,7 +21,7 @@ const FAQItem = ({ question, answer, isOpen, onClick }) => {
           }`}
       >
         <div className="px-4 md:px-8 pb-4">
-          <p className="text-slate-600 leading-relaxed font-medium">
+          <p className="text-[#475569] leading-relaxed font-medium">
             {answer}
           </p>
         </div>
@@ -58,22 +58,22 @@ const FAQ = () => {
   ];
 
   return (
-    <div ref={scopeRef} className="w-full py-24 bg-slate-50/50 font-['Plus_Jakarta_Sans',sans-serif]">
+    <div ref={scopeRef} className="w-full py-24 bg-transparent font-['Plus_Jakarta_Sans',sans-serif]">
       <div className="max-w-4xl mx-auto px-6">
         <div data-gsap="reveal" data-y="28" className="text-center mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-100 border border-cyan-200">
-            <HelpCircle className="w-3.5 h-3.5 text-cyan-600" />
-            <span className="text-[10px] font-black text-cyan-700 uppercase tracking-[0.2em]">Got Questions?</span>
+          <div className="glass-subtle inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-[#CBE0F7]">
+            <HelpCircle className="w-3.5 h-3.5 text-[#1F5A96]" />
+            <span className="text-[10px] font-black text-[#3D6898] uppercase tracking-[0.2em]">Got Questions?</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter font-['Outfit']">
-            Frequently Asked <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-indigo-600">Questions</span>
+          <h2 className="text-4xl md:text-5xl font-bold text-[#0B1F3A] tracking-tight font-['Outfit']">
+            Frequently Asked <span className="text-logo-gradient">Questions</span>
           </h2>
-          <p className="text-slate-500 font-medium max-w-xl mx-auto">
+          <p className="text-[#3B4E66] font-medium max-w-xl mx-auto">
             Everything you need to know about our programs, methodology, and how we help you achieve academic excellence.
           </p>
         </div>
 
-        <div data-gsap="reveal" data-y="34" data-delay="0.1" className="bg-white rounded-[2.5rem] border border-slate-200/60 shadow-[0_20px_50px_rgba(0,0,0,0.04)] overflow-hidden">
+        <div data-gsap="reveal" data-y="34" data-delay="0.1" className="glass-panel rounded-[2.5rem] overflow-hidden">
           {faqs.map((faq, index) => (
             <FAQItem
               key={index}
@@ -85,12 +85,12 @@ const FAQ = () => {
           ))}
         </div>
 
-        <div data-gsap="reveal" data-y="28" data-delay="0.18" className="mt-12 p-8 rounded-[2rem] bg-gradient-to-br from-cyan-600 to-indigo-700 text-white text-center shadow-xl shadow-cyan-900/10">
-          <p className="font-bold mb-2">Still have more questions?</p>
-          <p className="text-cyan-50 opacity-80 text-sm mb-6">Our academic counselors are ready to help you navigate your journey.</p>
+        <div data-gsap="reveal" data-y="28" data-delay="0.18" className="featured-blue-card mt-12 p-8 rounded-[2rem] text-white text-center shadow-[0_18px_40px_-14px_rgba(11,42,91,0.38)]">
+          <p className="font-bold text-lg text-white mb-2">Still have more questions?</p>
+          <p className="text-[#D4E6FA] text-sm mb-6">Our academic counselors are ready to help you navigate your journey.</p>
           <a
             href="#contact"
-            className="inline-flex items-center px-8 py-3 bg-white text-slate-900 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-cyan-50 transition-colors"
+            className="inline-flex items-center px-8 py-3.5 bg-white text-[#0B1F3A] rounded-full font-black text-xs uppercase tracking-widest hover:bg-[#EEF6FF] hover:-translate-y-0.5 transition-all shadow-md"
           >
             Reach Out Now
           </a>

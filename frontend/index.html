@@ -73,8 +73,15 @@
       <div style="display: flex; flex-direction: column; align-items: center;">
         <script>
           (function () {
-            // Skip splash on public form deep-links
-            if (window.location.pathname.startsWith('/form')) {
+            // Only show initial splash in installed PWA standalone mode (and skip on /form)
+            var isPwa = false;
+            try {
+              isPwa = !window.location.pathname.startsWith('/form') && (
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                window.navigator.standalone === true
+              );
+            } catch (e) {}
+            if (!isPwa) {
               var el = document.getElementById('initial-splash');
               if (el) el.style.display = 'none';
             }

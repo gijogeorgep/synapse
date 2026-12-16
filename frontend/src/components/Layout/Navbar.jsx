@@ -18,6 +18,16 @@ const Navbar = () => {
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [unreadCount, setUnreadCount] = useState(0);
     const [installPrompt, setInstallPrompt] = useState(null);
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 20);
+        };
+        handleScroll();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
 
     const isAdminUser = ["admin", "superadmin"].includes(user?.role);
     const isAdminRoute = location.pathname.startsWith("/admin");
@@ -85,10 +95,13 @@ const Navbar = () => {
     return (
         <>
             <header className="fixed top-0 left-0 z-[120] w-full">
-                <div className="absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-b from-cyan-100/35 via-white/10 to-transparent blur-2xl" />
-                <div className="relative h-20 w-full border-b border-white/35 bg-white/14 px-4 shadow-[0_18px_60px_rgba(14,116,144,0.16)] backdrop-blur-2xl supports-[backdrop-filter]:bg-white/12 md:h-24 md:px-8">
-                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.5),rgba(255,255,255,0.14)_42%,rgba(14,165,233,0.08)_100%)]" />
-                    <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/70" />
+                <div
+                    className={`relative h-20 w-full px-4 transition-all duration-300 md:h-24 md:px-8 ${
+                        isScrolled
+                            ? "border-b border-[#C8DFF8]/70 bg-[#E6F1FE]/85 shadow-[0_14px_38px_-14px_rgba(15,55,110,0.12)] backdrop-blur-xl"
+                            : "border-b border-transparent bg-gradient-to-r from-[#EEF6FF]/90 via-[#E6F1FE]/90 to-[#DCEBFD]/90 backdrop-blur-md"
+                    }`}
+                >
                     <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 overflow-visible">
                     {/* Logo + Brand */}
                     <Link
@@ -106,15 +119,15 @@ const Navbar = () => {
 
                     {/* Desktop Navigation – only on public/landing pages */}
                     {!isDashboard && (
-                        <nav className="relative z-10 hidden items-center gap-2 rounded-full border border-white/35 bg-white/12 px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.38)] backdrop-blur-xl md:flex lg:gap-4">
+                        <nav className="glass-subtle relative z-10 hidden items-center gap-2 rounded-full px-3 py-2 md:flex lg:gap-4">
                             {navItems.map((item) => (
                                 item.isDropdown ? (
                                     <div key={item.name} className="relative group flex items-center px-2 py-1.5">
-                                        <button className="flex items-center gap-1 rounded-full border border-transparent px-3 py-2 text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-white/45 hover:bg-white/22 hover:text-cyan-800">
+                                        <button className="flex items-center gap-1 rounded-full border border-transparent px-3 py-2 text-sm font-semibold text-[#0B1F3A] transition-all duration-300 hover:border-[#CBE0F7] hover:bg-white/60 hover:text-[#1F5A96]">
                                             {item.name}
                                             <ChevronDown className="h-4 w-4" />
                                         </button>
-                                        <div className="absolute left-1/2 top-full z-50 mt-3 w-52 -translate-x-1/2 rounded-2xl border border-white/45 bg-white/48 py-2 shadow-[0_20px_55px_rgba(15,23,42,0.16)] opacity-0 invisible backdrop-blur-2xl transition-all duration-300 translate-y-2 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                                        <div className="glass-panel absolute left-1/2 top-full z-50 mt-3 w-52 -translate-x-1/2 rounded-2xl py-2 opacity-0 invisible transition-all duration-300 translate-y-2 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                                             {item.children.map((child) => (
                                                 <a
                                                     key={child.name}
@@ -123,7 +136,7 @@ const Navbar = () => {
                                                         e.preventDefault();
                                                         scrollToHomeSection(child.sectionId, navigate, location.pathname);
                                                     }}
-                                                    className="mx-2 block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-white/50 hover:text-cyan-800"
+                                                    className="mx-2 block rounded-xl px-4 py-2.5 text-sm font-medium text-[#3B4E66] transition-all duration-200 hover:bg-white/70 hover:text-[#1F5A96]"
                                                 >
                                                     {child.name}
                                                 </a>
@@ -139,19 +152,19 @@ const Navbar = () => {
                                                 e.preventDefault();
                                                 scrollToHomeSection(item.sectionId, navigate, location.pathname);
                                             }}
-                                            className="group relative rounded-full border border-transparent px-4 py-2 text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-white/45 hover:bg-white/18 hover:text-cyan-800"
+                                            className="group relative rounded-full border border-transparent px-4 py-2 text-sm font-semibold text-[#0B1F3A] transition-all duration-300 hover:border-[#CBE0F7] hover:bg-white/60 hover:text-[#1F5A96]"
                                         >
                                             {item.name}
-                                            <span className="pointer-events-none absolute inset-x-4 bottom-1 h-px rounded-full bg-gradient-to-r from-cyan-400/0 via-cyan-500 to-sky-400/0 scale-x-0 origin-center transition-transform duration-300 group-hover:scale-x-100" />
+                                            <span className="pointer-events-none absolute inset-x-4 bottom-1 h-px rounded-full bg-gradient-to-r from-[#1F5A96]/0 via-[#1F5A96] to-[#3BA1F2]/0 scale-x-0 origin-center transition-transform duration-300 group-hover:scale-x-100" />
                                         </a>
                                     ) : (
                                         <Link
                                             key={item.name}
                                             to={item.href}
-                                            className="group relative rounded-full border border-transparent px-4 py-2 text-sm font-semibold text-slate-700 transition-all duration-300 hover:border-white/45 hover:bg-white/18 hover:text-cyan-800"
+                                            className="group relative rounded-full border border-transparent px-4 py-2 text-sm font-semibold text-[#0B1F3A] transition-all duration-300 hover:border-[#CBE0F7] hover:bg-white/60 hover:text-[#1F5A96]"
                                         >
                                             {item.name}
-                                            <span className="pointer-events-none absolute inset-x-4 bottom-1 h-px rounded-full bg-gradient-to-r from-cyan-400/0 via-cyan-500 to-sky-400/0 scale-x-0 origin-center transition-transform duration-300 group-hover:scale-x-100" />
+                                            <span className="pointer-events-none absolute inset-x-4 bottom-1 h-px rounded-full bg-gradient-to-r from-[#1F5A96]/0 via-[#1F5A96] to-[#3BA1F2]/0 scale-x-0 origin-center transition-transform duration-300 group-hover:scale-x-100" />
                                         </Link>
                                     )
                                 )
@@ -253,13 +266,13 @@ const Navbar = () => {
                                     <div className="flex items-center gap-3">
                                         <button
                                             onClick={() => openAuthModal("login")}
-                                            className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-300 hover:border-cyan-200/70 hover:bg-white/22 hover:text-cyan-800"
+                                            className="glass-panel rounded-full px-5 py-2 text-sm font-semibold text-[#0B1F3A] transition-all duration-300 hover:-translate-y-0.5 hover:text-[#1F5A96]"
                                         >
                                             Login
                                         </button>
                                         <button
                                             onClick={() => openAuthModal("register")}
-                                            className="rounded-full border border-cyan-200/60 bg-gradient-to-r from-cyan-500/95 to-sky-500/95 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(14,165,233,0.28)] transition-all duration-300 hover:from-cyan-600 hover:to-sky-600 hover:shadow-[0_18px_34px_rgba(14,165,233,0.34)]"
+                                            className="btn-primary-blue rounded-full px-5 py-2.5 text-sm font-semibold"
                                         >
                                             Enrol now
                                         </button>
@@ -465,14 +478,14 @@ const Navbar = () => {
                                         <>
                                             <button
                                                 onClick={() => openAuthModal("login")}
-                                                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/35 bg-white/18 py-3 text-sm font-semibold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-200 hover:bg-white/26"
+                                                className="glass-panel flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-[#0B1F3A] transition-all duration-200"
                                             >
                                                 <LogIn className="h-4 w-4" />
                                                 <span>Login</span>
                                             </button>
                                             <button
                                                 onClick={() => openAuthModal("register")}
-                                                className="w-full rounded-2xl border border-cyan-200/60 bg-gradient-to-r from-cyan-500/95 to-sky-500/95 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(14,165,233,0.28)] transition-all duration-300 hover:from-cyan-600 hover:to-sky-600"
+                                                className="btn-primary-blue w-full rounded-full py-3 text-sm font-semibold"
                                             >
                                                 Enrol now
                                             </button>

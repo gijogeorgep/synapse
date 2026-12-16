@@ -71,7 +71,7 @@ const ReviewCard = ({ item, accent, featured = false, delay = 0 }) => {
       data-y="28"
       data-scale="0.98"
       data-delay={String(delay / 1000)}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/45 bg-white/28 p-5 shadow-[0_18px_40px_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-all duration-700 ease-out hover:-translate-y-1 hover:border-cyan-200/60 hover:bg-white/36 hover:shadow-[0_24px_50px_rgba(14,116,144,0.14)] ${featured ? "md:p-7" : ""} `}
+      className={`glass-panel group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] p-5 transition-all duration-700 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_rgba(15,55,110,0.16)] ${featured ? "md:p-7" : ""} `}
     >
       <div
         className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accent} `}
@@ -89,10 +89,10 @@ const ReviewCard = ({ item, accent, featured = false, delay = 0 }) => {
               />
             </div>
             <div>
-              <p className="text-sm font-black tracking-tight text-slate-900">
+              <p className="text-sm font-black tracking-tight text-[#0B1F3A]">
                 {item.name}
               </p>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-600">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1F5A96]">
                 {item.role}
               </p>
               <div className="mt-2 flex items-center gap-1 text-amber-400">
@@ -105,13 +105,13 @@ const ReviewCard = ({ item, accent, featured = false, delay = 0 }) => {
               </div>
             </div>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/35 bg-white/20 text-slate-700">
+          <div className="glass-subtle flex h-10 w-10 items-center justify-center rounded-2xl border-[#DCE7F5] text-[#1F5A96]">
             <Quote className="h-4 w-4" />
           </div>
         </div>
         <div className="flex flex-1 flex-col justify-between">
           <p
-            className={`whitespace-pre-line text-slate-600 ${featured ? "text-base leading-8" : "text-sm leading-7"} `}
+            className={`whitespace-pre-line text-[#3B4E66] ${featured ? "text-base leading-8" : "text-sm leading-7"} `}
           >
             "{!isExpanded && isLongReview ? `${item.review.slice(0, charLimit)}...` : item.review}"
           </p>
@@ -119,7 +119,7 @@ const ReviewCard = ({ item, accent, featured = false, delay = 0 }) => {
           {isLongReview && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="mt-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-600 transition-colors hover:text-cyan-700 focus:outline-none"
+              className="mt-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1F5A96] transition-colors hover:text-[#0B2A5B] focus:outline-none"
             >
               {isExpanded ? (
                 <>
@@ -144,11 +144,11 @@ const Testimonials = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_30%),linear-gradient(180deg,#f8fafc_0%,#ecfeff_42%,#f8fafc_100%)] px-6 py-24 md:px-10"
+      className="relative overflow-hidden bg-transparent px-6 py-24 md:px-10"
     >
       <div className="absolute inset-0">
-        <div className="absolute left-[-8%] top-16 h-56 w-56 rounded-full bg-cyan-300/15 blur-3xl" />
-        <div className="absolute bottom-10 right-[-6%] h-64 w-64 rounded-full bg-sky-400/10 blur-3xl" />
+        <div className="absolute left-[-8%] top-16 h-56 w-56 rounded-full bg-[#CBE2FF]/45 blur-3xl" />
+        <div className="absolute bottom-10 right-[-6%] h-64 w-64 rounded-full bg-[#D4EAFF]/45 blur-3xl" />
         <div
           className="absolute inset-0 opacity-[0.05]"
           style={{
@@ -162,37 +162,36 @@ const Testimonials = () => {
       <div className="relative mx-auto max-w-7xl">
         <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-start">
           <div data-gsap="reveal" data-y="34" className="lg:sticky lg:top-32">
-            <div className="relative overflow-hidden rounded-[2.25rem] border border-white/50 bg-white/42 p-7 shadow-[0_22px_70px_rgba(15,23,42,0.09)] backdrop-blur-2xl md:p-10">
-              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.52),rgba(255,255,255,0.18)_48%,rgba(14,165,233,0.08)_100%)]" />
+            <div className="glass-panel relative overflow-hidden rounded-[2.25rem] p-7 md:p-10">
               <div className="relative z-10">
-                <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/70 bg-white/60 px-4 py-1.5 shadow-sm">
-                  <Sparkles className="h-3.5 w-3.5 text-cyan-600" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.35em] text-cyan-700">
+                <div className="glass-subtle inline-flex items-center gap-2 rounded-full border-[#CBE0F7] px-4 py-1.5 shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5 text-[#1F5A96]" />
+                  <span className="text-[10px] font-black uppercase tracking-[0.35em] text-[#3D6898]">
                     Voices of Synapse
                   </span>
                 </div>
-                <h2 className="mt-6 text-4xl font-black tracking-tight text-slate-900 md:text-6xl">
+                <h2 className="mt-6 text-4xl font-bold tracking-tight text-[#0B1F3A] md:text-6xl">
                   Proof, Trust, and Real Learning Stories
                 </h2>
-                <p className="mt-5 text-base leading-8 text-slate-600 md:text-lg">
+                <p className="mt-5 text-base leading-8 text-[#3B4E66] md:text-lg">
                   This area works best before FAQ and contact because it gives
                   visitors confidence right before they decide to ask questions
                   or reach out.
                 </p>
                 <div className="mt-8 grid grid-cols-2 gap-4">
-                  <div className="rounded-[1.4rem] border border-white/45 bg-white/28 p-4 backdrop-blur-xl">
-                    <p className="text-3xl font-black tracking-tight text-slate-900">
+                  <div className="glass-subtle rounded-[1.4rem] border-[#DCE7F5] p-4">
+                    <p className="text-logo-gradient text-3xl font-bold tracking-tight">
                       4.9/5
                     </p>
-                    <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[#546478]">
                       Learning Experience
                     </p>
                   </div>
-                  <div className="rounded-[1.4rem] border border-white/45 bg-white/28 p-4 backdrop-blur-xl">
-                    <p className="text-3xl font-black tracking-tight text-slate-900">
+                  <div className="glass-subtle rounded-[1.4rem] border-[#DCE7F5] p-4">
+                    <p className="text-logo-gradient text-3xl font-bold tracking-tight">
                       100%
                     </p>
-                    <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[#546478]">
                       Mentor Support
                     </p>
                   </div>

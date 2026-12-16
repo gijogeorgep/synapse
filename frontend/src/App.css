@@ -107,3 +107,53 @@ input, textarea, select {
 .glass-effect {
   @apply bg-white/70 backdrop-blur-md border border-white/20;
 }
+
+/* Frosted White Glass + Logo-Blue Gradient Theme */
+.home-mesh-bg {
+  background: linear-gradient(135deg, #F5F9FF 0%, #EEF5FE 50%, #F6FAFF 100%);
+}
+
+.hero-sky-bg {
+  background: linear-gradient(180deg, #EEF6FF 0%, #E1EEFD 52%, #D2E6FC 82%, #F5F9FF 100%);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 38px -14px rgba(15, 55, 110, 0.12);
+}
+
+.glass-subtle {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.text-logo-gradient {
+  display: inline-block;
+  background: linear-gradient(135deg, #0B2A5B 0%, #1F5A96 52%, #3BA1F2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.btn-primary-blue {
+  background: linear-gradient(135deg, #0D356E 0%, #1F5A96 55%, #3495E6 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px -8px rgba(13, 53, 110, 0.35);
+  transition: all 0.3s ease;
+}
+
+.btn-primary-blue:hover {
+  background: linear-gradient(135deg, #092754 0%, #184A7D 55%, #2784D4 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px -8px rgba(13, 53, 110, 0.42);
+}
+
+.featured-blue-card {
+  background: linear-gradient(135deg, #0B2A5B 0%, #1F5A96 55%, #3495E6 100%);
+}

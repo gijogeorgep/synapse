@@ -159,7 +159,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xl transition-all duration-300 overflow-y-auto">
-      <div className="relative w-full max-w-md max-h-[90vh] flex flex-col bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+      <div className="relative w-full max-w-md max-h-[90vh] flex flex-col bg-white border border-slate-100 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -170,10 +170,10 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
 
         <div className="p-6 overflow-y-auto">
           <div className="text-center mb-5">
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-cyan-600 to-indigo-600 bg-clip-text text-transparent">
+            <h2 className="text-3xl font-bold text-logo-gradient font-['Outfit']">
               {mode === "login" ? "Welcome Back" : "Join Synapse"}
             </h2>
-            <p className="text-slate-500 mt-2">
+            <p className="text-[#3B4E66] mt-2 text-sm font-medium">
               {mode === "login"
                 ? "Sign in to access your dashboard"
                 : "Create an account to start learning"}
@@ -202,26 +202,24 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
           )}
 
           {/* Mode Switcher */}
-          <div className="flex p-1 mb-5 bg-slate-100 rounded-xl">
+          <div className="flex p-1.5 mb-5 bg-[#EEF5FE] border border-[#DCE7F5] rounded-full gap-1">
             <button
               disabled={loading || mode === "verify"}
               onClick={() => setMode("login")}
-              className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${
-                mode === "login"
-                  ? "bg-white text-cyan-600 shadow-sm"
-                  : "text-slate-500 hover:text-slate-700"
-              } disabled:opacity-50`}
+              className={`flex-1 py-2 text-sm font-bold rounded-full transition-all cursor-pointer ${mode === "login"
+                ? "btn-primary-blue shadow-sm"
+                : "text-[#3B4E66] hover:text-[#0B1F3A]"
+                } disabled:opacity-50`}
             >
               Login
             </button>
             <button
               disabled={loading || mode === "verify"}
               onClick={() => setMode("register")}
-              className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${
-                mode === "register" || mode === "verify"
-                  ? "bg-white text-cyan-600 shadow-sm"
-                  : "text-slate-500 hover:text-slate-700"
-              } disabled:opacity-50`}
+              className={`flex-1 py-2 text-sm font-bold rounded-full transition-all cursor-pointer ${mode === "register" || mode === "verify"
+                ? "btn-primary-blue shadow-sm"
+                : "text-[#3B4E66] hover:text-[#0B1F3A]"
+                } disabled:opacity-50`}
             >
               Register
             </button>
@@ -340,7 +338,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
                       </span>
                     </div>
                     <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                      <div 
+                      <div
                         className={`h-full ${strengthConfig.color} transition-all duration-500 ease-out`}
                         style={{ width: strengthConfig.width }}
                       />
@@ -380,11 +378,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-4 text-white font-bold rounded-xl shadow-lg transition-all transform active:scale-95 duration-200 mt-4 disabled:opacity-70 flex items-center justify-center space-x-2 ${
-                mode === "verify"
-                  ? "bg-emerald-500 hover:bg-emerald-600 hover:shadow-emerald-500/30"
-                  : "bg-gradient-to-r from-cyan-600 to-indigo-600 hover:shadow-cyan-500/30 hover:scale-[1.02]"
-              }`}
+              className="btn-primary-blue w-full py-3.5 font-bold rounded-full mt-4 disabled:opacity-70 flex items-center justify-center space-x-2 cursor-pointer"
             >
               {loading && <Loader2 className="w-5 h-5 animate-spin" />}
               <span>
@@ -403,7 +397,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
               <button
                 disabled={loading}
                 onClick={() => setMode("register")}
-                className="text-cyan-600 font-semibold hover:underline disabled:opacity-50"
+                className="text-[#1F5A96] font-semibold hover:underline disabled:opacity-50"
               >
                 Sign up
               </button>
@@ -416,7 +410,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
               <button
                 disabled={loading}
                 onClick={() => setMode("login")}
-                className="text-cyan-600 font-semibold hover:underline disabled:opacity-50"
+                className="text-[#1F5A96] font-semibold hover:underline disabled:opacity-50"
               >
                 Sign in
               </button>
