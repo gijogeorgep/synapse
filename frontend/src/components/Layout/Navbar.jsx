@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Menu, X, LogIn, LogOut, Layout, ChevronDown, Bell, Download } from "lucide-react";
 
-import logo from "../../assets/synapse_logo.png";
 import AuthModal from "../Shared/AuthModal";
 import LogoutConfirmModal from "../Shared/LogoutConfirmModal";
 import { useAuth } from "../../context/AuthContext";
@@ -110,9 +109,9 @@ const Navbar = () => {
                         className="relative z-10 flex flex-shrink-0 items-center gap-3"
                     >
                         <img
-                            src={logo}
+                            src="/synapse_logo_xmas.png"
                             alt="Synapse Logo"
-                            className="h-32 md:h-40 w-auto object-contain"
+                            className="h-11 md:h-14 w-auto object-contain"
                         />
 
                     </Link>

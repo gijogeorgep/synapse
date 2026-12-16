@@ -134,13 +134,7 @@ function LandingPage() {
         <section id="about" className="scroll-mt-20 md:scroll-mt-24">
           <About />
           <div className="pb-16 text-center">
-            <Link
-              to="/about"
-              className="glass-panel inline-flex items-center gap-2 px-8 py-4 text-[#0B1F3A] rounded-full font-bold hover:-translate-y-0.5 hover:shadow-lg transition-all"
-            >
-              Learn more about our mission
-              <ArrowRight className="w-4 h-4 text-[#1F5A96]" />
-            </Link>
+
           </div>
         </section>
         <section id="programs" className="scroll-mt-20 md:scroll-mt-24">
