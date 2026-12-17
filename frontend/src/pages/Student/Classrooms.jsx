@@ -11,7 +11,12 @@ const StudentClassrooms = () => {
     const [classrooms, setClassrooms] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const userClass = user?.class || "10";
+    const enrolledLabel = classrooms.length > 0
+        ? classrooms.slice(0, 2).map((c) => c.name).filter(Boolean).join(", ") +
+          (classrooms.length > 2 ? ` +${classrooms.length - 2} more` : "")
+        : user?.class
+            ? `Class ${user.class}`
+            : null;
 
     useEffect(() => {
         const fetchClassrooms = async () => {
@@ -60,7 +65,13 @@ const StudentClassrooms = () => {
                         Your subjects
                     </h1>
                     <p className="text-[#3B4E66] mt-2 text-lg">
-                        You are enrolled in <span className="font-semibold text-[#0B1F3A]">Class {userClass}</span>. Open a subject to view study materials and take MCQ tests.
+                        {loading ? (
+                            "Open a subject to view study materials and take MCQ tests."
+                        ) : enrolledLabel ? (
+                            <>You are enrolled in <span className="font-semibold text-[#0B1F3A]">{enrolledLabel}</span>. Open a subject to view study materials and take MCQ tests.</>
+                        ) : (
+                            "You have not been enrolled in any classrooms yet."
+                        )}
                     </p>
                 </div>
             </header>

@@ -17,7 +17,12 @@ const StudentDashboard = () => {
     const [assignments, setAssignments] = useState([]);
 
     const subjects = user?.subjects || ["Physics", "Chemistry", "Mathematics", "Biology"];
-    const userClass = user?.class || "10";
+    const enrolledLabel = classrooms.length > 0
+        ? classrooms.slice(0, 2).map((c) => c.name).filter(Boolean).join(", ") +
+          (classrooms.length > 2 ? ` +${classrooms.length - 2} more` : "")
+        : user?.class
+            ? `Class ${user.class}`
+            : null;
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -96,7 +101,13 @@ const StudentDashboard = () => {
                         Welcome back, <span className="text-logo-gradient">{user?.name?.split(' ')[0] || 'Student'}</span>!
                     </h1>
                     <p className="text-[#3B4E66] mt-2 text-lg">
-                        You are enrolled in <span className="font-semibold text-[#0B1F3A]">Class {userClass}</span>. Ready for today's lessons?
+                        {loadingClassrooms ? (
+                            "Ready for today's lessons?"
+                        ) : enrolledLabel ? (
+                            <>You are enrolled in <span className="font-semibold text-[#0B1F3A]">{enrolledLabel}</span>. Ready for today's lessons?</>
+                        ) : (
+                            "You are not enrolled in any classroom yet."
+                        )}
                     </p>
                 </div>
 
