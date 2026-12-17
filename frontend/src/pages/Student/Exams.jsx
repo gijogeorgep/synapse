@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -147,13 +148,30 @@ const StudentExams = () => {
         setIsInstructionsOpen(true);
     };
 
+    const groupQuestionsBySections = (qs, sections = []) => {
+        if (!Array.isArray(qs) || qs.length === 0) return [];
+        const buckets = new Map();
+        if (Array.isArray(sections)) {
+            sections.forEach((sec) => {
+                if (sec?.name && !buckets.has(sec.name)) buckets.set(sec.name, []);
+            });
+        }
+        qs.forEach((q) => {
+            const key = q?.sectionName || "__default__";
+            if (!buckets.has(key)) buckets.set(key, []);
+            buckets.get(key).push(q);
+        });
+        return Array.from(buckets.values()).flat();
+    };
+
     const confirmStartExam = async () => {
         if (!pendingExam) return;
         const exam = pendingExam;
         setIsInstructionsOpen(false);
         setLoading(true);
         try {
-            const qs = await getQuestions(exam._id);
+            const rawQs = await getQuestions(exam._id);
+            const qs = groupQuestionsBySections(rawQs, exam.sections);
             setQuestions(qs);
             setActiveExam(exam);
             setTimeLeft(exam.duration * 60);
@@ -201,7 +219,8 @@ const StudentExams = () => {
     const handleReviewExam = async (result) => {
         setLoading(true);
         try {
-            const qs = await getQuestions(result.exam._id);
+            const rawQs = await getQuestions(result.exam._id);
+            const qs = groupQuestionsBySections(rawQs, result.exam.sections);
             setQuestions(qs);
             setActiveExam(result.exam);
             if ((!result.exam.sections || result.exam.sections.length === 0) && qs.some(q => q.sectionName)) {
@@ -448,14 +467,21 @@ const StudentExams = () => {
         }));
     };
 
-    const goToNextQuestion = () => {
-        // Move to the immediate next question (by index). Update section if the next question belongs to a new section.
-        const next = Math.min(currentQuestionIndex + 1, questions.length - 1);
-        setCurrentQuestionIndex(next);
-        const nextQ = questions[next];
-        if (nextQ && activeExam?.sections?.length > 0 && nextQ.sectionName && nextQ.sectionName !== activeSectionName) {
-            setActiveSectionName(nextQ.sectionName);
+    const goToQuestionIndex = (idx) => {
+        const clamped = Math.max(0, Math.min(idx, questions.length - 1));
+        setCurrentQuestionIndex(clamped);
+        const targetQ = questions[clamped];
+        if (targetQ && activeExam?.sections?.length > 0 && targetQ.sectionName && targetQ.sectionName !== activeSectionName) {
+            setActiveSectionName(targetQ.sectionName);
         }
+    };
+
+    const goToNextQuestion = () => {
+        goToQuestionIndex(currentQuestionIndex + 1);
+    };
+
+    const goToPreviousQuestion = () => {
+        goToQuestionIndex(currentQuestionIndex - 1);
     };
 
     const skipAndNext = () => {
@@ -1103,7 +1129,7 @@ const StudentExams = () => {
                 </div>
             )}
 
-            {activeExam && questions.length > 0 && (
+            {activeExam && questions.length > 0 && createPortal(
                 <div className="fixed inset-0 z-[60] flex items-center justify-center p-0 sm:p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300">
                     <div className="bg-white w-full max-w-full sm:max-w-5xl h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                         {/* Player Header */}
@@ -1331,7 +1357,7 @@ const StudentExams = () => {
                                 <div className="flex gap-1.5 sm:gap-2">
                                     <button
                                         disabled={currentQuestionIndex === 0}
-                                        onClick={() => setCurrentQuestionIndex(prev => prev - 1)}
+                                        onClick={goToPreviousQuestion}
                                         className="h-9 sm:h-12 flex items-center justify-center gap-1 px-2.5 sm:px-6 rounded-full font-black text-slate-600 hover:text-cyan-600 hover:bg-slate-200/50 disabled:opacity-30 transition-all text-xs sm:text-sm border border-slate-200 sm:border-none"
                                     >
                                         <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1406,11 +1432,12 @@ const StudentExams = () => {
                             </div>
                         )}
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
 
             {/* Violation Overlay */}
-            {isViolationOverlay && !examResult && (
+            {isViolationOverlay && !examResult && createPortal(
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/90 backdrop-blur-xl animate-in fade-in duration-300">
                     <div className="max-w-md w-full p-10 bg-white rounded-[3rem] text-center space-y-6 shadow-2xl">
                         <div className="w-20 h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto">
@@ -1432,7 +1459,8 @@ const StudentExams = () => {
                             I Understand, Resume Exam
                         </button>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
 
             {/* Exam Instructions Modal */}

@@ -599,6 +599,65 @@ export const publishQuestion = async (req, res) => {
   }
 };
 
+/**
+ * Deterministic Fisher-Yates shuffle seeded by a string (e.g. studentId:examId:section).
+ * Ensures each student gets a unique question order within a section while remaining
+ * consistent across reloads and post-exam review.
+ */
+const seededShuffle = (items, seedStr) => {
+  const arr = [...items];
+  let hash = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash ^= seedStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let state = hash >>> 0;
+  const nextRand = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+
+/**
+ * Group questions in exam.sections order (e.g. Part A -> Part B -> Part C)
+ * and optionally shuffle within each section when seedPrefix is provided.
+ */
+const orderQuestionsBySection = (questions, sections = [], seedPrefix = null) => {
+  if (!Array.isArray(questions) || questions.length === 0) return [];
+
+  const buckets = new Map();
+  if (Array.isArray(sections)) {
+    sections.forEach((sec) => {
+      if (sec?.name && !buckets.has(sec.name)) {
+        buckets.set(sec.name, []);
+      }
+    });
+  }
+
+  questions.forEach((q) => {
+    const key = q.sectionName || "__default__";
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(q);
+  });
+
+  const ordered = [];
+  for (const [sectionKey, group] of buckets.entries()) {
+    if (group.length === 0) continue;
+    const finalGroup = seedPrefix
+      ? seededShuffle(group, `${seedPrefix}:${sectionKey}`)
+      : group;
+    ordered.push(...finalGroup);
+  }
+  return ordered;
+};
+
 // @desc    Get questions for an exam
 // @route   GET /api/exams/:id/questions
 // @access  Private (All)
@@ -616,11 +675,21 @@ export const getExamQuestions = async (req, res) => {
       query.status = "published";
     }
 
-    const questions = await Question.find(query);
+    const [exam, rawQuestions] = await Promise.all([
+      Exam.findById(req.params.id),
+      Question.find(query).sort({ _id: 1 }),
+    ]);
+
+    const seedPrefix =
+      req.user.role === "student" ? `${req.user._id}:${req.params.id}` : null;
+    const questions = orderQuestionsBySection(
+      rawQuestions,
+      exam?.sections,
+      seedPrefix
+    );
 
     // Security: If student, check if they have submitted and if showAnswerKey is allowed by Admin
     if (req.user.role === "student") {
-      const exam = await Exam.findById(req.params.id);
       const hasSubmitted = await Result.findOne({
         exam: req.params.id,
         student: req.user._id,
