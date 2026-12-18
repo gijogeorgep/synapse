@@ -53,6 +53,8 @@ import LessonTracker from "./pages/Teacher/LessonTracker";
 import PublicForm from "./pages/Public/EnquiryForm/PublicForm";
 import StudentSettings from "./pages/Student/Settings";
 import StudentClassroom from "./pages/Student/Classroom";
+import StudentCourses from "./pages/Student/Courses";
+import CoursePlayer from "./pages/Student/CoursePlayer";
 import ClassroomSelection from "./pages/Student/ClassroomSelection";
 import Blogs from "./pages/Blogs/Blogs";
 import BlogPost from "./pages/Blogs/BlogPost";
@@ -362,6 +364,8 @@ function AppContent() {
               <Route element={<DashboardLayout />}>
                 <Route path="/student/dashboard" element={<StudentDashboard />} />
                 <Route path="/student/classrooms" element={<StudentClassrooms />} />
+                <Route path="/student/courses" element={<StudentCourses />} />
+                <Route path="/student/courses/:courseId" element={<CoursePlayer />} />
                 <Route path="/student/exams" element={<StudentExams />} />
                 <Route path="/student/materials" element={<StudentMaterials />} />
                 <Route path="/student/analytics" element={<StudentAnalytics />} />

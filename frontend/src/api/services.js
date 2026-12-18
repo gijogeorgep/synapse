@@ -284,4 +284,15 @@ export const getClassroomLiveClass = (classroomId) => apiClient(`/live-class/cla
 export const recordLiveClassAttendee = (attendeeData) =>
   apiClient("/live-class/attendee", { method: "POST", body: attendeeData });
 
+// Recorded Courses Services (Student)
+export const getMyCourses = () => apiClient("/courses/my");
+export const getCourseCurriculum = (courseId) => apiClient(`/courses/${courseId}/curriculum`);
+export const updateCourseLessonProgress = (courseId, data) =>
+  apiClient(`/courses/${courseId}/progress/lesson`, { method: "POST", body: data });
+export const submitCourseModuleQuiz = (courseId, moduleId, answers) =>
+  apiClient(`/courses/${courseId}/modules/${moduleId}/quiz/submit`, {
+    method: "POST",
+    body: { answers },
+  });
+
 

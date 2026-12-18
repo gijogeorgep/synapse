@@ -32,7 +32,18 @@ const fileStorage = new CloudinaryStorage({
     },
 });
 
+// Video Storage Configuration
+const videoStorage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: {
+        folder: 'synapse/videos',
+        resource_type: 'video',
+        allowed_formats: ['mp4', 'mov', 'webm', 'mkv', 'm4v'],
+    },
+});
+
 const uploadImage = multer({ storage: imageStorage });
 const uploadFile = multer({ storage: fileStorage });
+const uploadVideo = multer({ storage: videoStorage });
 
-export { uploadImage, uploadFile };
+export { uploadImage, uploadFile, uploadVideo };

@@ -46,6 +46,7 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
         student: [
             { name: "Dashboard", icon: LayoutDashboard, path: "/student/dashboard" },
             { name: "Classroom", icon: GraduationCap, path: "/student/classrooms" },
+            { name: "Recorded Courses", icon: BookCopy, path: "/student/courses" },
             { name: "Exams", icon: FileText, path: "/student/exams" },
             { name: "Materials", icon: BookOpen, path: "/student/materials" },
             { name: "Analytics", icon: BarChart3, path: "/student/analytics" },

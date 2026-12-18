@@ -340,3 +340,77 @@ export const updateAdminLiveClassAttendee = (id, data) =>
   apiClient(`/live-class/admin/attendees/${id}`, { method: "PATCH", body: data });
 export const deleteAdminLiveClassAttendee = (id) =>
   apiClient(`/live-class/admin/attendees/${id}`, { method: "DELETE" });
+
+// Recorded Courses Services
+export const getAdminCourses = () => apiClient("/courses/admin");
+export const getAdminCourseById = (id) => apiClient(`/courses/admin/${id}`);
+export const createCourse = (data) => apiClient("/courses", { method: "POST", body: data });
+export const updateCourse = (id, data) => apiClient(`/courses/${id}`, { method: "PUT", body: data });
+export const deleteCourse = (id) => apiClient(`/courses/${id}`, { method: "DELETE" });
+
+export const createCourseModule = (courseId, data) =>
+  apiClient(`/courses/${courseId}/modules`, { method: "POST", body: data });
+export const updateCourseModule = (moduleId, data) =>
+  apiClient(`/courses/modules/${moduleId}`, { method: "PUT", body: data });
+export const deleteCourseModule = (moduleId) =>
+  apiClient(`/courses/modules/${moduleId}`, { method: "DELETE" });
+export const reorderCourseModules = (courseId, moduleOrders) =>
+  apiClient(`/courses/${courseId}/modules/reorder`, { method: "PATCH", body: { moduleOrders } });
+export const updateModuleTimeline = (moduleId, timelineOrder) =>
+  apiClient(`/courses/modules/${moduleId}/timeline`, { method: "PATCH", body: { timelineOrder } });
+
+export const createModuleLesson = (moduleId, data) =>
+  apiClient(`/courses/modules/${moduleId}/lessons`, { method: "POST", body: data });
+export const updateModuleLesson = (lessonId, data) =>
+  apiClient(`/courses/lessons/${lessonId}`, { method: "PUT", body: data });
+export const deleteModuleLesson = (lessonId) =>
+  apiClient(`/courses/lessons/${lessonId}`, { method: "DELETE" });
+
+export const addModuleMaterial = (moduleId, data) =>
+  apiClient(`/courses/modules/${moduleId}/materials`, { method: "POST", body: data });
+export const deleteModuleMaterial = (moduleId, materialId) =>
+  apiClient(`/courses/modules/${moduleId}/materials/${materialId}`, { method: "DELETE" });
+
+export const upsertModuleQuiz = (moduleId, data) =>
+  apiClient(`/courses/modules/${moduleId}/quiz`, { method: "PUT", body: data });
+export const deleteModuleQuiz = (moduleId) =>
+  apiClient(`/courses/modules/${moduleId}/quiz`, { method: "DELETE" });
+
+export const uploadDocumentFile = (formData) =>
+  apiClient("/upload/file", { method: "POST", body: formData });
+
+export const getVideoUploadSignature = () => apiClient("/upload/video-signature");
+
+export const uploadVideoDirectToCloudinary = async (file, onProgress) => {
+  const sig = await getVideoUploadSignature();
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("api_key", sig.apiKey);
+  formData.append("timestamp", sig.timestamp);
+  formData.append("signature", sig.signature);
+  formData.append("folder", sig.folder);
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${sig.cloudName}/video/upload`);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && typeof onProgress === "function") {
+        onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        const res = JSON.parse(xhr.responseText);
+        resolve({
+          url: res.secure_url,
+          public_id: res.public_id,
+          durationSeconds: Math.round(res.duration || 0),
+        });
+      } else {
+        reject(new Error("Video upload failed"));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network error during video upload"));
+    xhr.send(formData);
+  });
+};

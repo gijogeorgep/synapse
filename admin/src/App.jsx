@@ -34,6 +34,8 @@ import LessonTracker from "./pages/Teacher/LessonTracker"; // Shared component
 import Notifications from "./pages/Notifications/Notifications";
 import CareersManagement from "./pages/Admin/careers/CareersManagement";
 import LiveClassManagement from "./pages/Admin/liveclass/LiveClassManagement";
+import CoursesManagement from "./pages/Admin/courses/CoursesManagement";
+import CourseBuilder from "./pages/Admin/courses/CourseBuilder";
 import { useAuth } from "./context/AuthContext";
 
 function RouteSeo() {
@@ -76,6 +78,8 @@ function AppContent() {
               <Route path="/admin/users/create" element={<AdminCreateUser />} />
               <Route path="/admin/classrooms" element={<AdminClassroomManagement />} />
               <Route path="/admin/classrooms/:id" element={<AdminClassroomDetails />} />
+              <Route path="/admin/courses" element={<CoursesManagement />} />
+              <Route path="/admin/courses/:id" element={<CourseBuilder />} />
               <Route path="/admin/announcements" element={<AdminAnnouncements />} />
               <Route path="/admin/exams" element={<AdminExams />} />
               <Route path="/admin/exams/create" element={<AdminExamBuilder />} />

@@ -1,6 +1,6 @@
 import express from 'express';
-import { uploadImage, uploadFile } from '../middleware/uploadMiddleware.js';
-import { protect } from '../middleware/authMiddleware.js';
+import { uploadImage, uploadFile, uploadVideo } from '../middleware/uploadMiddleware.js';
+import { protect, authorize } from '../middleware/authMiddleware.js';
 import cloudinary from '../config/cloudinary.js';
 
 const router = express.Router();
@@ -44,6 +44,40 @@ router.post('/file', protect, uploadFile.single('file'), (req, res) => {
         url: pdfUrl,
         original_url: originalUrl,
         public_id: publicId
+    });
+});
+
+// @desc    Get signed Cloudinary upload parameters for direct browser-to-Cloudinary video upload
+// @route   GET /api/upload/video-signature
+// @access  Private (Admin/Teacher)
+router.get('/video-signature', protect, authorize('admin', 'superadmin', 'teacher'), (req, res) => {
+    const timestamp = Math.round(Date.now() / 1000);
+    const folder = 'synapse/videos';
+    const signature = cloudinary.utils.api_sign_request(
+        { timestamp, folder },
+        process.env.CLOUDINARY_API_SECRET
+    );
+
+    res.json({
+        timestamp,
+        signature,
+        folder,
+        cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+        apiKey: process.env.CLOUDINARY_API_KEY,
+    });
+});
+
+// @desc    Upload a video file (fallback for smaller videos)
+// @route   POST /api/upload/video
+// @access  Private (Admin/Teacher)
+router.post('/video', protect, authorize('admin', 'superadmin', 'teacher'), uploadVideo.single('video'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ message: "No video file uploaded" });
+    }
+    res.json({
+        message: "Video uploaded successfully",
+        url: req.file.path,
+        public_id: req.file.filename,
     });
 });
 
