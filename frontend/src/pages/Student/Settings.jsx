@@ -176,7 +176,7 @@ const StudentSettings = () => {
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)] gap-8">
                 {/* Profile & avatar */}
                 <section className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h2 className="text-lg font-semibold text-[#0B1F3A]">
                                 Personal Information
@@ -188,10 +188,10 @@ const StudentSettings = () => {
                         {!isEditingProfile && (
                             <button
                                 onClick={() => setIsEditingProfile(true)}
-                                className="px-4 py-2 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all flex items-center gap-2"
+                                className="shrink-0 whitespace-nowrap self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-xs sm:text-sm font-semibold hover:bg-[#E1EEFD] transition-all inline-flex items-center gap-1.5"
                             >
-                                <User className="w-4 h-4" />
-                                Edit Profile
+                                <User className="w-4 h-4 shrink-0" />
+                                <span>Edit Profile</span>
                             </button>
                         )}
                     </div>
@@ -304,18 +304,18 @@ const StudentSettings = () => {
                             </div>
 
                             {isEditingProfile && (
-                                <div className="pt-4 flex justify-end gap-3">
+                                <div className="pt-2 flex flex-wrap justify-end gap-2.5">
                                     <button
                                         type="button"
                                         onClick={() => setIsEditingProfile(false)}
-                                        className="px-6 py-3 rounded-2xl bg-[#EEF6FF] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all"
+                                        className="px-4 py-2.5 rounded-xl bg-[#EEF6FF] text-[#1F5A96] text-sm font-semibold hover:bg-[#E1EEFD] transition-all"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={saving}
-                                        className="btn-primary-blue inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="btn-primary-blue inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {saving ? (
                                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -333,7 +333,7 @@ const StudentSettings = () => {
                 {/* Password */}
                 <section className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8 space-y-6">
                     <div>
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h2 className="text-lg font-semibold text-[#0B1F3A]">
                                     Security Settings
@@ -345,10 +345,10 @@ const StudentSettings = () => {
                             {!isEditingPassword && (
                                 <button
                                     onClick={() => setIsEditingPassword(true)}
-                                    className="px-4 py-2 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all flex items-center gap-2"
+                                    className="shrink-0 whitespace-nowrap self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-xs sm:text-sm font-semibold hover:bg-[#E1EEFD] transition-all inline-flex items-center gap-1.5"
                                 >
-                                    <Lock className="w-4 h-4" />
-                                    Change Password
+                                    <Lock className="w-4 h-4 shrink-0" />
+                                    <span>Change Password</span>
                                 </button>
                             )}
                         </div>
@@ -438,25 +438,25 @@ const StudentSettings = () => {
                         </div>
 
                         {isEditingPassword && (
-                            <div className="flex flex-col sm:flex-row gap-3">
+                            <div className="flex flex-wrap justify-end gap-2.5 pt-2">
                                 <button
                                     type="button"
                                     onClick={() => setIsEditingPassword(false)}
-                                    className="flex-1 px-6 py-3 rounded-2xl bg-[#EEF6FF] text-[#1F5A96] text-sm font-bold hover:bg-[#E1EEFD] transition-all"
+                                    className="px-4 py-2.5 rounded-xl bg-[#EEF6FF] text-[#1F5A96] text-sm font-semibold hover:bg-[#E1EEFD] transition-all"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={updatingPassword}
-                                    className="btn-primary-blue flex-[2] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="btn-primary-blue inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {updatingPassword ? (
                                         <Loader2 className="w-4 h-4 animate-spin" />
                                     ) : (
                                         <Lock className="w-4 h-4" />
                                     )}
-                                    <span>Change Password</span>
+                                    <span>Update Password</span>
                                 </button>
                             </div>
                         )}

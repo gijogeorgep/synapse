@@ -295,7 +295,8 @@ function AppContent() {
 
   const isDashboardRoute =
     location.pathname.startsWith("/student") ||
-    location.pathname.startsWith("/teacher");
+    location.pathname.startsWith("/teacher") ||
+    location.pathname.startsWith("/notifications");
 
   // --- Maintenance Mode ---
   const [maintenanceMode, setMaintenanceMode] = useState(false);
@@ -356,7 +357,9 @@ function AppContent() {
 
             {/* General Protected Routes */}
             <Route element={<ProtectedRoute />}>
-              <Route path="/notifications" element={<Notifications />} />
+              <Route element={<DashboardLayout />}>
+                <Route path="/notifications" element={<Notifications />} />
+              </Route>
             </Route>
 
             {/* Student Routes */}

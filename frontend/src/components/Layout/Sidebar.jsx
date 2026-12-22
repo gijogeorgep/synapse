@@ -46,7 +46,7 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
         student: [
             { name: "Dashboard", icon: LayoutDashboard, path: "/student/dashboard" },
             { name: "Classroom", icon: GraduationCap, path: "/student/classrooms" },
-            { name: "Recorded Courses", icon: BookCopy, path: "/student/courses" },
+            { name: "Courses", icon: BookCopy, path: "/student/courses" },
             { name: "Exams", icon: FileText, path: "/student/exams" },
             { name: "Materials", icon: BookOpen, path: "/student/materials" },
             { name: "Analytics", icon: BarChart3, path: "/student/analytics" },
@@ -125,8 +125,8 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
                                                     }`
                                                 }
                                             >
-                                                <link.icon className="w-5 h-5" />
-                                                <span>{link.name}</span>
+                                                <link.icon className="w-5 h-5 shrink-0" />
+                                                <span className="whitespace-nowrap">{link.name}</span>
                                             </NavLink>
                                         </motion.div>
                                     ))}
@@ -153,15 +153,15 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
                     collapsed ? "w-20" : "w-60"
                 }`}
             >
-                <div className={`flex items-center gap-3 ${collapsed ? "justify-center px-3 py-5" : "justify-between px-6 py-5"}`}>
+                <div className={`flex items-center ${collapsed ? "flex-col justify-center gap-3 px-2 py-4" : "justify-between gap-3 px-6 py-5"}`}>
                     {!collapsed && (
                         <NavLink to="/" className="flex items-center">
                             <img src={logo} alt="Synapse" className="h-28 w-auto object-contain" />
                         </NavLink>
                     )}
                     {collapsed && (
-                        <NavLink to="/" className="flex items-center">
-                            <img src={logoIcon} alt="Synapse" className="h-16 w-auto object-contain" />
+                        <NavLink to="/" className="flex items-center justify-center shrink-0">
+                            <img src={logoIcon} alt="Synapse" className="h-12 w-12 object-contain" />
                         </NavLink>
                     )}
                     
@@ -194,8 +194,8 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
                                 }
                                 title={collapsed ? link.name : undefined}
                             >
-                                <link.icon className="w-5 h-5" />
-                                <span className={collapsed ? "hidden" : ""}>{link.name}</span>
+                                <link.icon className="w-5 h-5 shrink-0" />
+                                <span className={collapsed ? "hidden" : "whitespace-nowrap truncate"}>{link.name}</span>
                             </NavLink>
                         ))}
                     </nav>
