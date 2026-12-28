@@ -136,7 +136,7 @@ const Announcements = () => {
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="group flex items-center gap-3 bg-cyan-600 hover:bg-cyan-700 text-white px-8 py-4 rounded-[1.25rem] font-bold transition-all shadow-xl shadow-cyan-100 active:scale-95"
+          className="group flex items-center gap-3 bg-[#1F5A96] hover:bg-[#164677] text-white px-8 py-4 rounded-[1.25rem] font-bold transition-all shadow-xl shadow-blue-100 active:scale-95"
         >
           <PlusCircle className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
           <span>Create New</span>
@@ -372,7 +372,7 @@ const Announcements = () => {
 
               <button
                 type="submit"
-                className="w-full py-5 bg-slate-900 text-white font-black uppercase tracking-[0.3em] text-[10px] rounded-2xl hover:bg-cyan-600 transition-all shadow-2xl shadow-cyan-100 active:scale-[0.98]"
+                className="w-full py-5 bg-slate-900 text-white font-black uppercase tracking-[0.3em] text-[10px] rounded-2xl hover:bg-[#1F5A96] transition-all shadow-2xl shadow-blue-100 active:scale-[0.98]"
               >
                 Initiate Broadcast
               </button>

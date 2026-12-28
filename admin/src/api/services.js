@@ -222,6 +222,8 @@ export const getAuditLogs = (params = {}) => {
 export const getAdminResources = () => apiClient("/admin/resources");
 export const createAdminResource = (resourceData) =>
   apiClient("/admin/resources", { method: "POST", body: resourceData });
+export const updateAdminResource = (id, resourceData) =>
+  apiClient(`/admin/resources/${id}`, { method: "PUT", body: resourceData });
 export const deleteAdminResource = (id) =>
   apiClient(`/admin/resources/${id}`, { method: "DELETE" });
 

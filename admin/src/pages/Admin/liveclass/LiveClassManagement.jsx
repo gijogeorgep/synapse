@@ -365,7 +365,7 @@ const LiveClassManagement = () => {
             {/* Toast Notification */}
             {toast.show && (
                 <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl text-white font-medium text-sm transition-all duration-300 transform translate-y-0 ${
-                    toast.type === "error" ? "bg-red-600 shadow-red-500/20" : "bg-emerald-600 shadow-emerald-500/20"
+                    toast.type === "error" ? "bg-red-600 shadow-red-500/20" : "bg-[#1F5A96] shadow-emerald-500/20"
                 }`}>
                     {toast.type === "error" ? <AlertCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
                     <span>{toast.message}</span>
@@ -394,7 +394,7 @@ const LiveClassManagement = () => {
                     <div className="flex items-center gap-3">
                         <button
                             onClick={handleOpenCreateModal}
-                            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-600/30 transition-all hover:scale-105 active:scale-95"
+                            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#1F5A96] hover:bg-cyan-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-600/30 transition-all hover:scale-105 active:scale-95"
                         >
                             <Plus className="w-5 h-5" />
                             Add New Live Class
@@ -433,7 +433,7 @@ const LiveClassManagement = () => {
                 {activeTab === "attendees" && (
                     <button
                         onClick={handleExportCSV}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-emerald-600/20"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1F5A96] hover:bg-[#164677] text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-emerald-600/20"
                     >
                         <Download className="w-4 h-4" />
                         Export Leads to CSV
@@ -455,7 +455,7 @@ const LiveClassManagement = () => {
                             </p>
                             <button
                                 onClick={handleOpenCreateModal}
-                                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-cyan-600 text-white font-bold text-sm hover:bg-cyan-700 transition-all"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#1F5A96] text-white font-bold text-sm hover:bg-[#164677] transition-all"
                             >
                                 <Plus className="w-4 h-4" />
                                 Add First Live Class
@@ -1082,7 +1082,7 @@ const LiveClassManagement = () => {
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-cyan-600/30 transition-all flex items-center gap-2"
+                                    className="px-6 py-3 bg-[#1F5A96] hover:bg-[#164677] text-white font-bold text-xs rounded-xl shadow-lg shadow-cyan-600/30 transition-all flex items-center gap-2"
                                 >
                                     {saving ? "Saving..." : "Save Live Class"}
                                 </button>

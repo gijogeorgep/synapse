@@ -114,7 +114,7 @@ const EnquiryResponses = () => {
                 </div>
                 <button
                     onClick={exportToCSV}
-                    className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl font-bold transition-all shadow-lg shadow-emerald-200 active:scale-95"
+                    className="flex items-center justify-center gap-2 bg-[#1F5A96] hover:bg-[#164677] text-white px-6 py-3 rounded-2xl font-bold transition-all shadow-lg shadow-emerald-200 active:scale-95"
                 >
                     <FileSpreadsheet className="w-5 h-5" />
                     Export CSV

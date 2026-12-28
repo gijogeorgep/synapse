@@ -307,7 +307,7 @@ const EnquiryFormBuilder = () => {
                                                             checked={field.required}
                                                             onChange={(e) => updateField(index, { required: e.target.checked })}
                                                         />
-                                                        <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                                                        <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F5A96]"></div>
                                                     </div>
                                                     <span className="text-sm font-bold text-slate-500 group-hover:text-slate-700 transition-colors">Required Field</span>
                                                 </label>

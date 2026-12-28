@@ -757,6 +757,20 @@ export const promoteClass = async (req, res) => {
 
 // @desc    Add Study Material
 // @route   POST /api/admin/resources
+const normalizeClassroomIds = (classroom, classrooms) => {
+  const list = [];
+  if (Array.isArray(classrooms)) {
+    classrooms.forEach((id) => {
+      if (id && typeof id === "string" && id.trim()) list.push(id.trim());
+      else if (id && id._id) list.push(id._id.toString());
+    });
+  }
+  if (classroom && typeof classroom === "string" && classroom.trim()) {
+    list.push(classroom.trim());
+  }
+  return [...new Set(list)];
+};
+
 export const createResource = async (req, res) => {
   const {
     title,
@@ -767,10 +781,12 @@ export const createResource = async (req, res) => {
     subject,
     board,
     classroom,
+    classrooms,
     category,
     year,
   } = req.body;
   try {
+    const classroomIds = normalizeClassroomIds(classroom, classrooms);
     const resource = await StudyMaterial.create({
       title,
       description,
@@ -779,7 +795,8 @@ export const createResource = async (req, res) => {
       public_id,
       subject,
       board,
-      classroom: classroom || null, // Ensure empty string is saved as null
+      classroom: classroomIds[0] || null,
+      classrooms: classroomIds,
       category: category || "study_material",
       year,
       uploadedBy: req.user._id,
@@ -788,48 +805,40 @@ export const createResource = async (req, res) => {
     let studentEmails = [];
     let classroomName = "Global / All Students";
 
-    if (classroom) {
-      const classroomData = await Classroom.findById(classroom).populate(
-        "students",
-        "email",
+    if (classroomIds.length > 0) {
+      const classroomDocs = await Classroom.find({ _id: { $in: classroomIds } }).populate("students", "email");
+      const emailSet = new Set();
+      const names = [];
+      classroomDocs.forEach((c) => {
+        names.push(c.name);
+        (c.students || []).filter((st) => st != null && st.email).forEach((st) => emailSet.add(st.email));
+      });
+      studentEmails = Array.from(emailSet);
+      classroomName = names.join(", ") || "Assigned Classrooms";
+
+      await Promise.all(
+        classroomDocs.map((c) =>
+          Notification.create({
+            targetClassroom: c._id,
+            title: "New Material Uploaded",
+            message: `${title} has been added to ${c.name}.`,
+            type: "material",
+          })
+        )
       );
-      if (
-        classroomData &&
-        classroomData.students &&
-        classroomData.students.length > 0
-      ) {
-        studentEmails = classroomData.students.filter(s => s != null).map((s) => s.email);
-        classroomName = classroomData.name;
-      }
     } else {
       const allStudents = await User.find({ role: "student" }).select("email");
-      studentEmails = allStudents.map((s) => s.email);
-    }
-
-    if (studentEmails.length > 0) {
-      sendStudyMaterialEmail(
-        studentEmails,
-        title,
-        classroomName,
-        category || "study_material",
-      );
-    }
-
-    // Send logic for internal Notification system
-    if (classroom) {
+      studentEmails = allStudents.map((st) => st.email);
       await Notification.create({
-        targetClassroom: classroom,
-        title: "New Material Uploaded",
-        message: `${title} has been added to ${classroomName}.`,
-        type: "material",
-      });
-    } else {
-      await Notification.create({
-        targetRole: "student", // Since global materials are for all students conceptually
+        targetRole: "student",
         title: "New Material Uploaded",
         message: `${title} has been added to the global library.`,
         type: "material",
       });
+    }
+
+    if (studentEmails.length > 0) {
+      sendStudyMaterialEmail(studentEmails, title, classroomName, category || "study_material");
     }
 
     res.status(201).json(resource);
@@ -844,9 +853,60 @@ export const getResources = async (req, res) => {
   try {
     const resources = await StudyMaterial.find({})
       .populate("classroom", "name className")
+      .populate("classrooms", "name className")
       .populate("uploadedBy", "name email role")
       .sort({ createdAt: -1 });
     res.json(resources);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Update Resource
+// @route   PUT /api/admin/resources/:id
+export const updateResource = async (req, res) => {
+  try {
+    const resource = await StudyMaterial.findById(req.params.id);
+    if (!resource) {
+      return res.status(404).json({ message: "Resource not found" });
+    }
+    const {
+      title,
+      description,
+      fileType,
+      fileUrl,
+      public_id,
+      subject,
+      board,
+      classroom,
+      classrooms,
+      category,
+      year,
+    } = req.body;
+
+    if (title !== undefined) resource.title = title;
+    if (description !== undefined) resource.description = description;
+    if (fileType !== undefined) resource.fileType = fileType;
+    if (fileUrl !== undefined) resource.fileUrl = fileUrl;
+    if (public_id !== undefined) resource.public_id = public_id;
+    if (subject !== undefined) resource.subject = subject;
+    if (board !== undefined) resource.board = board;
+    if (category !== undefined) resource.category = category;
+    if (year !== undefined) resource.year = year;
+
+    if (classroom !== undefined || classrooms !== undefined) {
+      const classroomIds = normalizeClassroomIds(classroom, classrooms);
+      resource.classroom = classroomIds[0] || null;
+      resource.classrooms = classroomIds;
+    }
+
+    await resource.save();
+    const populated = await StudyMaterial.findById(resource._id)
+      .populate("classroom", "name className")
+      .populate("classrooms", "name className")
+      .populate("uploadedBy", "name email role");
+
+    res.json(populated);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

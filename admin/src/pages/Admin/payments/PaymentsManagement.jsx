@@ -619,7 +619,7 @@ const PaymentsManagement = () => {
           </button>
           <button
             onClick={openManualPaymentModal}
-            className="flex items-center space-x-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-md shadow-emerald-100"
+            className="flex items-center space-x-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100"
           >
             <PlusCircle className="w-5 h-5" />
             <span>Record Offline Payment</span>
@@ -633,7 +633,7 @@ const PaymentsManagement = () => {
           </button>
           <button
             onClick={openGrantModal}
-            className="flex items-center space-x-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100"
+            className="flex items-center space-x-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100"
           >
             <PlusCircle className="w-5 h-5" />
             <span>Grant Access Override</span>
@@ -1171,7 +1171,7 @@ const PaymentsManagement = () => {
                           onClick={() => handlePageChange(pageNum)}
                           className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                             currentPage === pageNum
-                              ? "bg-indigo-600 text-white shadow-sm"
+                              ? "bg-[#1F5A96] text-white shadow-sm"
                               : "border border-slate-200 text-slate-600 hover:bg-slate-100"
                           }`}
                         >
@@ -1303,7 +1303,7 @@ const PaymentsManagement = () => {
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100 disabled:opacity-50 text-sm"
+                  className="flex items-center gap-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100 disabled:opacity-50 text-sm"
                 >
                   {actionLoading ? (
                     <>
@@ -1498,7 +1498,7 @@ const PaymentsManagement = () => {
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-md shadow-emerald-100 disabled:opacity-50 text-sm"
+                  className="flex items-center gap-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100 disabled:opacity-50 text-sm"
                 >
                   {actionLoading ? (
                     <>

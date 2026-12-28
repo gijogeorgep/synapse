@@ -214,7 +214,7 @@ const ProgramManagement = () => {
                 </div>
                 <button 
                     onClick={() => handleOpenModal()}
-                    className="flex items-center gap-2 px-6 py-3 bg-cyan-600 text-white rounded-2xl font-bold shadow-lg hover:bg-cyan-700 transition-all hover:-translate-y-1"
+                    className="flex items-center gap-2 px-6 py-3 bg-[#1F5A96] text-white rounded-2xl font-bold shadow-lg hover:bg-[#164677] transition-all hover:-translate-y-1"
                 >
                     <Plus className="w-5 h-5" />
                     Add New Program
@@ -435,7 +435,7 @@ const ProgramManagement = () => {
                                                     key={item.name}
                                                     type="button"
                                                     onClick={() => setFormData({ ...formData, iconName: item.name })}
-                                                    className={`p-3 rounded-xl border transition-all ${formData.iconName === item.name ? 'bg-cyan-600 border-cyan-600 text-white shadow-md' : 'bg-white border-slate-100 text-slate-400 hover:border-cyan-200'}`}
+                                                    className={`p-3 rounded-xl border transition-all ${formData.iconName === item.name ? 'bg-[#1F5A96] border-cyan-600 text-white shadow-md' : 'bg-white border-slate-100 text-slate-400 hover:border-cyan-200'}`}
                                                 >
                                                     <item.icon className="w-5 h-5" />
                                                 </button>
@@ -593,7 +593,7 @@ const ProgramManagement = () => {
                                         <span className="text-xs font-black text-slate-500 uppercase tracking-widest">What We Provide (Detail Page)</span>
                                         <p className="text-[10px] text-slate-400 mt-0.5">Add cards like Study Materials, Exams, Question Papers etc.</p>
                                     </div>
-                                    <button type="button" onClick={addOffering} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs hover:bg-indigo-700 transition-all">
+                                    <button type="button" onClick={addOffering} className="flex items-center gap-1.5 px-4 py-2 bg-[#1F5A96] text-white rounded-xl font-bold text-xs hover:bg-[#164677] transition-all">
                                         <Plus className="w-3.5 h-3.5" /> Add Item
                                     </button>
                                 </div>
@@ -655,7 +655,7 @@ const ProgramManagement = () => {
                             <div className="flex items-center gap-6 pt-4">
                                 <label className="flex items-center gap-3 cursor-pointer group">
                                     <div 
-                                        className={`w-12 h-6 rounded-full relative transition-all duration-300 ${formData.isPublished ? 'bg-cyan-600' : 'bg-slate-200'}`}
+                                        className={`w-12 h-6 rounded-full relative transition-all duration-300 ${formData.isPublished ? 'bg-[#1F5A96]' : 'bg-slate-200'}`}
                                         onClick={() => setFormData({ ...formData, isPublished: !formData.isPublished })}
                                     >
                                         <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${formData.isPublished ? 'left-7' : 'left-1'}`} />
@@ -673,7 +673,7 @@ const ProgramManagement = () => {
                                     </button>
                                     <button 
                                         type="submit"
-                                        className="flex items-center gap-2 px-10 py-3.5 bg-cyan-600 text-white rounded-2xl font-bold shadow-lg shadow-cyan-600/20 hover:bg-cyan-700 transition-all hover:-translate-y-1 active:scale-95"
+                                        className="flex items-center gap-2 px-10 py-3.5 bg-[#1F5A96] text-white rounded-2xl font-bold shadow-lg shadow-cyan-600/20 hover:bg-[#164677] transition-all hover:-translate-y-1 active:scale-95"
                                     >
                                         <Save className="w-5 h-5" />
                                         {editingProgram ? "Update Program" : "Save Program"}

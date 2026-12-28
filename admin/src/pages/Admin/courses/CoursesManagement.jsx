@@ -169,7 +169,7 @@ const CoursesManagement = () => {
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F5A96] text-white font-semibold text-sm hover:bg-[#164677] transition-colors shadow-sm"
                 >
                     <Plus className="w-4 h-4" />
                     Create Course
@@ -200,7 +200,7 @@ const CoursesManagement = () => {
                     </p>
                     <button
                         onClick={() => setIsModalOpen(true)}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F5A96] text-white text-sm font-semibold hover:bg-[#164677]"
                     >
                         <Plus className="w-4 h-4" />
                         Create Course
@@ -276,7 +276,7 @@ const CoursesManagement = () => {
                                 <div className="flex items-center gap-2 mt-4">
                                     <button
                                         onClick={() => navigate(`/admin/courses/${course._id}`)}
-                                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+                                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1F5A96] text-white text-xs font-semibold hover:bg-[#164677]"
                                     >
                                         <Edit3 className="w-3.5 h-3.5" />
                                         Manage Modules
@@ -463,7 +463,7 @@ const CoursesManagement = () => {
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+                                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1F5A96] text-white text-sm font-semibold hover:bg-[#164677] disabled:opacity-50"
                                 >
                                     {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                                     Create & Add Modules

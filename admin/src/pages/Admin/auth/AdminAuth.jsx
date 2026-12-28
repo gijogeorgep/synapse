@@ -61,7 +61,7 @@ const AdminAuth = () => {
     return (
         <div className="relative min-h-screen bg-[#030712] bg-gradient-to-b from-[#030712] via-[#0b1528] to-[#030712] flex items-center justify-center px-4 font-['Outfit',sans-serif] overflow-hidden">
             {/* Ambient Deep Blue Glows */}
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#1F5A96]/10 blur-[120px] rounded-full pointer-events-none" />
             <div className="absolute bottom-1/4 left-1/3 w-[300px] h-[300px] bg-cyan-500/5 blur-[100px] rounded-full pointer-events-none" />
 
             <div className="w-full max-w-sm relative z-10">

@@ -150,7 +150,7 @@ const AdminProfile = () => {
                             
                             <button 
                                 onClick={() => fileInputRef.current.click()}
-                                className="absolute bottom-1 right-1 p-2.5 bg-slate-900 text-white rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all group-hover:bg-cyan-600"
+                                className="absolute bottom-1 right-1 p-2.5 bg-slate-900 text-white rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all group-hover:bg-[#1F5A96]"
                             >
                                 <Camera className="w-4 h-4" />
                             </button>

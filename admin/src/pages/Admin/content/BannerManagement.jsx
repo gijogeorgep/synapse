@@ -173,7 +173,7 @@ const BannerManagement = () => {
                     
                     <button 
                         onClick={() => setShowAddModal(true)}
-                        className="flex items-center gap-2 px-6 py-3 bg-cyan-600 text-white rounded-2xl font-bold shadow-lg shadow-cyan-100 hover:bg-cyan-700 transition-all active:scale-95"
+                        className="flex items-center gap-2 px-6 py-3 bg-[#1F5A96] text-white rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-[#164677] transition-all active:scale-95"
                     >
                         <Plus className="w-5 h-5" />
                         <span>Add Banner</span>
@@ -373,7 +373,7 @@ const BannerManagement = () => {
                                 <button 
                                     type="submit"
                                     disabled={isSaving}
-                                    className="flex-1 py-4 bg-cyan-600 text-white rounded-2xl font-bold shadow-lg shadow-cyan-100 hover:bg-cyan-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                    className="flex-1 py-4 bg-[#1F5A96] text-white rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-[#164677] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                                 >
                                     {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
                                     <span>Save Poster</span>

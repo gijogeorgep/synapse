@@ -699,7 +699,7 @@ const UserManagement = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 bg-cyan-600 text-white rounded-xl font-medium hover:bg-cyan-700 shadow-sm transition-colors"
+                  className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] shadow-sm transition-colors"
                 >
                   Save Changes
                 </button>
@@ -808,7 +808,7 @@ const UserManagement = () => {
                   </button>
                   <button
                     onClick={() => confirmBlockAction(false)}
-                    className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 transition-colors"
+                    className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] transition-colors"
                   >
                     Confirm Unblock
                   </button>
@@ -868,7 +868,7 @@ const UserManagement = () => {
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${isSelected ? 'bg-[#1F5A96] text-white' : 'bg-slate-200 text-slate-600'}`}>
                               <BookOpen className="w-4 h-4" />
                             </div>
                             <div>
@@ -881,7 +881,7 @@ const UserManagement = () => {
                               {cls.programType || "General"}
                             </span>
                             {isSelected && (
-                              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                              <div className="w-5 h-5 rounded-full bg-[#1F5A96] text-white flex items-center justify-center">
                                 <Check className="w-3.5 h-3.5" />
                               </div>
                             )}
@@ -934,7 +934,7 @@ const UserManagement = () => {
                 <button
                   disabled={isBulkSubmitting || !selectedTargetClassroom}
                   onClick={confirmBulkAssignClassroom}
-                  className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                  className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
                 >
                   {isBulkSubmitting ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -983,7 +983,7 @@ const UserManagement = () => {
                         onClick={() => setBulkTargetClass(c)}
                         className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all border ${
                           isSelected
-                            ? "bg-cyan-600 text-white border-cyan-600 shadow-md shadow-cyan-200 scale-[1.02]"
+                            ? "bg-[#1F5A96] text-white border-cyan-600 shadow-md shadow-cyan-200 scale-[1.02]"
                             : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                         }`}
                       >
@@ -1005,7 +1005,7 @@ const UserManagement = () => {
                 <button
                   disabled={isBulkSubmitting}
                   onClick={confirmBulkClassChange}
-                  className="flex-1 py-2.5 bg-cyan-600 text-white rounded-xl font-medium hover:bg-cyan-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                  className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
                 >
                   {isBulkSubmitting ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1125,7 +1125,7 @@ const UserManagement = () => {
                   onClick={() => setBulkCompletionStatus(true)}
                   className={`p-4 rounded-2xl border cursor-pointer transition-all text-center ${
                     bulkCompletionStatus === true
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-lg shadow-emerald-200 scale-[1.02]"
+                      ? "bg-[#1F5A96] text-white border-emerald-600 shadow-lg shadow-emerald-200 scale-[1.02]"
                       : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                   }`}
                 >
@@ -1138,7 +1138,7 @@ const UserManagement = () => {
                   onClick={() => setBulkCompletionStatus(false)}
                   className={`p-4 rounded-2xl border cursor-pointer transition-all text-center ${
                     bulkCompletionStatus === false
-                      ? "bg-cyan-600 text-white border-cyan-600 shadow-lg shadow-cyan-200 scale-[1.02]"
+                      ? "bg-[#1F5A96] text-white border-cyan-600 shadow-lg shadow-cyan-200 scale-[1.02]"
                       : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                   }`}
                 >
@@ -1159,7 +1159,7 @@ const UserManagement = () => {
                 <button
                   disabled={isBulkSubmitting}
                   onClick={confirmBulkCompletionChange}
-                  className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                  className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
                 >
                   {isBulkSubmitting ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1275,7 +1275,7 @@ const UserManagement = () => {
                   <button
                     disabled={isBulkSubmitting}
                     onClick={confirmBulkBlockAction}
-                    className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {isBulkSubmitting ? (
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1336,7 +1336,7 @@ const UserManagement = () => {
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-cyan-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-[#1F5A96] text-white' : 'bg-slate-200 text-slate-600'}`}>
                             <Icon className="w-5 h-5" />
                           </div>
                           <div>
@@ -1345,7 +1345,7 @@ const UserManagement = () => {
                           </div>
                         </div>
                         {isSelected && (
-                          <div className="w-5 h-5 rounded-full bg-cyan-600 text-white flex items-center justify-center">
+                          <div className="w-5 h-5 rounded-full bg-[#1F5A96] text-white flex items-center justify-center">
                             <Check className="w-3.5 h-3.5" />
                           </div>
                         )}
@@ -1366,7 +1366,7 @@ const UserManagement = () => {
                 <button
                   disabled={isBulkSubmitting}
                   onClick={confirmBulkRoleChange}
-                  className="flex-1 py-2.5 bg-cyan-600 text-white rounded-xl font-medium hover:bg-cyan-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                  className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
                 >
                   {isBulkSubmitting ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1390,7 +1390,7 @@ const UserManagement = () => {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={exportCSV}
-            className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm"
+            className="flex items-center space-x-2 bg-[#1F5A96] hover:bg-[#164677] text-white px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm"
           >
             <FileSpreadsheet className="w-5 h-5" />
             <span className="hidden sm:inline">Export CSV</span>
@@ -1404,7 +1404,7 @@ const UserManagement = () => {
           </button>
           <button
             onClick={() => navigate("/admin/users/create")}
-            className="flex items-center space-x-2 bg-cyan-600 hover:bg-cyan-700 text-white px-5 py-2.5 rounded-xl font-medium transition-colors shadow-sm"
+            className="flex items-center space-x-2 bg-[#1F5A96] hover:bg-[#164677] text-white px-5 py-2.5 rounded-xl font-medium transition-colors shadow-sm"
           >
             <UserPlus className="w-5 h-5" />
             <span>Create User</span>
@@ -1428,7 +1428,7 @@ const UserManagement = () => {
             <div
               className={`px-4 py-3 rounded-2xl shadow-xl border flex items-center space-x-3 ${
                 status.type === "success"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-100 shadow-emerald-100/50"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-100 shadow-blue-100/50"
                   : "bg-rose-50 text-rose-700 border-rose-100 shadow-rose-100/50"
               }`}
             >
@@ -1870,7 +1870,7 @@ const UserManagement = () => {
                           onClick={() => handlePageChange(pageNum)}
                           className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                             currentPage === pageNum
-                              ? "bg-cyan-600 text-white shadow-sm"
+                              ? "bg-[#1F5A96] text-white shadow-sm"
                               : "border border-slate-200 text-slate-600 hover:bg-slate-100"
                           }`}
                         >
@@ -1913,7 +1913,7 @@ const UserManagement = () => {
           <div className="flex items-center gap-2 relative">
             <button
               onClick={openBulkAssignModal}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold rounded-full transition-colors shadow-sm"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1F5A96] hover:bg-indigo-500 text-xs font-semibold rounded-full transition-colors shadow-sm"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Assign</span>

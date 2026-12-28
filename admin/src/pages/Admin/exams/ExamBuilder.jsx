@@ -946,7 +946,7 @@ const ExamBuilder = () => {
                                 isTimed: !prev.isTimed,
                               }))
                             }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.isTimed ? "bg-indigo-600" : "bg-slate-300"}`}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.isTimed ? "bg-[#1F5A96]" : "bg-slate-300"}`}
                           >
                             <span
                               className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isTimed ? "translate-x-6" : "translate-x-1"}`}
@@ -971,7 +971,7 @@ const ExamBuilder = () => {
                                 showAnswerKey: !prev.showAnswerKey,
                               }))
                             }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.showAnswerKey ? "bg-indigo-600" : "bg-slate-300"}`}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.showAnswerKey ? "bg-[#1F5A96]" : "bg-slate-300"}`}
                           >
                             <span
                               className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.showAnswerKey ? "translate-x-6" : "translate-x-1"}`}
@@ -1100,7 +1100,7 @@ const ExamBuilder = () => {
                                 negativeMarks: !prev.hasNegativeMarking ? 1 : 0,
                               }))
                             }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.hasNegativeMarking ? "bg-indigo-600" : "bg-slate-300"}`}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.hasNegativeMarking ? "bg-[#1F5A96]" : "bg-slate-300"}`}
                           >
                             <span
                               className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.hasNegativeMarking ? "translate-x-6" : "translate-x-1"}`}
@@ -1335,7 +1335,7 @@ const ExamBuilder = () => {
                           }
                           setCurrentStep(2);
                         }}
-                        className="w-full py-2.5 md:py-4 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 flex items-center justify-center gap-2"
+                        className="w-full py-2.5 md:py-4 bg-[#1F5A96] text-white font-bold rounded-xl hover:bg-[#164677] transition-all shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
                       >
                         Next: Add Questions <ChevronRight className="w-5 h-5" />
                       </button>
@@ -1467,7 +1467,7 @@ const ExamBuilder = () => {
                           <button
                             type="button"
                             onClick={() => setViewMode("list")}
-                            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "list" ? "bg-indigo-600 text-white shadow-md shadow-indigo-200" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "list" ? "bg-[#1F5A96] text-white shadow-md shadow-indigo-200" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                           >
                             List View
                           </button>
@@ -1475,7 +1475,7 @@ const ExamBuilder = () => {
                             <button
                               type="button"
                               onClick={() => setViewMode("kanban")}
-                              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "kanban" ? "bg-indigo-600 text-white shadow-md shadow-indigo-200" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === "kanban" ? "bg-[#1F5A96] text-white shadow-md shadow-indigo-200" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                             >
                               Kanban Board
                             </button>
@@ -1528,7 +1528,7 @@ const ExamBuilder = () => {
                                         key={qIndex}
                                         draggable
                                         onDragStart={(e) => handleDragStart(e, qIndex)}
-                                        className={`bg-white rounded-xl border ${draggedQuestionIndex === qIndex ? 'border-indigo-400 shadow-md shadow-indigo-100 opacity-50' : 'border-slate-200 shadow-sm'} overflow-hidden transition-all hover:border-indigo-300 group cursor-move`}
+                                        className={`bg-white rounded-xl border ${draggedQuestionIndex === qIndex ? 'border-indigo-400 shadow-md shadow-blue-100 opacity-50' : 'border-slate-200 shadow-sm'} overflow-hidden transition-all hover:border-indigo-300 group cursor-move`}
                                       >
                                         <div className="p-3 flex items-start gap-3" onClick={() => toggleQuestionExpansion(qIndex)}>
                                           <div className="flex-1 space-y-1 min-w-0">
@@ -1911,7 +1911,7 @@ const ExamBuilder = () => {
                     </button>
                     <button
                       type="submit"
-                      className="flex-[2] py-2.5 md:py-3.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100"
+                      className="flex-[2] py-2.5 md:py-3.5 bg-[#1F5A96] text-white font-bold rounded-xl hover:bg-[#164677] transition-all shadow-lg shadow-blue-100"
                     >
                       {isEditing ? "Update & Publish" : "Create & Publish"}
                     </button>

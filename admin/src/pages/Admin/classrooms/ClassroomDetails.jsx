@@ -695,7 +695,7 @@ const AdminClassroomDetails = () => {
                                     className="flex items-center gap-3 p-5 cursor-pointer hover:bg-slate-50/50 transition-colors"
                                     onClick={() => setExpandedQ(expandedQ === qIdx ? -1 : qIdx)}
                                 >
-                                    <span className="w-8 h-8 rounded-full bg-cyan-600 text-white text-sm font-black flex items-center justify-center shrink-0">{qIdx + 1}</span>
+                                    <span className="w-8 h-8 rounded-full bg-[#1F5A96] text-white text-sm font-black flex items-center justify-center shrink-0">{qIdx + 1}</span>
                                     <p className="flex-1 text-sm font-semibold text-slate-700 truncate">
                                         {q.questionText || <span className="text-slate-400 font-normal italic">Question text not yet entered</span>}
                                     </p>
@@ -848,7 +848,7 @@ const AdminClassroomDetails = () => {
                         <button
                             type="submit"
                             disabled={isCreatingExam}
-                            className="flex-1 py-4 bg-cyan-600 text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-cyan-700 transition-all disabled:opacity-50 shadow-xl shadow-cyan-600/20"
+                            className="flex-1 py-4 bg-[#1F5A96] text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-[#164677] transition-all disabled:opacity-50 shadow-xl shadow-cyan-600/20"
                         >
                             {isCreatingExam ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                             {isCreatingExam ? 'Publishing Exam...' : `Publish Exam (${questions.length} Qs)`}
@@ -981,7 +981,7 @@ const AdminClassroomDetails = () => {
                                 </div>
                             </div>
                             <button type="submit" disabled={isUploadingMaterial || uploadingMaterialFile || !materialForm.url}
-                                className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-emerald-700 transition-all disabled:opacity-50 shadow-lg shadow-emerald-600/20 active:scale-95">
+                                className="w-full py-4 bg-[#1F5A96] text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-[#164677] transition-all disabled:opacity-50 shadow-lg shadow-emerald-600/20 active:scale-95">
                                 {isUploadingMaterial ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
                                 {isUploadingMaterial ? 'Saving Material...' : 'Save Study Material'}
                             </button>
@@ -1049,7 +1049,7 @@ const AdminClassroomDetails = () => {
                                     placeholder="https://meet.google.com/..." />
                             </div>
                             <button onClick={handleAddLink} disabled={isUpdatingLinks || !newLink.url}
-                                className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-indigo-700 transition-all disabled:opacity-50 shadow-lg shadow-indigo-600/20 active:scale-95">
+                                className="w-full py-4 bg-[#1F5A96] text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-[#164677] transition-all disabled:opacity-50 shadow-lg shadow-indigo-600/20 active:scale-95">
                                 {isUpdatingLinks ? <Loader2 className="w-5 h-5 animate-spin" /> : <PlusCircle className="w-5 h-5" />}
                                 {isUpdatingLinks ? 'Saving Link...' : 'Save Master Link'}
                             </button>

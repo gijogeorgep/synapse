@@ -503,7 +503,7 @@ const ClassroomManagement = () => {
                                                 onClick={() => toggleSubject(true, tag)}
                                                 className={`px-3 py-1.5 rounded-full text-[10px] font-bold transition-all border ${
                                                     editFormData.subjects.includes(tag)
-                                                        ? 'bg-cyan-600 border-cyan-600 text-white shadow-sm'
+                                                        ? 'bg-[#1F5A96] border-cyan-600 text-white shadow-sm'
                                                         : 'bg-white border-slate-200 text-slate-500 hover:border-cyan-300'
                                                 }`}
                                             >
@@ -543,7 +543,7 @@ const ClassroomManagement = () => {
                             {/* Modal Footer */}
                             <div className="p-4 px-6 border-t border-slate-100 flex gap-3 shrink-0 bg-slate-50/80 rounded-b-3xl z-10">
                                 <button type="button" onClick={() => setIsEditModalOpen(false)} className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-100 transition-colors">Cancel</button>
-                                <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-cyan-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-cyan-700 disabled:opacity-50 transition-colors">Save Changes</button>
+                                <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-[#1F5A96] text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-[#164677] disabled:opacity-50 transition-colors">Save Changes</button>
                             </div>
                         </form>
                     </div>
@@ -686,7 +686,7 @@ const ClassroomManagement = () => {
                                                 onClick={() => toggleSubject(false, tag)}
                                                 className={`px-4 py-2 rounded-full text-xs font-bold transition-all border ${
                                                     formData.subjects.includes(tag)
-                                                        ? 'bg-cyan-600 border-cyan-600 text-white shadow-md shadow-cyan-900/10'
+                                                        ? 'bg-[#1F5A96] border-cyan-600 text-white shadow-md shadow-cyan-900/10'
                                                         : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-300 hover:text-cyan-600'
                                                 }`}
                                             >
@@ -736,7 +736,7 @@ const ClassroomManagement = () => {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="flex-1 flex items-center justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg shadow-cyan-900/10 text-sm font-black text-white bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 transition-all uppercase tracking-widest"
+                                    className="flex-1 flex items-center justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg shadow-cyan-900/10 text-sm font-black text-white bg-[#1F5A96] hover:bg-[#164677] disabled:opacity-50 transition-all uppercase tracking-widest"
                                 >
                                     {isSubmitting ? 'Creating...' : 'Create Classroom'}
                                 </button>
@@ -754,7 +754,7 @@ const ClassroomManagement = () => {
                 <button
                     type="button"
                     onClick={() => setIsCreateModalOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-cyan-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-cyan-900/10 transition-all hover:bg-cyan-700"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-[#1F5A96] px-5 py-3 text-sm font-black text-white shadow-lg shadow-cyan-900/10 transition-all hover:bg-[#164677]"
                 >
                     <PlusCircle className="w-5 h-5" />
                     <span>Create Classroom</span>
@@ -1040,7 +1040,7 @@ const ClassroomManagement = () => {
                                                             >
                                                                 <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                                                                     isSelected
-                                                                        ? 'border-indigo-500 bg-indigo-600 text-white'
+                                                                        ? 'border-indigo-500 bg-[#1F5A96] text-white'
                                                                         : 'border-slate-300 bg-white'
                                                                 }`}>
                                                                     {isSelected && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -1192,7 +1192,7 @@ const ClassroomManagement = () => {
                                                         >
                                                             <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                                                                 isSelected
-                                                                    ? 'border-indigo-500 bg-indigo-600 text-white'
+                                                                    ? 'border-indigo-500 bg-[#1F5A96] text-white'
                                                                     : 'border-slate-300 bg-white'
                                                             }`}>
                                                                 {isSelected && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -1224,7 +1224,7 @@ const ClassroomManagement = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || classrooms.length === 0}
-                                className="inline-flex min-w-[180px] items-center justify-center rounded-xl border border-transparent bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-indigo-700 disabled:opacity-50"
+                                className="inline-flex min-w-[180px] items-center justify-center rounded-xl border border-transparent bg-[#1F5A96] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#164677] disabled:opacity-50"
                             >
                                 {isSubmitting
                                     ? 'Assigning...'

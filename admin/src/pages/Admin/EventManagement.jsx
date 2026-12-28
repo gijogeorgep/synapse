@@ -157,7 +157,7 @@ const EventManagement = () => {
               targetClasses: ["All"]
             });
           }}
-          className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 transition-all font-bold shadow-lg shadow-indigo-100"
+          className="flex items-center gap-2 px-6 py-3 bg-[#1F5A96] text-white rounded-2xl hover:bg-[#164677] transition-all font-bold shadow-lg shadow-blue-100"
         >
           <Plus className="w-5 h-5" />
           Add Event

@@ -79,14 +79,19 @@ export const getMaterials = async (req, res) => {
 
             console.log(`[GET_MATERIALS] Student ${req.user.email} (ID: ${req.user._id}) filtering for classrooms:`, classroomIds);
 
-            // Always include global materials (null classroom) plus classroom-specific materials
+            // Always include global materials (no classroom & empty classrooms) plus classroom-specific materials
             const orClauses = [
-                { classroom: null },
-                { classroom: { $exists: false } }
+                {
+                    $and: [
+                        { $or: [{ classroom: null }, { classroom: { $exists: false } }] },
+                        { $or: [{ classrooms: { $exists: false } }, { classrooms: { $size: 0 } }] },
+                    ],
+                },
             ];
 
             if (classroomIds.length > 0) {
                 orClauses.unshift({ classroom: { $in: classroomIds } });
+                orClauses.unshift({ classrooms: { $in: classroomIds } });
             }
 
             query.$or = orClauses;

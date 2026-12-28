@@ -82,7 +82,7 @@ const Promotions = () => {
                                         setSelectedClassroom(c);
                                         setNextClass((parseInt(c.className) + 1).toString());
                                     }}
-                                    className={`p-5 rounded-2xl border text-left transition-all ${selectedClassroom?._id === c._id ? 'bg-cyan-600 border-cyan-600 text-white shadow-lg shadow-cyan-100' : 'bg-white border-slate-100 text-slate-700 hover:border-cyan-200'}`}
+                                    className={`p-5 rounded-2xl border text-left transition-all ${selectedClassroom?._id === c._id ? 'bg-[#1F5A96] border-cyan-600 text-white shadow-lg shadow-blue-100' : 'bg-white border-slate-100 text-slate-700 hover:border-cyan-200'}`}
                                 >
                                     <div className="flex justify-between items-start">
                                         <div>
@@ -153,7 +153,7 @@ const Promotions = () => {
                                 <button 
                                     onClick={handlePromote}
                                     disabled={isPromoting}
-                                    className="w-full py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100 flex items-center justify-center gap-2"
+                                    className="w-full py-4 bg-[#1F5A96] text-white font-bold rounded-2xl hover:bg-[#164677] transition-all shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
                                 >
                                     {isPromoting ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowUpCircle className="w-5 h-5" />}
                                     <span>Execute Promotion</span>

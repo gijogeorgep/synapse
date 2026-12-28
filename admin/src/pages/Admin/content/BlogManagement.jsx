@@ -144,7 +144,7 @@ const BlogManagement = () => {
                 </div>
                 <button 
                     onClick={() => setIsModalOpen(true)}
-                    className="flex items-center space-x-2 bg-cyan-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-cyan-700 transition-all shadow-md shadow-cyan-100 w-full md:w-auto justify-center"
+                    className="flex items-center space-x-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100 w-full md:w-auto justify-center"
                 >
                     <PlusCircle className="w-5 h-5" />
                     <span>Create New Blog</span>
@@ -337,7 +337,7 @@ const BlogManagement = () => {
 
                             <div className="flex gap-4 pt-6 border-t border-slate-100 sticky bottom-0 bg-white">
                                 <button type="button" onClick={handleCloseModal} className="flex-1 py-3.5 text-slate-600 font-bold border border-slate-200 rounded-xl hover:bg-slate-50 transition-all">Cancel</button>
-                                <button type="submit" className="flex-1 py-3.5 bg-cyan-600 text-white font-bold rounded-xl hover:bg-cyan-700 transition-all shadow-lg shadow-cyan-100">
+                                <button type="submit" className="flex-1 py-3.5 bg-[#1F5A96] text-white font-bold rounded-xl hover:bg-[#164677] transition-all shadow-lg shadow-blue-100">
                                     {editingBlog ? 'Update Blog Post' : 'Create & Save'}
                                 </button>
                             </div>

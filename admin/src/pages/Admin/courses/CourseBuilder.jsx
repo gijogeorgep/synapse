@@ -1019,7 +1019,7 @@ const CourseBuilder = () => {
                         className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white ${
                             course.isPublished
                                 ? "bg-slate-700 hover:bg-slate-800"
-                                : "bg-emerald-600 hover:bg-emerald-700"
+                                : "bg-[#1F5A96] hover:bg-[#164677]"
                         }`}
                     >
                         {course.isPublished ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1060,7 +1060,7 @@ const CourseBuilder = () => {
                 <button
                     type="submit"
                     disabled={addingModule}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1F5A96] text-white text-sm font-semibold hover:bg-[#164677] disabled:opacity-50"
                 >
                     <Plus className="w-4 h-4" />
                     Add Module
@@ -1213,7 +1213,7 @@ const CourseBuilder = () => {
                                 <button
                                     type="submit"
                                     disabled={addingSubModule}
-                                    className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50"
+                                    className="px-4 py-2 rounded-xl bg-[#1F5A96] text-white text-sm font-semibold disabled:opacity-50"
                                 >
                                     {addingSubModule ? "Adding..." : "Add Sub-Module"}
                                 </button>
@@ -1308,7 +1308,7 @@ const CourseBuilder = () => {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold"
+                                    className="px-4 py-2 rounded-xl bg-[#1F5A96] text-white text-sm font-semibold"
                                 >
                                     Save Changes
                                 </button>
@@ -1346,7 +1346,7 @@ const CourseBuilder = () => {
                             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-slate-700">Option 1: Upload Video File</span>
-                                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold cursor-pointer hover:bg-blue-700">
+                                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1F5A96] text-white text-xs font-semibold cursor-pointer hover:bg-[#164677]">
                                         <Upload className="w-3.5 h-3.5" />
                                         Choose Video
                                         <input
@@ -1365,7 +1365,7 @@ const CourseBuilder = () => {
                                         </div>
                                         <div className="w-full h-2 bg-blue-100 rounded-full overflow-hidden">
                                             <div
-                                                className="h-full bg-blue-600 transition-all"
+                                                className="h-full bg-[#1F5A96] transition-all"
                                                 style={{ width: `${videoUploadProgress}%` }}
                                             />
                                         </div>
@@ -1448,7 +1448,7 @@ const CourseBuilder = () => {
                                 <button
                                     type="submit"
                                     disabled={savingLesson || videoUploadProgress !== null}
-                                    className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50"
+                                    className="px-4 py-2 rounded-xl bg-[#1F5A96] text-white text-sm font-semibold disabled:opacity-50"
                                 >
                                     {savingLesson ? "Saving..." : "Save Recorded Class"}
                                 </button>
@@ -1574,7 +1574,7 @@ const CourseBuilder = () => {
                                 <button
                                     type="submit"
                                     disabled={uploadingDoc}
-                                    className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold"
+                                    className="px-4 py-2 rounded-xl bg-[#1F5A96] text-white text-sm font-semibold"
                                 >
                                     Add Material
                                 </button>

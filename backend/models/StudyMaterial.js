@@ -41,6 +41,12 @@ const studyMaterialSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "Classroom",
         },
+        classrooms: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Classroom",
+            },
+        ],
         isPaid: {
             type: Boolean,
             default: false,

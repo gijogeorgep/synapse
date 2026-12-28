@@ -425,7 +425,7 @@ const CreateUser = () => {
                   !!validationErrors.email ||
                   !!validationErrors.phoneNumber
                 }
-                className="w-full flex items-center justify-center py-3 px-6 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center py-3 px-6 rounded-xl bg-[#1F5A96] hover:bg-[#164677] text-white font-bold transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <div className="flex items-center gap-2">

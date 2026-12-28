@@ -344,7 +344,7 @@ const Reports = () => {
                                 }}
                                 className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${
                                     activeTab === tab.id 
-                                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200' 
+                                    ? 'bg-[#1F5A96] text-white shadow-lg shadow-indigo-200' 
                                     : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
                                 }`}
                             >

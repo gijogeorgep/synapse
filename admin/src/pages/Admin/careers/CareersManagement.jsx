@@ -329,7 +329,7 @@ const CareersManagement = () => {
         {activeTab === "vacancies" && (
           <button
             onClick={openAddVacancyModal}
-            className="group flex items-center gap-3 bg-cyan-600 hover:bg-cyan-700 text-white px-8 py-4 rounded-[1.25rem] font-bold transition-all shadow-xl shadow-cyan-100 active:scale-95 animate-in fade-in"
+            className="group flex items-center gap-3 bg-[#1F5A96] hover:bg-[#164677] text-white px-8 py-4 rounded-[1.25rem] font-bold transition-all shadow-xl shadow-blue-100 active:scale-95 animate-in fade-in"
           >
             <PlusCircle className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
             <span>Post Vacancy</span>
@@ -383,7 +383,7 @@ const CareersManagement = () => {
             </p>
             <button
               onClick={openAddVacancyModal}
-              className="px-6 py-3.5 bg-slate-900 hover:bg-cyan-600 text-white rounded-xl font-bold transition-all text-xs uppercase tracking-widest"
+              className="px-6 py-3.5 bg-slate-900 hover:bg-[#1F5A96] text-white rounded-xl font-bold transition-all text-xs uppercase tracking-widest"
             >
               Post Your First Job
             </button>
@@ -865,7 +865,7 @@ const CareersManagement = () => {
 
               <button
                 type="submit"
-                className="w-full py-4.5 bg-slate-900 hover:bg-cyan-600 text-white font-black uppercase tracking-[0.3em] text-[10px] rounded-xl transition-all shadow-xl active:scale-[0.98] mt-2"
+                className="w-full py-4.5 bg-slate-900 hover:bg-[#1F5A96] text-white font-black uppercase tracking-[0.3em] text-[10px] rounded-xl transition-all shadow-xl active:scale-[0.98] mt-2"
               >
                 {editingVacancy ? "Save Changes" : "Post vacancy"}
               </button>
@@ -1085,7 +1085,7 @@ const CareersManagement = () => {
                   href={buildResumeProxyUrl(selectedApplication, { download: false }) || selectedApplication.resumeUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-center gap-2 px-6 py-3.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-xl shadow-lg transition-all text-xs uppercase tracking-wider"
+                  className="flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1F5A96] hover:bg-[#164677] text-white font-bold rounded-xl shadow-lg transition-all text-xs uppercase tracking-wider"
                 >
                   <FileText className="w-4 h-4" />
                   <span>Open CV</span>
