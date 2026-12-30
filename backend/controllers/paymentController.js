@@ -108,6 +108,7 @@ export const createOrder = async (req, res) => {
             amount: classroom.price,
             status: "pending",
             orderId: order.id,
+            classMode: classroom.classMode || "online",
         });
 
         res.status(201).json(order);
@@ -230,6 +231,10 @@ export const getAdminPaymentStats = async (req, res) => {
         // Total revenue from completed payments (all time)
         const completedPayments = await Payment.find({ status: "completed" });
         const totalRevenue = completedPayments.reduce((sum, p) => sum + p.amount, 0);
+        const offlineRevenue = completedPayments
+            .filter((p) => p.classMode === "offline")
+            .reduce((sum, p) => sum + p.amount, 0);
+        const onlineRevenue = totalRevenue - offlineRevenue;
 
         // Total expense (all time)
         const expenseAgg = await Expense.aggregate([
@@ -271,14 +276,14 @@ export const getAdminPaymentStats = async (req, res) => {
         });
         const yearlyStats = Object.values(yearlyMap).sort((a, b) => b.year - a.year);
 
-        // Academic year grouping (July 1 – June 30)
+        // Academic year grouping (April 1 – March 31)
         const paymentAcadAgg = await Payment.aggregate([
             { $match: { status: "completed" } },
             {
                 $addFields: {
                     academicYear: {
                         $cond: [
-                            { $gte: [{ $month: "$paymentDate" }, 7] },
+                            { $gte: [{ $month: "$paymentDate" }, 4] },
                             {
                                 $concat: [
                                     { $toString: { $year: "$paymentDate" } },
@@ -300,10 +305,16 @@ export const getAdminPaymentStats = async (req, res) => {
             {
                 $group: {
                     _id: "$academicYear",
-                    revenue: { $sum: "$amount" }
+                    revenue: { $sum: "$amount" },
+                    offlineRevenue: {
+                        $sum: { $cond: [{ $eq: ["$classMode", "offline"] }, "$amount", 0] }
+                    },
+                    onlineRevenue: {
+                        $sum: { $cond: [{ $ne: ["$classMode", "offline"] }, "$amount", 0] }
+                    }
                 }
             },
-            { $project: { academicYear: "$_id", revenue: 1, _id: 0 } },
+            { $project: { academicYear: "$_id", revenue: 1, onlineRevenue: 1, offlineRevenue: 1, _id: 0 } },
             { $sort: { academicYear: -1 } }
         ]);
         const expenseAcadAgg = await Expense.aggregate([
@@ -311,7 +322,7 @@ export const getAdminPaymentStats = async (req, res) => {
                 $addFields: {
                     academicYear: {
                         $cond: [
-                            { $gte: [{ $month: "$expenseDate" }, 7] },
+                            { $gte: [{ $month: "$expenseDate" }, 4] },
                             {
                                 $concat: [
                                     { $toString: { $year: "$expenseDate" } },
@@ -341,24 +352,26 @@ export const getAdminPaymentStats = async (req, res) => {
         ]);
         const academicMap = {};
         paymentAcadAgg.forEach(p => {
-            academicMap[p.academicYear] = academicMap[p.academicYear] || { academicYear: p.academicYear, revenue: 0, expense: 0 };
+            academicMap[p.academicYear] = academicMap[p.academicYear] || { academicYear: p.academicYear, revenue: 0, onlineRevenue: 0, offlineRevenue: 0, expense: 0 };
             academicMap[p.academicYear].revenue = p.revenue;
+            academicMap[p.academicYear].onlineRevenue = p.onlineRevenue || 0;
+            academicMap[p.academicYear].offlineRevenue = p.offlineRevenue || 0;
         });
         expenseAcadAgg.forEach(e => {
-            academicMap[e.academicYear] = academicMap[e.academicYear] || { academicYear: e.academicYear, revenue: 0, expense: 0 };
+            academicMap[e.academicYear] = academicMap[e.academicYear] || { academicYear: e.academicYear, revenue: 0, onlineRevenue: 0, offlineRevenue: 0, expense: 0 };
             academicMap[e.academicYear].expense = e.expense;
         });
         const academicStats = Object.values(academicMap).sort((a, b) => b.academicYear.localeCompare(a.academicYear));
 
         // Determine current and previous academic year
         const now = new Date();
-        const isSecondHalf = now.getMonth() + 1 >= 7;
+        const isSecondHalf = now.getMonth() + 1 >= 4;
         const currentYearStart = isSecondHalf ? now.getFullYear() : now.getFullYear() - 1;
         const currentAcadYear = `${currentYearStart}-${currentYearStart + 1}`;
         const prevYearStart = currentYearStart - 1;
         const previousAcadYear = `${prevYearStart}-${prevYearStart + 1}`;
-        const currentAcadStats = academicMap[currentAcadYear] || { academicYear: currentAcadYear, revenue: 0, expense: 0 };
-        const previousAcadStats = academicMap[previousAcadYear] || { academicYear: previousAcadYear, revenue: 0, expense: 0 };
+        const currentAcadStats = academicMap[currentAcadYear] || { academicYear: currentAcadYear, revenue: 0, onlineRevenue: 0, offlineRevenue: 0, expense: 0 };
+        const previousAcadStats = academicMap[previousAcadYear] || { academicYear: previousAcadYear, revenue: 0, onlineRevenue: 0, offlineRevenue: 0, expense: 0 };
 
         const [successCount, pendingCount, failedCount, activeSubscriptionsCount] = await Promise.all([
             Payment.countDocuments({ status: "completed" }),
@@ -369,6 +382,8 @@ export const getAdminPaymentStats = async (req, res) => {
 
         res.status(200).json({
             totalRevenue,
+            onlineRevenue,
+            offlineRevenue,
             totalExpense,
             profit,
             successCount,
@@ -469,7 +484,7 @@ export const cancelAdminSubscription = async (req, res) => {
 // @access  Private/Admin
 export const createManualPayment = async (req, res) => {
     try {
-        const { studentId, studentName, classLevel, amount, paymentMethod, paymentDate, remarks } = req.body;
+        const { studentId, studentName, classLevel, amount, paymentMethod, classMode, paymentDate, remarks, paymentId } = req.body;
 
         if (!amount || isNaN(amount) || Number(amount) <= 0) {
             return res.status(400).json({ message: "A valid amount is required." });
@@ -479,6 +494,7 @@ export const createManualPayment = async (req, res) => {
             amount: Number(amount),
             status: "completed",
             paymentMethod: paymentMethod || "offline",
+            classMode: ["online", "offline"].includes(classMode) ? classMode : "offline",
             paymentDate: paymentDate ? new Date(paymentDate) : new Date(),
             remarks,
             createdBy: req.user._id,
@@ -501,7 +517,10 @@ export const createManualPayment = async (req, res) => {
 
         // Generate unique IDs for admin manual tracking
         const timestamp = Date.now();
-        paymentData.paymentId = `MANUAL-${timestamp}`;
+        paymentData.paymentId = paymentId && paymentId.trim() ? paymentId.trim() : `MANUAL-${timestamp}`;
+        if (req.file?.path) {
+            paymentData.receiptUrl = req.file.path;
+        }
         paymentData.orderId = `MANUAL-ORD-${timestamp}`;
 
         const newPayment = await Payment.create(paymentData);
@@ -524,10 +543,12 @@ export const createManualPayment = async (req, res) => {
 export const deleteAdminPayment = async (req, res) => {
     try {
         const { id } = req.params;
-        const payment = await Payment.findByIdAndDelete(id);
+        const payment = await Payment.findByIdAndDelete(id).populate("student", "name");
         if (!payment) {
             return res.status(404).json({ message: "Payment record not found." });
         }
+        const studentLabel = payment.student?.name || payment.studentName || "Unknown";
+        res.locals.auditDetails = `Deleted payment record ${id} (student=${studentLabel}, amount=${payment.amount}, method=${payment.paymentMethod || "online"})`;
         res.status(200).json({ message: "Payment record deleted successfully." });
     } catch (error) {
         console.error("Error deleting payment record:", error);
@@ -598,6 +619,7 @@ export const deleteExpense = async (req, res) => {
         if (!expense) {
             return res.status(404).json({ message: "Expense record not found." });
         }
+        res.locals.auditDetails = `Deleted expense record ${id} (title=${expense.title}, amount=${expense.amount})`;
         res.status(200).json({ message: "Expense record deleted successfully." });
     } catch (error) {
         console.error("Error deleting expense:", error);

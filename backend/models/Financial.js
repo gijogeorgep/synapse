@@ -58,6 +58,11 @@ const paymentSchema = new mongoose.Schema(
         orderId: String,
         paymentMethod: {
             type: String,
+            enum: ["online", "offline", "Cash", "UPI", "Bank Transfer", "Other"],
+            default: "online",
+        },
+        classMode: {
+            type: String,
             enum: ["online", "offline"],
             default: "online",
         },
@@ -66,6 +71,7 @@ const paymentSchema = new mongoose.Schema(
             default: Date.now,
         },
         remarks: String,
+        receiptUrl: String,
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

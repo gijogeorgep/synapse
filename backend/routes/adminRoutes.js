@@ -220,7 +220,7 @@ router.post(
 );
 router.delete(
     "/payments/:id",
-    logAdminAction("Delete Payment Record", (req) => `Deleted payment record ${req.params.id}`),
+    logAdminAction("Delete Payment Record", (req, res) => res?.locals?.auditDetails || `Deleted payment record ${req.params.id}`),
     deleteAdminPayment
 );
 router.get("/payments/stats", getAdminPaymentStats);
@@ -254,7 +254,7 @@ router.route("/expenses")
     );
 router.route("/expenses/:id")
     .delete(
-        logAdminAction("Delete Expense", (req) => `Deleted expense record ${req.params.id}`),
+        logAdminAction("Delete Expense", (req, res) => res?.locals?.auditDetails || `Deleted expense record ${req.params.id}`),
         deleteExpense
     )
     .put(

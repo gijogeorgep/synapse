@@ -29,6 +29,7 @@ import {
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
+import synapseLogo from "../../../assets/synapse_logo.png";
 import {
   getAdminPayments,
   getAdminPaymentStats,
@@ -51,6 +52,8 @@ const PaymentsManagement = () => {
   const [subscriptions, setSubscriptions] = useState([]);
   const [stats, setStats] = useState({
     totalRevenue: 0,
+    onlineRevenue: 0,
+    offlineRevenue: 0,
     totalExpense: 0,
     profit: 0,
     successCount: 0,
@@ -81,12 +84,15 @@ const PaymentsManagement = () => {
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [academicYearFilter, setAcademicYearFilter] = useState("");
+  const [classModeFilter, setClassModeFilter] = useState("");
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter, activeTab, itemsPerPage]);
+  }, [searchQuery, statusFilter, academicYearFilter, classModeFilter, activeTab, itemsPerPage]);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -106,14 +112,143 @@ const PaymentsManagement = () => {
     studentId: "",
     studentName: "",
     classLevel: "",
+    classMode: "offline",
     amount: "",
     paymentMethod: "Cash",
     paymentDate: new Date().toISOString().split("T")[0],
+    paymentId: "",
     remarks: "",
+    receiptFile: null,
   });
 
   // Notifications / Alert State
   const [status, setStatus] = useState({ type: "", message: "" });
+  const [invoicePayment, setInvoicePayment] = useState(null);
+
+  const getInvoiceDetails = (p) => {
+    const payDate = new Date(p.paymentDate || p.createdAt);
+    const ay = getAcademicYear(payDate) || `${payDate.getFullYear()}-${payDate.getFullYear() + 1}`;
+    const shortId = (p._id || "000000").slice(-6).toUpperCase();
+    const invoiceNo = `INV-${ay.replace("-", "")}-${shortId}`;
+    const isOfflineClass = (p.classMode || "online") === "offline";
+    const instituteName = isOfflineClass ? "Synapse Edu Hub & Credent" : "Synapse Edu Hub";
+    const studentName = p.student?.name || p.studentName || "Unregistered Student";
+    const studentEmail = p.student?.email || "N/A";
+    const studentPhone = p.student?.phoneNumber || "N/A";
+    const formattedDate = payDate.toLocaleDateString("en-IN", { dateStyle: "long" });
+    const description = isOfflineClass ? "Offline Class Fee (Synapse + Credent)" : "Online Class Fee (Synapse)";
+    return {
+      invoiceNo,
+      academicYear: ay,
+      isOfflineClass,
+      instituteName,
+      studentName,
+      studentEmail,
+      studentPhone,
+      formattedDate,
+      description,
+    };
+  };
+
+  const loadLogoDataUrl = () =>
+    new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          resolve({ dataUrl: canvas.toDataURL("image/png"), width: img.width, height: img.height });
+        } catch {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = synapseLogo;
+    });
+
+  const downloadInvoicePDF = async (p) => {
+    const info = getInvoiceDetails(p);
+    const logoInfo = await loadLogoDataUrl();
+    const doc = new jsPDF("p", "mm", "a4");
+
+    // Header banner
+    doc.setFillColor(31, 90, 150);
+    doc.rect(0, 0, 210, 34, "F");
+    let textStartX = 14;
+    if (logoInfo?.dataUrl) {
+      const logoH = 12;
+      const logoW = Math.min(28, (logoInfo.width / logoInfo.height) * logoH);
+      doc.setFillColor(255, 255, 255);
+      doc.rect(14, 10, logoW + 2, logoH + 2, "F");
+      doc.addImage(logoInfo.dataUrl, "PNG", 15, 11, logoW, logoH);
+      textStartX = 14 + logoW + 7;
+    }
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(17);
+    doc.setFont("helvetica", "bold");
+    doc.text(info.instituteName, textStartX, 16);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text("OFFICIAL PAYMENT INVOICE / RECEIPT", textStartX, 24);
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("PAID", 182, 20);
+
+    // Invoice Meta & Billed To
+    doc.setTextColor(30, 41, 59);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text("BILLED TO:", 14, 46);
+    doc.setFont("helvetica", "normal");
+    doc.text(info.studentName, 14, 52);
+    doc.text(`Email: ${info.studentEmail}`, 14, 58);
+    if (info.studentPhone !== "N/A") {
+      doc.text(`Phone: ${info.studentPhone}`, 14, 64);
+    }
+    if (p.classLevel) {
+      doc.text(`Class / Grade: ${p.classLevel}`, 14, info.studentPhone !== "N/A" ? 70 : 64);
+    }
+
+    doc.setFont("helvetica", "bold");
+    doc.text("INVOICE DETAILS:", 130, 46);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Invoice No: ${info.invoiceNo}`, 130, 52);
+    doc.text(`Date: ${info.formattedDate}`, 130, 58);
+    doc.text(`Academic Year: AY ${info.academicYear}`, 130, 64);
+    doc.text(`Payment ID: ${p.paymentId || "N/A"}`, 130, 70);
+
+    // Line items table
+    autoTable(doc, {
+      startY: 82,
+      head: [["Description", "Method", "Class Mode", "Amount"]],
+      body: [[
+        p.remarks ? `${info.description}\nNote: ${p.remarks}` : info.description,
+        (p.paymentMethod || "online").toUpperCase(),
+        info.isOfflineClass ? "Offline Class" : "Online Class",
+        `Rs. ${Number(p.amount || 0).toLocaleString("en-IN")}`,
+      ]],
+      headStyles: { fillColor: [31, 90, 150], textColor: 255, fontStyle: "bold" },
+      styles: { fontSize: 10, cellPadding: 5 },
+      columnStyles: { 3: { halign: "right", fontStyle: "bold" } },
+    });
+
+    const finalY = doc.lastAutoTable?.finalY || 115;
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text(`Total Paid: Rs. ${Number(p.amount || 0).toLocaleString("en-IN")}`, 196, finalY + 14, { align: "right" });
+
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(100, 116, 139);
+    doc.text("This is a computer-generated invoice and does not require a physical signature.", 105, 280, { align: "center" });
+
+    const safeName = info.studentName.replace(/[^a-zA-Z0-9_-]/g, "_");
+    doc.save(`${info.invoiceNo}_${safeName}.pdf`);
+  };
 
   const openManualPaymentModal = async () => {
     setIsManualModalOpen(true);
@@ -146,22 +281,42 @@ const PaymentsManagement = () => {
 
     try {
       setActionLoading(true);
-      const payload = {
-        amount: Number(manualFormData.amount),
-        paymentMethod: manualFormData.paymentMethod,
-        paymentDate: manualFormData.paymentDate,
-        remarks: manualFormData.remarks,
-      };
+      let requestBody;
 
-      if (manualFormData.isRegistered) {
-        payload.studentId = manualFormData.studentId;
-        payload.classLevel = manualFormData.classLevel;
+      if (manualFormData.receiptFile) {
+        const fd = new FormData();
+        fd.append("amount", String(Number(manualFormData.amount)));
+        fd.append("paymentMethod", manualFormData.paymentMethod);
+        fd.append("classMode", manualFormData.classMode);
+        fd.append("paymentDate", manualFormData.paymentDate);
+        fd.append("remarks", manualFormData.remarks || "");
+        if (manualFormData.paymentId.trim()) fd.append("paymentId", manualFormData.paymentId.trim());
+        fd.append("classLevel", manualFormData.classLevel || "");
+        if (manualFormData.isRegistered) {
+          fd.append("studentId", manualFormData.studentId);
+        } else {
+          fd.append("studentName", manualFormData.studentName);
+        }
+        fd.append("receipt", manualFormData.receiptFile);
+        requestBody = fd;
       } else {
-        payload.studentName = manualFormData.studentName;
-        payload.classLevel = manualFormData.classLevel;
+        requestBody = {
+          amount: Number(manualFormData.amount),
+          paymentMethod: manualFormData.paymentMethod,
+          classMode: manualFormData.classMode,
+          paymentDate: manualFormData.paymentDate,
+          remarks: manualFormData.remarks,
+          classLevel: manualFormData.classLevel,
+        };
+        if (manualFormData.paymentId.trim()) requestBody.paymentId = manualFormData.paymentId.trim();
+        if (manualFormData.isRegistered) {
+          requestBody.studentId = manualFormData.studentId;
+        } else {
+          requestBody.studentName = manualFormData.studentName;
+        }
       }
 
-      await createManualPayment(payload);
+      await createManualPayment(requestBody);
       setStatus({ type: "success", message: "Manual payment recorded successfully!" });
       setIsManualModalOpen(false);
       setManualFormData({
@@ -169,10 +324,13 @@ const PaymentsManagement = () => {
         studentId: "",
         studentName: "",
         classLevel: "",
+        classMode: "offline",
         amount: "",
         paymentMethod: "Cash",
         paymentDate: new Date().toISOString().split("T")[0],
+        paymentId: "",
         remarks: "",
+        receiptFile: null,
       });
       fetchPayments();
       fetchStats();
@@ -362,19 +520,82 @@ const PaymentsManagement = () => {
     }
   }, [searchQuery, statusFilter, activeTab]);
 
+  const getAcademicYear = (dateValue) => {
+    const d = new Date(dateValue);
+    if (Number.isNaN(d.getTime())) return "";
+    const month = d.getMonth() + 1;
+    const year = d.getFullYear();
+    const startYear = month >= 4 ? year : year - 1;
+    return `${startYear}-${startYear + 1}`;
+  };
+
+  const academicYearOptions = useMemo(() => {
+    const years = new Set();
+    if (stats.currentAcademicYear?.academicYear) years.add(stats.currentAcademicYear.academicYear);
+    if (stats.previousAcademicYear?.academicYear) years.add(stats.previousAcademicYear.academicYear);
+    (stats.academicStats || []).forEach((item) => {
+      if (item.academicYear) years.add(item.academicYear);
+    });
+    payments.forEach((p) => {
+      const ay = getAcademicYear(p.paymentDate || p.createdAt);
+      if (ay) years.add(ay);
+    });
+    expenses.forEach((e) => {
+      const ay = getAcademicYear(e.expenseDate || e.createdAt);
+      if (ay) years.add(ay);
+    });
+    return Array.from(years).sort((a, b) => b.localeCompare(a));
+  }, [stats, payments, expenses]);
+
+  const filteredPayments = useMemo(() => {
+    return payments.filter((p) => {
+      if (academicYearFilter && getAcademicYear(p.paymentDate || p.createdAt) !== academicYearFilter) {
+        return false;
+      }
+      if (classModeFilter && (p.classMode || "online") !== classModeFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [payments, academicYearFilter, classModeFilter]);
+
+  const filteredExpenses = useMemo(() => {
+    if (!academicYearFilter) return expenses;
+    return expenses.filter((e) => getAcademicYear(e.expenseDate || e.createdAt) === academicYearFilter);
+  }, [expenses, academicYearFilter]);
+
+  const filteredPaymentsTotal = useMemo(() => {
+    return filteredPayments
+      .filter((p) => p.status === "completed")
+      .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  }, [filteredPayments]);
+
+  const filteredExpensesTotal = useMemo(() => {
+    return filteredExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  }, [filteredExpenses]);
+
+  const hasActiveFilters = Boolean(searchQuery || statusFilter || academicYearFilter || classModeFilter);
+
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("");
+    setAcademicYearFilter("");
+    setClassModeFilter("");
+  };
+
   const paginatedPayments = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    return payments.slice(startIndex, startIndex + itemsPerPage);
-  }, [payments, currentPage, itemsPerPage]);
+    return filteredPayments.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredPayments, currentPage, itemsPerPage]);
 
-  const totalPaymentsPages = Math.ceil(payments.length / itemsPerPage);
+  const totalPaymentsPages = Math.ceil(filteredPayments.length / itemsPerPage);
 
   const paginatedExpenses = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    return expenses.slice(startIndex, startIndex + itemsPerPage);
-  }, [expenses, currentPage, itemsPerPage]);
+    return filteredExpenses.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredExpenses, currentPage, itemsPerPage]);
 
-  const totalExpensesPages = Math.ceil(expenses.length / itemsPerPage);
+  const totalExpensesPages = Math.ceil(filteredExpenses.length / itemsPerPage);
 
   const paginatedSubscriptions = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -385,18 +606,19 @@ const PaymentsManagement = () => {
 
   const exportPDF = () => {
     if (activeTab === "transactions") {
-      if (payments.length === 0) {
+      if (filteredPayments.length === 0) {
         setStatus({ type: "error", message: "No transaction records to export." });
         return;
       }
       const doc = new jsPDF("l", "mm", "a4");
-      doc.text("Payments Transaction Report", 14, 15);
-      const tableColumn = ["Date", "Student", "Email", "Class", "Amount", "Method", "Pay ID", "Status"];
-      const tableRows = payments.map((p) => [
+      doc.text(`Payments Transaction Report${academicYearFilter ? ` (${academicYearFilter})` : ""}`, 14, 15);
+      const tableColumn = ["Date", "Student", "Email", "Class", "Mode", "Amount", "Method", "Pay ID", "Status"];
+      const tableRows = filteredPayments.map((p) => [
         new Date(p.paymentDate || p.createdAt).toLocaleString("en-IN", { dateStyle: "medium" }),
         p.student?.name || p.studentName || "Unregistered Student",
         p.student?.email || "N/A",
         p.classLevel || "—",
+        (p.classMode || "online") === "offline" ? "Offline Class" : "Online Class",
         `Rs. ${p.amount}`,
         p.paymentMethod || "online",
         p.paymentId || "N/A",
@@ -410,14 +632,14 @@ const PaymentsManagement = () => {
       });
       doc.save(`payments_report_${new Date().toISOString().split("T")[0]}.pdf`);
     } else if (activeTab === "expenses") {
-      if (expenses.length === 0) {
+      if (filteredExpenses.length === 0) {
         setStatus({ type: "error", message: "No expense records to export." });
         return;
       }
       const doc = new jsPDF();
-      doc.text("Expenses Report", 14, 15);
+      doc.text(`Expenses Report${academicYearFilter ? ` (${academicYearFilter})` : ""}`, 14, 15);
       const tableColumn = ["Date", "Title", "Category", "Amount", "Description"];
-      const tableRows = expenses.map((exp) => [
+      const tableRows = filteredExpenses.map((exp) => [
         new Date(exp.expenseDate || exp.createdAt).toLocaleDateString("en-IN", { dateStyle: "medium" }),
         exp.title,
         exp.category,
@@ -459,15 +681,16 @@ const PaymentsManagement = () => {
 
   const exportCSV = () => {
     if (activeTab === "transactions") {
-      if (payments.length === 0) {
+      if (filteredPayments.length === 0) {
         setStatus({ type: "error", message: "No transaction records to export." });
         return;
       }
-      const tableData = payments.map((p) => ({
+      const tableData = filteredPayments.map((p) => ({
         Date: new Date(p.paymentDate || p.createdAt).toLocaleString("en-IN"),
         Student: p.student?.name || p.studentName || "Unregistered Student",
         Email: p.student?.email || "N/A",
         Class: p.classLevel || "",
+        "Class Mode": (p.classMode || "online") === "offline" ? "Offline Class (Synapse + Credent)" : "Online Class (Synapse)",
         Amount: p.amount,
         Method: p.paymentMethod || "online",
         "Payment ID": p.paymentId || "N/A",
@@ -479,11 +702,11 @@ const PaymentsManagement = () => {
       XLSX.utils.book_append_sheet(wb, ws, "Transactions");
       XLSX.writeFile(wb, `payments_report_${new Date().toISOString().split("T")[0]}.csv`);
     } else if (activeTab === "expenses") {
-      if (expenses.length === 0) {
+      if (filteredExpenses.length === 0) {
         setStatus({ type: "error", message: "No expense records to export." });
         return;
       }
-      const tableData = expenses.map((exp) => ({
+      const tableData = filteredExpenses.map((exp) => ({
         Date: new Date(exp.expenseDate || exp.createdAt).toLocaleDateString("en-IN"),
         Title: exp.title,
         Category: exp.category,
@@ -588,7 +811,7 @@ const PaymentsManagement = () => {
             Track student transactions, manage system subscriptions, and grant manual access overrides.
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={() => {
               fetchStats();
@@ -596,48 +819,76 @@ const PaymentsManagement = () => {
               else if (activeTab === "expenses") fetchExpenses();
               else fetchSubscriptions();
             }}
-            className="p-2.5 bg-slate-50 text-slate-500 hover:text-indigo-600 rounded-xl hover:bg-slate-100 transition-all border border-slate-200"
+            className="p-2.5 bg-white text-slate-500 hover:text-indigo-600 rounded-xl hover:bg-slate-50 transition-all border border-slate-200 shadow-sm"
             title="Refresh Data"
           >
             <RefreshCw className="w-5 h-5" />
           </button>
-          <button
-            onClick={exportPDF}
-            className="flex items-center space-x-2 bg-slate-50 hover:bg-slate-100 text-slate-700 px-4 py-2.5 rounded-xl font-bold transition-all border border-slate-200 text-sm shadow-sm"
-            title="Export PDF"
-          >
-            <FileText className="w-4 h-4 text-rose-600" />
-            <span>Export PDF</span>
-          </button>
-          <button
-            onClick={exportCSV}
-            className="flex items-center space-x-2 bg-slate-50 hover:bg-slate-100 text-slate-700 px-4 py-2.5 rounded-xl font-bold transition-all border border-slate-200 text-sm shadow-sm"
-            title="Export CSV"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-            <span>Export CSV</span>
-          </button>
-          <button
-            onClick={openManualPaymentModal}
-            className="flex items-center space-x-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100"
-          >
-            <PlusCircle className="w-5 h-5" />
-            <span>Record Offline Payment</span>
-          </button>
-          <button
-            onClick={openRecordExpenseModal}
-            className="flex items-center space-x-2 bg-rose-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-rose-700 transition-all shadow-md shadow-rose-100"
-          >
-            <Receipt className="w-5 h-5" />
-            <span>Record Expense</span>
-          </button>
-          <button
-            onClick={openGrantModal}
-            className="flex items-center space-x-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100"
-          >
-            <PlusCircle className="w-5 h-5" />
-            <span>Grant Access Override</span>
-          </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsExportOpen((prev) => !prev)}
+              className="flex items-center space-x-2 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-xl font-bold transition-all border border-slate-200 text-sm shadow-sm"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              <span>Export</span>
+            </button>
+            {isExportOpen && (
+              <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-30">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsExportOpen(false);
+                    exportPDF();
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                >
+                  <FileText className="w-4 h-4 text-rose-600" />
+                  Export PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsExportOpen(false);
+                    exportCSV();
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                  Export CSV
+                </button>
+              </div>
+            )}
+          </div>
+
+          {activeTab === "transactions" && (
+            <button
+              onClick={openManualPaymentModal}
+              className="flex items-center space-x-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100 text-sm"
+            >
+              <PlusCircle className="w-5 h-5" />
+              <span>Record Offline Payment</span>
+            </button>
+          )}
+          {activeTab === "expenses" && (
+            <button
+              onClick={openRecordExpenseModal}
+              className="flex items-center space-x-2 bg-rose-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-rose-700 transition-all shadow-md shadow-rose-100 text-sm"
+            >
+              <Receipt className="w-5 h-5" />
+              <span>Record Expense</span>
+            </button>
+          )}
+          {activeTab === "subscriptions" && (
+            <button
+              onClick={openGrantModal}
+              className="flex items-center space-x-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100 text-sm"
+            >
+              <PlusCircle className="w-5 h-5" />
+              <span>Grant Access Override</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -662,107 +913,178 @@ const PaymentsManagement = () => {
         </div>
       )}
 
-      {/* Summary KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="bg-white p-5 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
-          <div className="p-3.5 bg-indigo-50 text-indigo-600 rounded-2xl">
-            <DollarSign className="w-5 h-5" />
+      {/* Summary KPI Cards Grid (3 Hero Cards) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-white p-6 rounded-3xl border border-white shadow-sm transition-all hover:shadow-md flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="p-3.5 bg-indigo-50 text-indigo-600 rounded-2xl">
+                <DollarSign className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Revenue</p>
+                <p className="text-2xl font-black text-slate-900 mt-0.5">
+                  {loadingStats ? (
+                    <span className="inline-block w-20 h-6 bg-slate-100 animate-pulse rounded"></span>
+                  ) : (
+                    `₹${(stats.totalRevenue || 0).toLocaleString()}`
+                  )}
+                </p>
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Revenue</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">
-              {loadingStats ? (
-                <span className="inline-block w-16 h-5 bg-slate-100 animate-pulse rounded"></span>
-              ) : (
-                `₹${stats.totalRevenue?.toLocaleString()}`
-              )}
-            </p>
+
+          <div className="space-y-2 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-between text-xs gap-2">
+              <span className="inline-flex items-center gap-1.5 font-bold text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-1 rounded-lg">
+                Online (Synapse): ₹{(stats.onlineRevenue || 0).toLocaleString()}
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-bold text-amber-700 bg-amber-50 border border-amber-100 px-2.5 py-1 rounded-lg">
+                Offline (S+C): ₹{(stats.offlineRevenue || 0).toLocaleString()}
+              </span>
+            </div>
+            {stats.totalRevenue > 0 && (
+              <div className="w-full h-2 bg-amber-200 rounded-full overflow-hidden flex">
+                <div
+                  className="bg-sky-500 h-full transition-all"
+                  style={{ width: `${Math.round(((stats.onlineRevenue || 0) / stats.totalRevenue) * 100)}%` }}
+                  title={`Online: ${Math.round(((stats.onlineRevenue || 0) / stats.totalRevenue) * 100)}%`}
+                />
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+        <div className="bg-white p-6 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
           <div className="p-3.5 bg-rose-50 text-rose-600 rounded-2xl">
-            <TrendingDown className="w-5 h-5" />
+            <TrendingDown className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Expense</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Expense</p>
+            <p className="text-2xl font-black text-slate-900 mt-0.5">
               {loadingStats ? (
-                <span className="inline-block w-16 h-5 bg-slate-100 animate-pulse rounded"></span>
+                <span className="inline-block w-20 h-6 bg-slate-100 animate-pulse rounded"></span>
               ) : (
-                `₹${stats.totalExpense?.toLocaleString()}`
+                `₹${(stats.totalExpense || 0).toLocaleString()}`
               )}
             </p>
+            <p className="text-xs text-slate-400 font-medium mt-1">All recorded operational expenses</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+        <div className="bg-white p-6 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
           <div className={`p-3.5 rounded-2xl ${stats.profit >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-            <Wallet className="w-5 h-5" />
+            <Wallet className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Net Profit</p>
-            <p className={`text-xl font-black mt-0.5 ${stats.profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Net Profit</p>
+            <p className={`text-2xl font-black mt-0.5 ${stats.profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
               {loadingStats ? (
-                <span className="inline-block w-16 h-5 bg-slate-100 animate-pulse rounded"></span>
+                <span className="inline-block w-20 h-6 bg-slate-100 animate-pulse rounded"></span>
               ) : (
-                `${stats.profit < 0 ? '-' : ''}₹${Math.abs(stats.profit)?.toLocaleString()}`
+                `${stats.profit < 0 ? '-' : ''}₹${Math.abs(stats.profit || 0).toLocaleString()}`
               )}
+            </p>
+            <p className="text-xs text-slate-400 font-medium mt-1">
+              {stats.totalRevenue > 0
+                ? `${Math.round(((stats.profit || 0) / stats.totalRevenue) * 100)}% net margin`
+                : "Revenue minus expenses"}
             </p>
           </div>
         </div>
+      </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
-          <div className="p-3.5 bg-teal-50 text-teal-600 rounded-2xl">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Successful</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">
-              {loadingStats ? (
-                <span className="inline-block w-10 h-5 bg-slate-100 animate-pulse rounded"></span>
-              ) : (
-                stats.successCount
-              )}
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
-          <div className="p-3.5 bg-violet-50 text-violet-600 rounded-2xl">
-            <Award className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Subs</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">
-              {loadingStats ? (
-                <span className="inline-block w-10 h-5 bg-slate-100 animate-pulse rounded"></span>
-              ) : (
-                stats.activeSubscriptionsCount
-              )}
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-white shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
-          <div className="p-3.5 bg-amber-50 text-amber-600 rounded-2xl">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pending / Failed</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">
-              {loadingStats ? (
-                <span className="inline-block w-14 h-5 bg-slate-100 animate-pulse rounded"></span>
-              ) : (
-                <span className="text-slate-700">
-                  <span className="text-amber-600">{stats.pendingCount}</span>
-                  <span className="text-slate-300 mx-1">/</span>
-                  <span className="text-rose-600">{stats.failedCount}</span>
+      {/* Academic Year Comparison Cards (April – April) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {[
+          { label: "Current Academic Year", data: stats.currentAcademicYear, badge: "Apr – Apr (Current)", accent: "indigo", compareWith: stats.previousAcademicYear?.revenue },
+          { label: "Last Academic Year", data: stats.previousAcademicYear, badge: "Apr – Apr (Previous)", accent: "slate" },
+        ].map((item) => {
+          const rev = item.data?.revenue || 0;
+          const onlineRev = item.data?.onlineRevenue || 0;
+          const offlineRev = item.data?.offlineRevenue || 0;
+          const exp = item.data?.expense || 0;
+          const net = rev - exp;
+          const ay = item.data?.academicYear || "—";
+          const isSelected = academicYearFilter === ay;
+          const yoyChange =
+            typeof item.compareWith === "number" && item.compareWith > 0
+              ? Math.round(((rev - item.compareWith) / item.compareWith) * 100)
+              : null;
+          return (
+            <div
+              key={item.label}
+              onClick={() => ay !== "—" && setAcademicYearFilter(isSelected ? "" : ay)}
+              className={`bg-white p-5 rounded-3xl border shadow-sm transition-all cursor-pointer hover:shadow-md ${
+                isSelected ? "border-indigo-500 ring-2 ring-indigo-100" : "border-white"
+              }`}
+              title="Click to filter transactions and expenses by this academic year"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{item.label}</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <p className="text-lg font-black text-slate-900 flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-indigo-600" />
+                      {ay}
+                    </p>
+                    {yoyChange !== null && (
+                      <span
+                        className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                          yoyChange >= 0
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-rose-50 text-rose-700 border border-rose-200"
+                        }`}
+                      >
+                        {yoyChange >= 0 ? "+" : ""}{yoyChange}% vs Last AY
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                  item.accent === "indigo"
+                    ? "bg-indigo-50 text-indigo-600 border border-indigo-100"
+                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                }`}>
+                  {item.badge}
                 </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-slate-100 text-xs">
+                <div>
+                  <p className="text-slate-400 font-semibold">Total Rev</p>
+                  <p className="font-black text-slate-800 text-sm mt-0.5">₹{rev.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 font-semibold">Online</p>
+                  <p className="font-black text-sky-600 text-sm mt-0.5">₹{onlineRev.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 font-semibold">Offline</p>
+                  <p className="font-black text-amber-600 text-sm mt-0.5">₹{offlineRev.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 font-semibold">Expense</p>
+                  <p className="font-black text-rose-600 text-sm mt-0.5">₹{exp.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 font-semibold">Profit</p>
+                  <p className={`font-black text-sm mt-0.5 ${net >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                    {net < 0 ? "-" : ""}₹{Math.abs(net).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+              {rev > 0 && (
+                <div className="mt-3 w-full h-1.5 bg-amber-200 rounded-full overflow-hidden flex">
+                  <div
+                    className="bg-sky-500 h-full transition-all"
+                    style={{ width: `${Math.round((onlineRev / rev) * 100)}%` }}
+                    title={`Online: ${Math.round((onlineRev / rev) * 100)}%`}
+                  />
+                </div>
               )}
-            </p>
-          </div>
-        </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Tabs & Controls Section */}
@@ -776,13 +1098,16 @@ const PaymentsManagement = () => {
                 setSearchQuery("");
                 setStatusFilter("");
               }}
-              className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
                 activeTab === "transactions"
                   ? "bg-white text-indigo-600 shadow-sm"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              Transactions
+              <span>Transactions</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-black">
+                {filteredPayments.length}
+              </span>
             </button>
             <button
               onClick={() => {
@@ -790,13 +1115,16 @@ const PaymentsManagement = () => {
                 setSearchQuery("");
                 setStatusFilter("");
               }}
-              className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
                 activeTab === "expenses"
                   ? "bg-white text-indigo-600 shadow-sm"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              Expenses
+              <span>Expenses</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 font-black">
+                {filteredExpenses.length}
+              </span>
             </button>
             <button
               onClick={() => {
@@ -804,13 +1132,16 @@ const PaymentsManagement = () => {
                 setSearchQuery("");
                 setStatusFilter("");
               }}
-              className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
                 activeTab === "subscriptions"
                   ? "bg-white text-indigo-600 shadow-sm"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              Subscriptions
+              <span>Subscriptions</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-violet-50 text-violet-600 font-black">
+                {stats.activeSubscriptionsCount || subscriptions.length}
+              </span>
             </button>
           </div>
 
@@ -833,23 +1164,117 @@ const PaymentsManagement = () => {
               />
             </div>
 
-            {activeTab === "transactions" && (
-              <div className="relative w-full sm:w-44">
-                <Filter className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            {(activeTab === "transactions" || activeTab === "expenses") && (
+              <div className="relative w-full sm:w-48">
+                <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  value={academicYearFilter}
+                  onChange={(e) => setAcademicYearFilter(e.target.value)}
                   className="pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 w-full appearance-none font-bold text-slate-600"
                 >
-                  <option value="">All Statuses</option>
-                  <option value="completed">Completed</option>
-                  <option value="pending">Pending</option>
-                  <option value="failed">Failed</option>
+                  <option value="">All Academic Years</option>
+                  {academicYearOptions.map((ay) => (
+                    <option key={ay} value={ay}>
+                      AY {ay} (Apr–Apr)
+                    </option>
+                  ))}
                 </select>
               </div>
             )}
+
+            {activeTab === "transactions" && (
+              <>
+                <div className="relative w-full sm:w-44">
+                  <Filter className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <select
+                    value={classModeFilter}
+                    onChange={(e) => setClassModeFilter(e.target.value)}
+                    className="pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 w-full appearance-none font-bold text-slate-600"
+                  >
+                    <option value="">All Class Modes</option>
+                    <option value="online">Online Class</option>
+                    <option value="offline">Offline Class</option>
+                  </select>
+                </div>
+
+                <div className="relative w-full sm:w-44">
+                  <Filter className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 w-full appearance-none font-bold text-slate-600"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="failed">Failed</option>
+                  </select>
+                </div>
+              </>
+            )}
           </div>
         </div>
+
+        {/* Filtered Summary Strip & Status Pills */}
+        {(hasActiveFilters || activeTab === "transactions") && (
+          <div className="px-6 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center flex-wrap gap-2">
+              {activeTab === "transactions" && (
+                <span className="text-slate-500 font-semibold mr-2">
+                  Status: <span className="text-emerald-600 font-bold">{stats.successCount} Paid</span> ·{" "}
+                  <span className="text-amber-600 font-bold">{stats.pendingCount} Pending</span> ·{" "}
+                  <span className="text-rose-600 font-bold">{stats.failedCount} Failed</span>
+                </span>
+              )}
+              {academicYearFilter && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">
+                  AY {academicYearFilter}
+                  <button type="button" onClick={() => setAcademicYearFilter("")} className="hover:text-indigo-900">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {classModeFilter && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold capitalize">
+                  {classModeFilter} Class
+                  <button type="button" onClick={() => setClassModeFilter("")} className="hover:text-sky-900">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {statusFilter && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold capitalize">
+                  {statusFilter}
+                  <button type="button" onClick={() => setStatusFilter("")} className="hover:text-amber-900">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              {activeTab === "transactions" && hasActiveFilters && (
+                <span className="font-bold text-slate-700">
+                  Filtered Completed Total: <span className="text-indigo-600 font-black">₹{filteredPaymentsTotal.toLocaleString()}</span>
+                </span>
+              )}
+              {activeTab === "expenses" && hasActiveFilters && (
+                <span className="font-bold text-slate-700">
+                  Filtered Expense Total: <span className="text-rose-600 font-black">₹{filteredExpensesTotal.toLocaleString()}</span>
+                </span>
+              )}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs font-bold text-rose-600 hover:text-rose-700 underline underline-offset-2"
+                >
+                  Clear Filters
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Data Tables */}
         {activeTab === "transactions" ? (
@@ -859,7 +1284,7 @@ const PaymentsManagement = () => {
                 <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
                 <p className="text-slate-500 font-medium">Retrieving transactions...</p>
               </div>
-            ) : payments.length === 0 ? (
+            ) : filteredPayments.length === 0 ? (
               <div className="text-center py-20">
                 <CreditCard className="w-16 h-16 text-slate-200 mx-auto mb-4" />
                 <h3 className="text-lg font-bold text-slate-400">No Transactions Found</h3>
@@ -883,7 +1308,7 @@ const PaymentsManagement = () => {
                       <td className="px-6 py-4 text-slate-500 font-medium">
                         {new Date(p.paymentDate || p.createdAt).toLocaleString("en-IN", {
                           dateStyle: "medium",
-                          timeStyle: p.paymentMethod === "offline" ? undefined : "short",
+                          timeStyle: p.paymentMethod && p.paymentMethod !== "online" ? undefined : "short",
                         })}
                       </td>
                       <td className="px-6 py-4">
@@ -893,24 +1318,47 @@ const PaymentsManagement = () => {
                         ) : (
                           <div className="text-xs text-slate-400 font-medium italic">Unregistered student</div>
                         )}
-                        {p.classLevel && (
-                          <div className="text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-1.5 py-0.5 w-fit font-bold mt-1">
-                            Class: {p.classLevel}
-                          </div>
-                        )}
+                        <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                              (p.classMode || "online") === "offline"
+                                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                : "bg-sky-50 text-sky-700 border border-sky-200"
+                            }`}
+                          >
+                            {(p.classMode || "online") === "offline" ? "Offline Class" : "Online Class"}
+                          </span>
+                          {p.classLevel && (
+                            <span className="text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-1.5 py-0.5 font-bold">
+                              Class: {p.classLevel}
+                            </span>
+                          )}
+                        </div>
                       </td>
-                      <td className="px-6 py-4 font-black text-slate-800 text-base">
-                        ₹{p.amount?.toLocaleString()}
+                      <td className="px-6 py-4">
+                        <div className="font-black text-slate-800 text-base">₹{p.amount?.toLocaleString()}</div>
+                        <div className="text-[11px] font-bold text-slate-500 capitalize mt-0.5">
+                          {p.paymentMethod || "online"}
+                        </div>
                       </td>
                       <td className="px-6 py-4 font-mono text-xs text-slate-500 space-y-1">
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase mr-1">Method:</span>
-                          <span className="capitalize font-bold text-slate-700">{p.paymentMethod || "online"}</span>
-                        </div>
                         <div>
                           <span className="text-[10px] font-bold text-slate-400 uppercase mr-1">Pay ID:</span>
                           {p.paymentId || "N/A"}
                         </div>
+                        {p.receiptUrl && (
+                          <div>
+                            <a
+                              href={p.receiptUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] font-sans font-bold text-indigo-600 hover:text-indigo-800 hover:underline"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              View Receipt
+                            </a>
+                          </div>
+                        )}
                         {p.remarks && (
                           <div className="text-[10px] text-slate-400 italic max-w-xs truncate" title={p.remarks}>
                             Note: {p.remarks}
@@ -931,15 +1379,27 @@ const PaymentsManagement = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        {p.paymentMethod === "offline" && (
-                          <button
-                            onClick={() => handleDeletePayment(p._id)}
-                            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
-                            title="Delete Payment Record"
-                          >
-                            <Trash2 className="w-5 h-5" />
-                          </button>
-                        )}
+                        <div className="flex justify-end items-center gap-1">
+                          {p.status === "completed" && (
+                            <button
+                              onClick={() => setInvoicePayment(p)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-all"
+                              title="Preview Invoice"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Invoice</span>
+                            </button>
+                          )}
+                          {p.paymentMethod && p.paymentMethod !== "online" && (
+                            <button
+                              onClick={() => handleDeletePayment(p._id)}
+                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                              title="Delete Payment Record"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1106,15 +1566,15 @@ const PaymentsManagement = () => {
         )}
 
         {/* Pagination Controls */}
-        {((activeTab === "transactions" && payments.length > 0) ||
-          (activeTab === "expenses" && expenses.length > 0) ||
+        {((activeTab === "transactions" && filteredPayments.length > 0) ||
+          (activeTab === "expenses" && filteredExpenses.length > 0) ||
           (activeTab === "subscriptions" && subscriptions.length > 0)) && (
           <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-100 gap-3">
             {/* Left: info + rows per page */}
             <div className="flex items-center gap-3 flex-wrap">
               <p className="text-sm text-slate-500">
                 {(() => {
-                  const totalItems = activeTab === "transactions" ? payments.length : activeTab === "expenses" ? expenses.length : subscriptions.length;
+                  const totalItems = activeTab === "transactions" ? filteredPayments.length : activeTab === "expenses" ? filteredExpenses.length : subscriptions.length;
                   const itemLabel = activeTab === "transactions" ? "transactions" : activeTab === "expenses" ? "expenses" : "subscriptions";
                   const startIdx = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
                   const endIdx = Math.min(currentPage * itemsPerPage, totalItems);
@@ -1422,6 +1882,37 @@ const PaymentsManagement = () => {
                 </div>
               )}
 
+              {/* Class Mode Selector */}
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-widest">
+                  Class Mode
+                </label>
+                <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => setManualFormData({ ...manualFormData, classMode: "online" })}
+                    className={`py-2 text-xs font-bold rounded-lg transition-all ${
+                      manualFormData.classMode === "online"
+                        ? "bg-white text-sky-600 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    Online Class (Synapse)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setManualFormData({ ...manualFormData, classMode: "offline" })}
+                    className={`py-2 text-xs font-bold rounded-lg transition-all ${
+                      manualFormData.classMode === "offline"
+                        ? "bg-white text-amber-600 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    Offline Class (Synapse + Credent)
+                  </button>
+                </div>
+              </div>
+
               {/* Row 3: Amount & Payment Method Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -1483,6 +1974,51 @@ const PaymentsManagement = () => {
                     onChange={(e) => setManualFormData({ ...manualFormData, remarks: e.target.value })}
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold text-slate-700"
                   />
+                </div>
+              </div>
+
+              {/* Row 5: Optional Payment ID & Receipt Screenshot */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-widest">
+                    Transaction / Ref ID (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. UPI Ref / UTR / Receipt No."
+                    value={manualFormData.paymentId}
+                    onChange={(e) => setManualFormData({ ...manualFormData, paymentId: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold text-slate-700"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-widest">
+                    Payment Screenshot (Optional)
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) =>
+                        setManualFormData({
+                          ...manualFormData,
+                          receiptFile: e.target.files?.[0] || null,
+                        })
+                      }
+                      className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100 cursor-pointer"
+                    />
+                    {manualFormData.receiptFile && (
+                      <button
+                        type="button"
+                        onClick={() => setManualFormData({ ...manualFormData, receiptFile: null })}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"
+                        title="Remove attachment"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -1649,6 +2185,143 @@ const PaymentsManagement = () => {
           </div>
         </div>
       )}
+
+      {/* Invoice Preview Modal */}
+      {invoicePayment && (() => {
+        const info = getInvoiceDetails(invoicePayment);
+        return (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 overflow-y-auto">
+            <div className="bg-white rounded-[2rem] w-full max-w-2xl shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden border border-slate-100">
+              {/* Branded Invoice Header */}
+              <div className="bg-[#1F5A96] text-white p-6 flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={synapseLogo}
+                    alt="Synapse Logo"
+                    className="h-9 w-auto object-contain bg-white p-1 shrink-0"
+                  />
+                  <div>
+                    <h2 className="text-2xl font-black tracking-tight">{info.instituteName}</h2>
+                    <p className="text-xs text-blue-100 font-semibold uppercase tracking-widest mt-1">
+                      Official Payment Invoice / Receipt
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/40 text-xs font-black uppercase tracking-wider">
+                    PAID
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setInvoicePayment(null)}
+                    className="p-1.5 hover:bg-white/10 rounded-xl transition-all"
+                  >
+                    <X className="w-5 h-5 text-white" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Invoice Body */}
+              <div className="p-6 space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Billed To</p>
+                    <p className="font-black text-slate-900 text-base">{info.studentName}</p>
+                    <p className="text-slate-500 text-xs">Email: {info.studentEmail}</p>
+                    {info.studentPhone !== "N/A" && (
+                      <p className="text-slate-500 text-xs">Phone: {info.studentPhone}</p>
+                    )}
+                    {invoicePayment.classLevel && (
+                      <p className="text-indigo-600 font-bold text-xs mt-1">Class: {invoicePayment.classLevel}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1 sm:text-right">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Invoice Details</p>
+                    <p className="font-mono font-bold text-slate-800">{info.invoiceNo}</p>
+                    <p className="text-slate-500 text-xs">Date: {info.formattedDate}</p>
+                    <p className="text-slate-500 text-xs">Academic Year: AY {info.academicYear}</p>
+                    <p className="text-slate-500 text-xs font-mono">Pay ID: {invoicePayment.paymentId || "N/A"}</p>
+                  </div>
+                </div>
+
+                {/* Line Item Table */}
+                <div className="border border-slate-200 rounded-2xl overflow-hidden">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      <tr>
+                        <th className="px-4 py-3">Description</th>
+                        <th className="px-4 py-3">Method</th>
+                        <th className="px-4 py-3">Mode</th>
+                        <th className="px-4 py-3 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      <tr>
+                        <td className="px-4 py-4">
+                          <div className="font-bold text-slate-800">{info.description}</div>
+                          {invoicePayment.remarks && (
+                            <div className="text-xs text-slate-400 mt-0.5 italic">Note: {invoicePayment.remarks}</div>
+                          )}
+                        </td>
+                        <td className="px-4 py-4 capitalize font-semibold text-slate-600">
+                          {invoicePayment.paymentMethod || "online"}
+                        </td>
+                        <td className="px-4 py-4">
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                              info.isOfflineClass
+                                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                : "bg-sky-50 text-sky-700 border border-sky-200"
+                            }`}
+                          >
+                            {info.isOfflineClass ? "Offline" : "Online"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 text-right font-black text-slate-900">
+                          ₹{Number(invoicePayment.amount || 0).toLocaleString("en-IN")}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Total */}
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <p className="text-xs text-slate-400 italic">
+                    Computer-generated invoice — no physical signature required.
+                  </p>
+                  <div className="text-right">
+                    <span className="text-xs font-bold text-slate-400 uppercase mr-2">Total Paid</span>
+                    <span className="text-2xl font-black text-slate-900">
+                      ₹{Number(invoicePayment.amount || 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Modal Actions */}
+                <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setInvoicePayment(null)}
+                    className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold transition-all text-sm"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadInvoicePDF(invoicePayment)}
+                    className="flex items-center gap-2 bg-[#1F5A96] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#164677] transition-all shadow-md shadow-blue-100 text-sm"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Download PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

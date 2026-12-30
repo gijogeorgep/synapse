@@ -12,6 +12,11 @@ const classroomSchema = mongoose.Schema(
             required: true,
             default: "PrimeOne",
         },
+        classMode: {
+            type: String,
+            enum: ["online", "offline"],
+            default: "online",
+        },
         className: { // renamed from 'class' because it's a reserved keyword in JS if destructured, but we can stick to 'className' or 'standard'
             type: String, // e.g., '10', '9', 'N/A'
             required: true,

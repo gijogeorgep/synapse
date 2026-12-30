@@ -1,11 +1,11 @@
 import express from "express";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, authorize } from "../middleware/authMiddleware.js";
 import { createOrder, handlePaymentCallback, verifyPayment, getAdminPaymentStats } from "../controllers/paymentController.js";
 
 const router = express.Router();
 
 // Stats endpoint
-router.get("/stats", protect, getAdminPaymentStats);
+router.get("/stats", protect, authorize("admin", "superadmin"), getAdminPaymentStats);
 
 // Payment routes
 router.post("/create-order", protect, createOrder);
