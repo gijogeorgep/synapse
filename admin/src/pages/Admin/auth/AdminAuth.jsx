@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
-import { Mail, Lock, Loader2, ArrowLeft, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Loader2, ShieldCheck, Eye, EyeOff, GraduationCap, BookOpen, BarChart3 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../../../api/apiClient";
 import { toast } from "react-hot-toast";
@@ -59,89 +59,131 @@ const AdminAuth = () => {
     };
 
     return (
-        <div className="relative min-h-screen bg-[#030712] bg-gradient-to-b from-[#030712] via-[#0b1528] to-[#030712] flex items-center justify-center px-4 font-['Outfit',sans-serif] overflow-hidden">
-            {/* Ambient Deep Blue Glows */}
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#1F5A96]/10 blur-[120px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-1/4 left-1/3 w-[300px] h-[300px] bg-cyan-500/5 blur-[100px] rounded-full pointer-events-none" />
+        <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-slate-50 font-['Outfit',sans-serif]">
+            {/* Left Column — Synapse Brand Panel */}
+            <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-[#0B1F3A] via-[#13386B] to-[#1F5A96] text-white relative overflow-hidden">
+                {/* Subtle Ambient Glows */}
+                <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-400/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="w-full max-w-sm relative z-10">
+                {/* Top Brand */}
+                <div className="relative z-10 flex items-center gap-3.5">
+                    <img src="/y-admin-192.png" alt="Synapse Admin" className="w-12 h-12 object-contain shrink-0" />
+                    <div>
+                        <p className="text-lg font-bold tracking-tight">Synapse Edu Hub</p>
+                        <p className="text-xs text-blue-200 uppercase tracking-widest font-semibold">Admin Command Center</p>
+                    </div>
+                </div>
 
+                {/* Middle Headline & Highlights */}
+                <div className="relative z-10 max-w-md space-y-6">
+                    <h2 className="text-4xl font-extrabold leading-tight tracking-tight">
+                        Manage your entire learning ecosystem in one place.
+                    </h2>
+                    <p className="text-blue-100/85 text-sm leading-relaxed">
+                        Create classrooms, publish module-wise recorded courses, schedule exams, and track student progress securely.
+                    </p>
 
-                {/* Glassmorphism Card Container */}
-                <div className="backdrop-blur-xl bg-white/[0.02] border border-white/[0.08] rounded-3xl p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] shadow-blue-950/20 relative before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-b before:from-white/[0.04] before:to-transparent before:pointer-events-none">
+                    <div className="space-y-3 pt-2">
+                        {[
+                            { icon: GraduationCap, title: "Classrooms & Batches", desc: "Assign students, teachers & live classes" },
+                            { icon: BookOpen, title: "Recorded Courses", desc: "Module-wise videos, PDFs, notes & mini-MCQs" },
+                            { icon: BarChart3, title: "Exams & Analytics", desc: "Global tests, reports & audit logs" },
+                        ].map((item) => (
+                            <div
+                                key={item.title}
+                                className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm"
+                            >
+                                <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                                    <item.icon className="w-4 h-4 text-blue-100" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-bold text-white">{item.title}</p>
+                                    <p className="text-xs text-blue-100/80">{item.desc}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
 
-                    {/* Header/Logo */}
-                    <div className="text-center mb-8">
-                        {/* Logo Block */}
-                        <div className="flex items-center justify-center mb-5 group">
+                {/* Bottom Footer */}
+                <div className="relative z-10 flex items-center justify-between text-xs text-blue-200/75">
+                    <span>© {new Date().getFullYear()} Synapse Edu Hub</span>
+                    <span className="flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        Protected Admin Portal
+                    </span>
+                </div>
+            </div>
+
+            {/* Right Column — Login Form */}
+            <div className="flex items-center justify-center p-6 sm:p-10 bg-slate-50">
+                <div className="w-full max-w-md bg-white rounded-3xl border border-[#CBE0F7]/80 shadow-xl shadow-slate-200/60 p-8 sm:p-10">
+                    {/* Mobile Brand Header */}
+                    <div className="flex flex-col items-center text-center mb-8">
+                        <div className="lg:hidden w-16 h-16 rounded-2xl bg-[#EEF6FF] border border-[#CBE0F7] flex items-center justify-center p-2.5 mb-4">
                             <img
-                                src="/y-admin-512.png"
+                                src="/y-admin-192.png"
                                 alt="Synapse Logo"
-                                className="w-12 h-12 object-contain opacity-90 group-hover:scale-105 transition-transform duration-300 filter drop-shadow-[0_0_15px_rgba(59,130,246,0.3)]"
+                                className="w-full h-full object-contain"
                                 onError={(e) => {
-                                    // Fallback if image isn't found
-                                    e.target.style.display = 'none';
-                                    e.target.nextSibling.style.display = 'block';
+                                    e.target.style.display = "none";
+                                    e.target.nextSibling.style.display = "block";
                                 }}
                             />
-                            <ShieldCheck className="w-12 h-12 text-blue-400 hidden drop-shadow-[0_0_15px_rgba(59,130,246,0.3)]" />
+                            <ShieldCheck className="w-8 h-8 text-[#1F5A96] hidden" />
                         </div>
-
-                        <h1 className="text-2xl font-semibold tracking-tight bg-gradient-to-b from-white to-slate-300 bg-clip-text text-transparent">
-                            Synapse Edu Hub
-                        </h1>
-
-                        <p className="text-xs text-blue-400/70 font-medium tracking-wider uppercase mt-2">
+                        <span className="px-3 py-1 rounded-full bg-[#EEF6FF] border border-[#CBE0F7] text-[#1F5A96] text-[11px] font-bold uppercase tracking-wider mb-3">
                             Administrator Access
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] tracking-tight">
+                            Welcome back
+                        </h1>
+                        <p className="text-sm text-slate-500 mt-1.5">
+                            Sign in with your admin credentials to continue.
                         </p>
                     </div>
 
                     {/* Error Box */}
                     {error && (
-                        <div className="mb-5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+                        <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm text-center font-medium">
                             {error}
                         </div>
                     )}
 
                     {/* Form */}
                     <form onSubmit={handleSubmit} className="space-y-5">
-                        {/* Email Input */}
                         <div>
-                            <label className="block text-xs text-slate-400 font-medium mb-2 pl-1">
+                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
                                 Email Address
                             </label>
-
-                            <div className="relative group">
+                            <div className="relative">
                                 <Mail
                                     size={18}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-400 transition-colors"
+                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                                 />
-
                                 <input
                                     type="email"
                                     name="email"
-                                    placeholder="admin@synapse.com"
+                                    placeholder="admin@synapseeduhub.com"
                                     required
                                     disabled={loading}
                                     value={formData.email}
                                     onChange={handleChange}
-                                    className="w-full h-12 pl-11 pr-4 bg-white/[0.03] border border-white/[0.08] rounded-xl text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500/40 focus:bg-blue-950/[0.15] focus:shadow-[0_0_15px_rgba(59,130,246,0.1)] transition-all duration-300 disabled:opacity-50"
+                                    className="w-full h-12 pl-11 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-[#0B1F3A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#1F5A96] focus:ring-2 focus:ring-[#1F5A96]/20 transition-all disabled:opacity-50"
                                 />
                             </div>
                         </div>
 
-                        {/* Password Input */}
                         <div>
-                            <label className="block text-xs text-slate-400 font-medium mb-2 pl-1">
+                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
                                 Password
                             </label>
-
-                            <div className="relative group">
+                            <div className="relative">
                                 <Lock
                                     size={18}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-400 transition-colors"
+                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                                 />
-
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     name="password"
@@ -150,38 +192,32 @@ const AdminAuth = () => {
                                     disabled={loading}
                                     value={formData.password}
                                     onChange={handleChange}
-                                    className="w-full h-12 pl-11 pr-11 bg-white/[0.03] border border-white/[0.08] rounded-xl text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500/40 focus:bg-blue-950/[0.15] focus:shadow-[0_0_15px_rgba(59,130,246,0.1)] transition-all duration-300 disabled:opacity-50"
+                                    className="w-full h-12 pl-11 pr-11 bg-slate-50 border border-slate-200 rounded-xl text-sm text-[#0B1F3A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#1F5A96] focus:ring-2 focus:ring-[#1F5A96]/20 transition-all disabled:opacity-50"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((prev) => !prev)}
                                     disabled={loading}
                                     aria-label={showPassword ? "Hide password" : "Show password"}
-                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors focus:outline-none disabled:opacity-50"
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1F5A96] transition-colors focus:outline-none disabled:opacity-50"
                                 >
                                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                 </button>
                             </div>
                         </div>
 
-                        {/* Submit Button */}
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium hover:from-blue-500 hover:to-indigo-500 focus:ring-2 focus:ring-blue-500/20 active:scale-[0.99] transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center shadow-lg shadow-blue-600/20"
+                            className="w-full h-12 rounded-xl bg-[#1F5A96] text-white text-sm font-bold hover:bg-[#164677] focus:ring-4 focus:ring-[#1F5A96]/20 active:scale-[0.99] transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center shadow-md shadow-blue-100"
                         >
-                            {loading ? (
-                                <Loader2 className="w-5 h-5 animate-spin" />
-                            ) : (
-                                "Authenticate"
-                            )}
+                            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Sign In to Admin Portal"}
                         </button>
                     </form>
 
-                    {/* Footer Guard */}
-                    <div className="mt-6 text-center">
-                        <p className="text-[10px] text-slate-500 tracking-widest uppercase flex items-center justify-center gap-1.5">
-                            <span className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+                        <p className="text-[11px] text-slate-400 tracking-wider uppercase flex items-center justify-center gap-1.5 font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             Secure • Encrypted Connection
                         </p>
                     </div>
