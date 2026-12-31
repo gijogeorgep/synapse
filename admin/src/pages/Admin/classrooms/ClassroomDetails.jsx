@@ -850,6 +850,12 @@ const AdminClassroomDetails = () => {
                             </div>
                         ))}
 
+                        {/* Add Question Button */}
+                        <button type="button" onClick={addQuestion}
+                            className="w-full py-3.5 border-2 border-dashed border-slate-200 text-slate-500 hover:border-cyan-300 hover:text-cyan-600 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all">
+                            <PlusCircle className="w-4 h-4" /> Add Question ({questions.length} added)
+                        </button>
+
                         {/* Submit */}
                         <div className="mt-4 flex items-center justify-between gap-3 sticky bottom-0 bg-white p-4 border border-slate-100 shadow-lg rounded-2xl">
                             <button
