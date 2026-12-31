@@ -50,25 +50,24 @@ export const getOverallStats = async (req, res) => {
         const totalResults = await Result.find({ exam: { $in: exams.map(e => e._id) } });
         const avgScore = computeAvgPercentage(totalResults, examTotalMap);
 
-        // 1. Revenue Trends (Last 6 Months)
+        // 1. Revenue Trends (Latest 12 months with completed payments)
         const sixMonthsAgo = new Date();
         sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
         
-        const revenueTrends = await Payment.aggregate([
+        const revenueTrendsAgg = await Payment.aggregate([
             { $match: { status: 'completed' } },
             { $project: {
                 amount: 1,
                 refDate: { $ifNull: ["$paymentDate", "$createdAt"] }
             }},
-            { $match: {
-                refDate: { $gte: sixMonthsAgo }
-            }},
             { $group: {
                 _id: { $dateToString: { format: "%Y-%m", date: "$refDate" } },
                 amount: { $sum: "$amount" }
             }},
-            { $sort: { "_id": 1 } }
+            { $sort: { "_id": -1 } },
+            { $limit: 12 }
         ]);
+        const revenueTrends = revenueTrendsAgg.reverse();
 
         // 2. User Growth (Last 6 Months)
         const userGrowth = await User.aggregate([
@@ -223,9 +222,18 @@ export const getClassroomReports = async (req, res) => {
 export const getStudentDeepDive = async (req, res) => {
     try {
         const studentId = req.params.id;
-        const student = await User.findById(studentId).select('-password');
+        const student = await User.findById(studentId)
+            .select('-password')
+            .populate('enrolledClassrooms', 'name className programType board price');
         
         if (!student) return res.status(404).json({ message: "Student not found" });
+
+        const payments = await Payment.find({ student: studentId })
+            .populate('classroom', 'name')
+            .sort({ paymentDate: -1, createdAt: -1 });
+        const totalPaid = payments
+            .filter((p) => p.status === 'completed')
+            .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 
         const results = await Result.find({ student: studentId })
             .populate('exam', 'title subject totalMarks date')
@@ -274,6 +282,8 @@ export const getStudentDeepDive = async (req, res) => {
 
         res.json({
             student,
+            payments,
+            totalPaid,
             performanceHistory,
             subjectPerformance,
             overallAverage: Math.round(performanceHistory.reduce((acc, h) => acc + h.percentage, 0) / (performanceHistory.length || 1)),

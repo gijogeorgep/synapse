@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from "react";
 import { 
     Video, 
@@ -339,7 +340,7 @@ const LiveClassManagement = () => {
     return (
             <div className="min-h-[60vh] flex items-center justify-center">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 border-4 border-cyan-600 border-t-transparent rounded-full animate-spin"></div>
+                    <LottieLoader size="md" />
                     <p className="text-slate-500 font-medium">Loading Live Class Management Hub...</p>
                 </div>
             </div>

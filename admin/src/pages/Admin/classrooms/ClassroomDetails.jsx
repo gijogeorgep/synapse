@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -17,6 +18,7 @@ import FormattedText from '../../../components/Shared/FormattedText';
 import MathToolbar from '../../../components/Shared/MathToolbar';
 import { handleMathPaste, insertMathSnippet } from '../../../utils/mathText';
 import Pagination from '../../../components/Shared/Pagination';
+import CustomSelect from '../../../components/Shared/CustomSelect';
 
 
 const EMPTY_QUESTION = () => ({
@@ -353,7 +355,7 @@ const AdminClassroomDetails = () => {
     // ─── Loading / Error ──────────────────────────────────────────
     if (loading) return (
         <div className="flex justify-center items-center h-full min-h-[400px]">
-            <div className="w-10 h-10 border-4 border-cyan-200 border-t-cyan-600 rounded-full animate-spin"></div>
+            <LottieLoader size="md" />
         </div>
     );
 
@@ -370,16 +372,16 @@ const AdminClassroomDetails = () => {
     const isPublicBatch = ['NEET', 'JEE', 'PSC', 'NET'].includes(classroom.type);
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-7xl mx-auto p-4 md:p-8">
+        <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-7xl mx-auto p-4 md:p-6">
 
             {/* Header */}
-            <div className="flex items-start space-x-4">
-                <button onClick={() => navigate('/admin/classrooms')} className="p-2.5 mt-1 bg-white text-slate-500 hover:text-cyan-600 hover:bg-cyan-50 rounded-xl shadow-sm border border-slate-200 hover:border-cyan-200 transition-all">
+            <div className="flex items-start space-x-3">
+                <button onClick={() => navigate('/admin/classrooms')} className="p-2.5 mt-0.5 bg-white text-slate-500 hover:text-cyan-600 hover:bg-cyan-50 rounded-xl shadow-sm border border-slate-200 hover:border-cyan-200 transition-all">
                     <ArrowLeft className="w-5 h-5" />
                 </button>
                 <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-3 mb-1">
-                        <h1 className="text-3xl font-bold text-slate-900">{classroom.name}</h1>
+                    <div className="flex flex-wrap items-center gap-2.5 mb-1">
+                        <h1 className="text-2xl font-bold text-slate-900">{classroom.name}</h1>
                         <span className="px-3 py-1 bg-cyan-100 text-cyan-800 text-xs font-bold rounded-full border border-cyan-200">Class {classroom.className}</span>
                         <span className="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-full border border-indigo-200">{classroom.board}</span>
                         {isPublicBatch && <span className="px-3 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-full border border-rose-200">{classroom.type} Batch</span>}
@@ -435,20 +437,19 @@ const AdminClassroomDetails = () => {
             )}
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                    { icon: GraduationCap, label: 'Students', val: classroom.students?.length || 0, color: 'blue' },
-                    { icon: FileText, label: 'Study Materials', val: classroom.lectureNotes?.length || 0, color: 'emerald' },
-                    { icon: Users, label: 'Teachers', val: classroom.teachers?.length || 0, color: 'indigo' },
-                ].map(({ icon: Icon, label, val, color }) => (
-                    <div key={label} className={`bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4 relative overflow-hidden group`}>
-                        <div className={`absolute -right-3 -top-3 w-16 h-16 bg-${color}-50 rounded-full group-hover:scale-150 transition-transform duration-500`}></div>
-                        <div className={`w-12 h-12 bg-${color}-100 text-${color}-600 rounded-2xl flex items-center justify-center shrink-0 relative z-10`}>
-                            <Icon className="w-6 h-6" />
+                    { icon: GraduationCap, label: 'Students', val: classroom.students?.length || 0, iconClass: 'bg-blue-50 text-blue-600' },
+                    { icon: FileText, label: 'Study Materials', val: classroom.lectureNotes?.length || 0, iconClass: 'bg-emerald-50 text-emerald-600' },
+                    { icon: Users, label: 'Teachers', val: classroom.teachers?.length || 0, iconClass: 'bg-indigo-50 text-indigo-600' },
+                ].map(({ icon: Icon, label, val, iconClass }) => (
+                    <div key={label} className="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                        <div className={`w-11 h-11 ${iconClass} rounded-xl flex items-center justify-center shrink-0`}>
+                            <Icon className="w-5 h-5" />
                         </div>
-                        <div className="relative z-10">
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{label}</p>
-                            <h3 className="text-2xl font-black text-slate-800">{val}</h3>
+                        <div>
+                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</p>
+                            <h3 className="text-xl font-bold text-slate-800">{val}</h3>
                         </div>
                     </div>
                 ))}
@@ -457,23 +458,31 @@ const AdminClassroomDetails = () => {
             {/* Tabs */}
             <div className="flex items-center gap-1.5 p-1.5 bg-slate-100 rounded-2xl w-fit flex-wrap">
                 {[
-                    { key: 'students', label: 'Students', icon: GraduationCap },
+                    { key: 'students', label: 'Students', icon: GraduationCap, count: classroom.students?.length || 0 },
                     { key: 'exams', label: 'Create Exam (MCQ)', icon: FileText },
-                    { key: 'materials', label: 'Study Materials', icon: Upload },
+                    { key: 'materials', label: 'Study Materials', icon: Upload, count: classroom.lectureNotes?.length || 0 },
                     { key: 'links', label: 'Class Links', icon: Eye },
-                ].map(({ key, label, icon: Icon }) => (
+                ].map(({ key, label, icon: Icon, count }) => (
                     <button key={key} onClick={() => setActiveTab(key)}
                         className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${activeTab === key ? 'bg-white text-cyan-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-                        <Icon className="w-4 h-4" /> {label}
+                        <Icon className="w-4 h-4" />
+                        <span>{label}</span>
+                        {typeof count === 'number' && (
+                            <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
+                                activeTab === key ? 'bg-cyan-50 text-cyan-700' : 'bg-slate-200/70 text-slate-600'
+                            }`}>
+                                {count}
+                            </span>
+                        )}
                     </button>
                 ))}
             </div>
 
             {/* ── STUDENTS TAB ── */}
             {activeTab === 'students' && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     {/* Enrolled Students */}
-                    <div className={`bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col ring-1 ring-slate-900/5 ${isPublicBatch ? 'lg:col-span-2' : ''}`}>
+                    <div className={`bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col ${isPublicBatch ? 'lg:col-span-2' : ''}`}>
                         {(() => {
                             const enrolledStudents = classroom.students || [];
                             const visibleStudents = hideCompleted 
@@ -612,9 +621,9 @@ const AdminClassroomDetails = () => {
 
             {/* ── CREATE EXAM TAB ── */}
             {activeTab === 'exams' && (
-                <form onSubmit={handleCreateExam} noValidate className="space-y-6 max-w-3xl">
-                    {/* Exam Meta */}
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-4">
+                <form onSubmit={handleCreateExam} noValidate className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.35fr] gap-5 items-start">
+                    {/* Exam Meta (Left Sticky Column) */}
+                    <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-100 space-y-4 lg:sticky lg:top-6">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-cyan-50 text-cyan-600 rounded-xl"><FileText className="w-5 h-5" /></div>
                             <div>
@@ -623,57 +632,58 @@ const AdminClassroomDetails = () => {
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1">Exam Title <span className="text-rose-500">*</span></label>
+                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Exam Title <span className="text-rose-500">*</span></label>
                             <input value={examMeta.title} onChange={e => setExamMeta({ ...examMeta, title: e.target.value })}
-                                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
+                                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-medium"
                                 placeholder="e.g. NEET Full Mock Test 1" />
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-1">Subject <span className="text-rose-500">*</span></label>
+                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Subject <span className="text-rose-500">*</span></label>
                                 <input value={examMeta.subject} onChange={e => setExamMeta({ ...examMeta, subject: e.target.value })}
-                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
-                                    placeholder="e.g. Biology, Physics, All Subjects" />
+                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-medium"
+                                    placeholder="e.g. Biology, Physics" />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-1">Exam Category <span className="text-rose-500">*</span></label>
-                                <select value={examMeta.examType} onChange={e => setExamMeta({ ...examMeta, examType: e.target.value, subject: e.target.value === 'mock' ? 'Full Course Mock' : examMeta.subject })}
-                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none font-bold text-slate-700">
-                                    <option value="subject-wise">Subject-wise Test</option>
-                                    <option value="mock">Full Mock Test</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4">
-                            <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-1">Duration (mins) <span className="text-rose-500">*</span></label>
-                                <input type="number" min={5} value={examMeta.duration} onChange={e => setExamMeta({ ...examMeta, duration: Number(e.target.value) })}
-                                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none" />
+                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Exam Category <span className="text-rose-500">*</span></label>
+                                <CustomSelect
+                                    value={examMeta.examType}
+                                    onChange={(val) => setExamMeta({ ...examMeta, examType: val, subject: val === 'mock' ? 'Full Course Mock' : examMeta.subject })}
+                                    options={[
+                                        { value: 'subject-wise', label: 'Subject-wise Test' },
+                                        { value: 'mock', label: 'Full Mock Test' },
+                                    ]}
+                                />
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1">Description (optional)</label>
+                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Duration (mins) <span className="text-rose-500">*</span></label>
+                            <input type="number" min={5} value={examMeta.duration} onChange={e => setExamMeta({ ...examMeta, duration: Number(e.target.value) })}
+                                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-bold" />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Description (optional)</label>
                             <textarea rows={2} value={examMeta.description} onChange={e => setExamMeta({ ...examMeta, description: e.target.value })}
                                 className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none resize-none text-sm"
                                 placeholder="Brief intro shown to students before they start." />
                         </div>
 
                         {/* Marking Scheme */}
-                        <div className="pt-2 border-t border-slate-100 mt-2">
-                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Marking Scheme</label>
-                            <div className="grid grid-cols-2 gap-4">
+                        <div className="pt-3 border-t border-slate-100">
+                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Marking Scheme</label>
+                            <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">Marks for Correct <span className="text-rose-500">*</span></label>
+                                    <label className="block text-xs font-semibold text-slate-600 mb-1">Correct Marks <span className="text-rose-500">*</span></label>
                                     <input type="number" min={1} value={examMeta.marksPerQuestion} onChange={e => setExamMeta({ ...examMeta, marksPerQuestion: Number(e.target.value) })}
-                                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none" />
+                                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-bold" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">Negative Mark (per wrong) <span className="text-rose-500">*</span></label>
+                                    <label className="block text-xs font-semibold text-slate-600 mb-1">Negative Mark <span className="text-rose-500">*</span></label>
                                     <input type="number" step="0.01" min={0} value={examMeta.negativeMarks} onChange={e => setExamMeta({ ...examMeta, negativeMarks: Number(e.target.value) })}
-                                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none" />
+                                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-bold" />
                                 </div>
                             </div>
-                            <div className="flex gap-2 mt-3">
+                            <div className="flex flex-wrap gap-2 mt-3">
                                 <button type="button" onClick={() => setExamMeta({ ...examMeta, marksPerQuestion: 1, negativeMarks: 0 })}
                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${examMeta.marksPerQuestion === 1 && examMeta.negativeMarks === 0 ? 'bg-cyan-50 border-cyan-200 text-cyan-600' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
                                     Standard (+1/0)
@@ -686,16 +696,28 @@ const AdminClassroomDetails = () => {
                         </div>
                     </div>
 
-                    {/* Questions */}
+                    {/* Questions (Right Column) */}
                     <div className="space-y-4">
+                        <div className="bg-white rounded-2xl px-5 py-3.5 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-bold text-slate-800">Questions</span>
+                                <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+                                    {questions.length}
+                                </span>
+                            </div>
+                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-xl">
+                                Total Marks: {questions.length * (Number(examMeta.marksPerQuestion) || 0)}
+                            </span>
+                        </div>
+
                         {questions.map((q, qIdx) => (
-                            <div key={qIdx} className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div key={qIdx} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                                 {/* Question Header */}
                                 <div
-                                    className="flex items-center gap-3 p-5 cursor-pointer hover:bg-slate-50/50 transition-colors"
+                                    className="flex items-center gap-3 p-4 cursor-pointer hover:bg-slate-50/50 transition-colors"
                                     onClick={() => setExpandedQ(expandedQ === qIdx ? -1 : qIdx)}
                                 >
-                                    <span className="w-8 h-8 rounded-full bg-[#1F5A96] text-white text-sm font-black flex items-center justify-center shrink-0">{qIdx + 1}</span>
+                                    <span className="w-7 h-7 rounded-full bg-[#1F5A96] text-white text-xs font-bold flex items-center justify-center shrink-0">{qIdx + 1}</span>
                                     <p className="flex-1 text-sm font-semibold text-slate-700 truncate">
                                         {q.questionText || <span className="text-slate-400 font-normal italic">Question text not yet entered</span>}
                                     </p>
@@ -828,31 +850,25 @@ const AdminClassroomDetails = () => {
                             </div>
                         ))}
 
-                        {/* Add Question Button */}
-                        <button type="button" onClick={addQuestion}
-                            className="w-full py-3.5 border-2 border-dashed border-slate-200 text-slate-500 hover:border-cyan-300 hover:text-cyan-600 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all">
-                            <PlusCircle className="w-4 h-4" /> Add Question ({questions.length} added)
-                        </button>
-                    </div>
-
-                    {/* Submit */}
-                    <div className="mt-8 flex items-center justify-between gap-4 sticky bottom-0 bg-white p-4 border-t border-slate-100 shadow-[0_-10px_20px_rgba(0,0,0,0.02)] rounded-t-3xl">
-                        <button
-                            type="button"
-                            onClick={() => setShowPreview(true)}
-                            className="px-8 py-4 bg-slate-100 text-slate-700 rounded-2xl font-black flex items-center gap-2 hover:bg-slate-200 transition-all border border-slate-200"
-                        >
-                            <Eye className="w-5 h-5" />
-                            Preview
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isCreatingExam}
-                            className="flex-1 py-4 bg-[#1F5A96] text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-[#164677] transition-all disabled:opacity-50 shadow-xl shadow-cyan-600/20"
-                        >
-                            {isCreatingExam ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-                            {isCreatingExam ? 'Publishing Exam...' : `Publish Exam (${questions.length} Qs)`}
-                        </button>
+                        {/* Submit */}
+                        <div className="mt-4 flex items-center justify-between gap-3 sticky bottom-0 bg-white p-4 border border-slate-100 shadow-lg rounded-2xl">
+                            <button
+                                type="button"
+                                onClick={() => setShowPreview(true)}
+                                className="px-6 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-slate-200 transition-all border border-slate-200"
+                            >
+                                <Eye className="w-4 h-4" />
+                                Preview
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isCreatingExam}
+                                className="flex-1 py-3 bg-[#1F5A96] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#164677] transition-all disabled:opacity-50 shadow-md shadow-cyan-600/20"
+                            >
+                                {isCreatingExam ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                                {isCreatingExam ? 'Publishing Exam...' : `Publish Exam (${questions.length} Qs)`}
+                            </button>
+                        </div>
                     </div>
 
                     {/* Preview Modal */}

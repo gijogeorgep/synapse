@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from 'react';
 import { 
     FileText, 
@@ -165,7 +166,7 @@ const BlogManagement = () => {
 
             {loading ? (
                 <div className="flex justify-center py-20">
-                    <div className="w-10 h-10 border-4 border-cyan-200 border-t-cyan-600 rounded-full animate-spin"></div>
+                    <LottieLoader size="md" />
                 </div>
             ) : filteredBlogs.length === 0 ? (
                 <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">

@@ -3,6 +3,9 @@ import {
   UserPlus,
   Mail,
   User,
+  Phone,
+  GraduationCap,
+  ShieldCheck,
   CheckCircle2,
   AlertCircle,
   X,
@@ -11,6 +14,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { createAdminUser } from "../../../api/services";
 import { toast } from "react-hot-toast";
+import CustomSelect from "../../../components/Shared/CustomSelect";
 
 // Fixed program list — each entry maps to an ID prefix
 const PROGRAMS = [
@@ -245,20 +249,25 @@ const CreateUser = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.65fr_1fr] gap-6 items-start">
         <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
-          <div className="flex items-center space-x-3 mb-8">
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
               <UserPlus className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-bold text-slate-800">
-              User Information
-            </h2>
+            <div>
+              <h2 className="text-xl font-bold text-slate-800">
+                User Information
+              </h2>
+              <p className="text-xs text-slate-400 font-medium">
+                Select a role and fill in the account details below.
+              </p>
+            </div>
           </div>
 
           {status.message && (
             <div
-              className={`p-4 rounded-xl mb-8 flex items-start gap-3 animate-in fade-in duration-300 ${status.type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-rose-50 text-rose-700 border border-rose-100"}`}
+              className={`p-4 rounded-xl mb-6 flex items-start gap-3 animate-in fade-in duration-300 ${status.type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-rose-50 text-rose-700 border border-rose-100"}`}
             >
               {status.type === "success" ? (
                 <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0" />
@@ -270,86 +279,113 @@ const CreateUser = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-700 ml-1">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 transition-all font-medium text-slate-900"
-                    placeholder="Enter user's full name"
-                  />
-                </div>
+            {/* 1. Role Selector Cards */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">
+                1. Account Role
+              </label>
+              <div className={`grid gap-3 ${userInfo.role === "superadmin" ? "grid-cols-3" : "grid-cols-2"}`}>
+                {[
+                  { value: "student", label: "Student", icon: GraduationCap },
+                  { value: "teacher", label: "Teacher", icon: User },
+                  ...(userInfo.role === "superadmin"
+                    ? [{ value: "admin", label: "Administrator", icon: ShieldCheck }]
+                    : []),
+                ].map((r) => {
+                  const Icon = r.icon;
+                  const active = formData.role === r.value;
+                  return (
+                    <button
+                      key={r.value}
+                      type="button"
+                      onClick={() => handleChange({ target: { name: "role", value: r.value } })}
+                      className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 text-sm font-bold transition-all ${
+                        active
+                          ? "border-[#1F5A96] bg-blue-50/70 text-[#1F5A96] shadow-sm"
+                          : "border-slate-200 bg-slate-50/70 text-slate-500 hover:border-slate-300"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{r.label}</span>
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-700 ml-1">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail
-                    className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${validationErrors.email ? "text-rose-400" : "text-slate-400"}`}
-                  />
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 border rounded-xl outline-none focus:ring-2 transition-all font-medium ${validationErrors.email ? "border-rose-200 focus:ring-rose-500" : "border-slate-200 focus:ring-cyan-500"}`}
-                    placeholder="email@example.com"
-                  />
+            {/* 2. Basic Info */}
+            <div className="space-y-4 pt-2 border-t border-slate-100">
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">
+                2. Basic Information
+              </label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5 md:col-span-2">
+                  <label className="block text-sm font-medium text-slate-700 ml-1">
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 transition-all font-medium text-slate-900"
+                      placeholder="Enter user's full name"
+                    />
+                  </div>
                 </div>
-                {validationErrors.email && (
-                  <p className="text-rose-500 text-xs mt-1 ml-1">
-                    {validationErrors.email}
-                  </p>
-                )}
-              </div>
 
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-700 ml-1">
-                  User Role
-                </label>
-                <select
-                  name="role"
-                  value={formData.role}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 transition-all font-medium text-slate-900 cursor-pointer"
-                >
-                  <option value="student">Student</option>
-                  <option value="teacher">Teacher</option>
-                  {userInfo.role === "superadmin" && (
-                    <option value="admin">Administrator</option>
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-medium text-slate-700 ml-1">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail
+                      className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${validationErrors.email ? "text-rose-400" : "text-slate-400"}`}
+                    />
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 border rounded-xl outline-none focus:ring-2 transition-all font-medium ${validationErrors.email ? "border-rose-200 focus:ring-rose-500" : "border-slate-200 focus:ring-cyan-500"}`}
+                      placeholder="email@example.com"
+                    />
+                  </div>
+                  {validationErrors.email && (
+                    <p className="text-rose-500 text-xs mt-1 ml-1">
+                      {validationErrors.email}
+                    </p>
                   )}
-                </select>
-              </div>
+                </div>
 
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-700 ml-1">
-                  Phone Number
-                </label>
-                <input
-                  type="text"
-                  name="phoneNumber"
-                  value={formData.phoneNumber}
-                  onChange={handleChange}
-                  maxLength={10}
-                  className={`w-full px-4 py-2.5 bg-slate-50 border rounded-xl outline-none focus:ring-2 transition-all font-medium ${validationErrors.phoneNumber ? "border-rose-200 focus:ring-rose-500" : "border-slate-200 focus:ring-cyan-500"}`}
-                  placeholder="Enter 10-digit mobile number"
-                />
-                {validationErrors.phoneNumber && (
-                  <p className="text-rose-500 text-xs mt-1 ml-1">
-                    {validationErrors.phoneNumber}
-                  </p>
-                )}
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-medium text-slate-700 ml-1">
+                    Phone Number
+                  </label>
+                  <div className="relative">
+                    <Phone
+                      className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${validationErrors.phoneNumber ? "text-rose-400" : "text-slate-400"}`}
+                    />
+                    <input
+                      type="text"
+                      name="phoneNumber"
+                      value={formData.phoneNumber}
+                      onChange={handleChange}
+                      maxLength={10}
+                      className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 border rounded-xl outline-none focus:ring-2 transition-all font-medium ${validationErrors.phoneNumber ? "border-rose-200 focus:ring-rose-500" : "border-slate-200 focus:ring-cyan-500"}`}
+                      placeholder="10-digit mobile number"
+                    />
+                  </div>
+                  {validationErrors.phoneNumber && (
+                    <p className="text-rose-500 text-xs mt-1 ml-1">
+                      {validationErrors.phoneNumber}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -385,39 +421,42 @@ const CreateUser = () => {
                       <label className="block text-xs font-medium text-slate-500 ml-1">
                         Board
                       </label>
-                      <select
-                        name="board"
+                      <CustomSelect
                         value={formData.board}
-                        onChange={handleChange}
-                        className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-medium"
-                      >
-                        <option value="State">State Board</option>
-                        <option value="CBSE">CBSE Board</option>
-                        <option value="ICSE">ICSE Board</option>
-                      </select>
+                        onChange={(val) => handleChange({ target: { name: "board", value: val } })}
+                        options={[
+                          { value: "State", label: "State Board" },
+                          { value: "CBSE", label: "CBSE Board" },
+                          { value: "ICSE", label: "ICSE Board" },
+                        ]}
+                      />
                     </div>
                     <div className="space-y-1">
                       <label className="block text-xs font-medium text-slate-500 ml-1">
                         Class
                       </label>
-                      <select
+                      <CustomSelect
                         value={selectedClass}
-                        onChange={(e) => handleClassSelect(e.target.value)}
-                        className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 font-medium"
-                      >
-                        {CLASS_OPTIONS.map((cls) => (
-                          <option key={cls} value={cls}>
-                            Class {cls}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => handleClassSelect(val)}
+                        options={CLASS_OPTIONS.map((cls) => ({
+                          value: cls,
+                          label: `Class ${cls}`,
+                        }))}
+                      />
                     </div>
                   </div>
                 )}
               </div>
             )}
 
-            <div className="pt-4">
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => navigate("/admin/users")}
+                className="px-5 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-sm transition-all"
+              >
+                Cancel
+              </button>
               <button
                 type="submit"
                 disabled={
@@ -425,7 +464,7 @@ const CreateUser = () => {
                   !!validationErrors.email ||
                   !!validationErrors.phoneNumber
                 }
-                className="w-full flex items-center justify-center py-3 px-6 rounded-xl bg-[#1F5A96] hover:bg-[#164677] text-white font-bold transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center py-3 px-6 rounded-xl bg-[#1F5A96] hover:bg-[#164677] text-white font-bold text-sm transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <div className="flex items-center gap-2">
@@ -433,16 +472,20 @@ const CreateUser = () => {
                     <span>Processing...</span>
                   </div>
                 ) : (
-                  <span className="flex items-center gap-2">
-                    Create User Account <UserPlus className="w-5 h-5" />
+                  <span className="flex items-center gap-2 capitalize">
+                    <UserPlus className="w-4 h-4" />
+                    Create {formData.role}
                   </span>
                 )}
               </button>
             </div>
           </form>
+        </div>
 
-          {generatedCredentials && (
-            <div className="mt-8 p-6 bg-slate-900 rounded-3xl text-white relative animate-in slide-in-from-bottom-6 duration-500">
+        {/* Right Column: Credentials or Live Preview Card */}
+        <div className="space-y-6">
+          {generatedCredentials ? (
+            <div className="p-6 bg-slate-900 rounded-3xl text-white relative animate-in slide-in-from-bottom-6 duration-500 shadow-lg">
               <button
                 onClick={() => setGeneratedCredentials(null)}
                 className="absolute top-4 right-4 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-400"
@@ -469,7 +512,7 @@ const CreateUser = () => {
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
                     Email / Username
                   </label>
-                  <div className="font-mono text-lg font-bold text-white select-all">
+                  <div className="font-mono text-base font-bold text-white select-all break-all">
                     {generatedCredentials.email}
                   </div>
                 </div>
@@ -477,7 +520,7 @@ const CreateUser = () => {
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
                     User ID
                   </label>
-                  <div className="font-mono text-lg font-bold text-white select-all">
+                  <div className="font-mono text-base font-bold text-white select-all">
                     {generatedCredentials.uniqueId}
                   </div>
                 </div>
@@ -485,7 +528,7 @@ const CreateUser = () => {
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
                     Temporary Password
                   </label>
-                  <div className="font-mono text-lg font-bold text-cyan-400 select-all">
+                  <div className="font-mono text-base font-bold text-cyan-400 select-all">
                     {generatedCredentials.password}
                   </div>
                 </div>
@@ -494,6 +537,63 @@ const CreateUser = () => {
                   password should be changed after first login.
                 </p>
               </div>
+            </div>
+          ) : (
+            <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                  Live Account Preview
+                </span>
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold capitalize bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  {formData.role}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-4 pt-1">
+                <div className="w-14 h-14 rounded-2xl bg-[#1F5A96] text-white flex items-center justify-center text-xl font-black shrink-0 shadow-sm">
+                  {(formData.name?.trim()?.[0] || "U").toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900 text-base truncate">
+                    {formData.name?.trim() || "New User Name"}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate">
+                    {formData.email?.trim() || "email@example.com"}
+                  </p>
+                  {formData.phoneNumber && (
+                    <p className="text-xs text-slate-400 mt-0.5">{formData.phoneNumber}</p>
+                  )}
+                </div>
+              </div>
+
+              {formData.role === "student" && (
+                <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-semibold">Program</span>
+                    <span className="font-bold text-slate-800">{selectedProgram.label}</span>
+                  </div>
+                  {!selectedProgram.ezoneType && (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400 font-semibold">Board</span>
+                        <span className="font-bold text-slate-800">{formData.board}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400 font-semibold">Class</span>
+                        <span className="font-bold text-slate-800">Class {selectedClass}</span>
+                      </div>
+                    </>
+                  )}
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                    <span className="text-slate-400 font-semibold">ID Prefix</span>
+                    <span className="font-mono font-bold text-cyan-700">SS{selectedProgram.id_prefix}...</span>
+                  </div>
+                </div>
+              )}
+
+              <p className="text-xs text-slate-400 leading-relaxed">
+                A unique ID and temporary login password will be automatically generated upon creation.
+              </p>
             </div>
           )}
         </div>

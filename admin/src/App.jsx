@@ -1,10 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import "./App.css";
 import ProtectedRoute from "./components/Shared/ProtectedRoute";
 import SEO from "./components/Shared/SEO";
 import DashboardLayout from "./components/Layout/DashboardLayout";
-import SplashScreen from "./components/Shared/SplashScreen";
 
 import AdminDashboard from "./pages/Admin/dashboard/Dashboard";
 import AdminUserManagement from "./pages/Admin/users/UserManagement";
@@ -85,6 +84,8 @@ function AppContent() {
               <Route path="/admin/exams/create" element={<AdminExamBuilder />} />
               <Route path="/admin/exams/edit/:id" element={<AdminExamBuilder />} />
               <Route path="/admin/reports" element={<AdminReports />} />
+              <Route path="/admin/reports/:reportType/:reportId" element={<AdminReports />} />
+              <Route path="/admin/reports/:reportType/:reportId/:reportName" element={<AdminReports />} />
               <Route path="/admin/promotions" element={<AdminPromotions />} />
               <Route path="/admin/resources" element={<AdminResources />} />
               <Route path="/admin/programs" element={<AdminProgramManagement />} />
@@ -117,15 +118,10 @@ function AppContent() {
 }
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
-
   return (
-    <>
-      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
-      <Router>
-        <AppContent />
-      </Router>
-    </>
+    <Router>
+      <AppContent />
+    </Router>
   );
 }
 

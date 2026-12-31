@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useRef } from 'react';
 import { User, Mail, Camera, Lock, Save, ArrowLeft, Loader2, Key } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
@@ -143,7 +144,7 @@ const AdminProfile = () => {
                                 
                                 {isUploading && (
                                     <div className="absolute inset-0 bg-white/60 backdrop-blur-sm flex items-center justify-center rounded-full">
-                                        <Loader2 className="w-8 h-8 text-cyan-600 animate-spin" />
+                                        <LottieLoader size="md" />
                                     </div>
                                 )}
                             </div>

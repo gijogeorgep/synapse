@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getEnquiryResponses, getEnquiryFormById } from "../../../api/services";
@@ -89,7 +90,7 @@ const EnquiryResponses = () => {
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <Loader2 className="w-10 h-10 text-slate-400 animate-spin" />
+                <LottieLoader size="md" />
                 <p className="text-slate-500 font-medium">Loading responses...</p>
             </div>
         );

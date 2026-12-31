@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from "react";
 import { 
     Plus, 
@@ -184,7 +185,7 @@ const BannerManagement = () => {
 
             {loading ? (
                 <div className="flex flex-col items-center justify-center py-20 gap-4">
-                    <Loader2 className="w-12 h-12 text-cyan-600 animate-spin" />
+                    <LottieLoader size="md" />
                     <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Loading Banners...</p>
                 </div>
             ) : banners.length === 0 ? (

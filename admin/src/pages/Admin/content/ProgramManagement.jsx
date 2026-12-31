@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from "react";
 import { 
     Plus, 
@@ -224,7 +225,7 @@ const ProgramManagement = () => {
 
             {loading ? (
                 <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-600"></div>
+                    <LottieLoader size="md" />
                 </div>
             ) : programs.length === 0 ? (
                 <div className="text-center py-20 bg-white rounded-[2rem] border border-dashed border-slate-200">

@@ -23,6 +23,8 @@ import {
   Pencil,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  Check,
   FileText,
   FileSpreadsheet,
 } from "lucide-react";
@@ -30,6 +32,8 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import synapseLogo from "../../../assets/synapse_logo.png";
+import LottieLoader from "../../../components/Shared/LottieLoader";
+import CustomDatePicker from "../../../components/Shared/CustomDatePicker";
 import {
   getAdminPayments,
   getAdminPaymentStats,
@@ -107,6 +111,9 @@ const PaymentsManagement = () => {
 
   // Manual Payment Modal State
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
+  const [isStudentDropdownOpen, setIsStudentDropdownOpen] = useState(false);
+  const [studentSearchQuery, setStudentSearchQuery] = useState("");
+  const [isMethodDropdownOpen, setIsMethodDropdownOpen] = useState(false);
   const [manualFormData, setManualFormData] = useState({
     isRegistered: true,
     studentId: "",
@@ -252,6 +259,9 @@ const PaymentsManagement = () => {
 
   const openManualPaymentModal = async () => {
     setIsManualModalOpen(true);
+    setIsStudentDropdownOpen(false);
+    setStudentSearchQuery("");
+    setIsMethodDropdownOpen(false);
     try {
       setActionLoading(true);
       const usersData = await getAdminUsers().catch(() => []);
@@ -1280,10 +1290,7 @@ const PaymentsManagement = () => {
         {activeTab === "transactions" ? (
           <div className="overflow-x-auto">
             {loadingPayments ? (
-              <div className="flex flex-col items-center justify-center py-20 space-y-3">
-                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-                <p className="text-slate-500 font-medium">Retrieving transactions...</p>
-              </div>
+              <LottieLoader size="md" text="Retrieving transactions..." className="py-16" />
             ) : filteredPayments.length === 0 ? (
               <div className="text-center py-20">
                 <CreditCard className="w-16 h-16 text-slate-200 mx-auto mb-4" />
@@ -1410,10 +1417,7 @@ const PaymentsManagement = () => {
         ) : activeTab === "expenses" ? (
           <div className="overflow-x-auto">
             {loadingExpenses ? (
-              <div className="flex flex-col items-center justify-center py-20 space-y-3">
-                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-                <p className="text-slate-500 font-medium">Retrieving expenses...</p>
-              </div>
+              <LottieLoader size="md" text="Retrieving expenses..." className="py-16" />
             ) : expenses.length === 0 ? (
               <div className="text-center py-20">
                 <Receipt className="w-16 h-16 text-slate-200 mx-auto mb-4" />
@@ -1484,10 +1488,7 @@ const PaymentsManagement = () => {
         ) : (
           <div className="overflow-x-auto">
             {loadingSubscriptions ? (
-              <div className="flex flex-col items-center justify-center py-20 space-y-3">
-                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-                <p className="text-slate-500 font-medium">Retrieving subscriptions...</p>
-              </div>
+              <LottieLoader size="md" text="Retrieving subscriptions..." className="py-16" />
             ) : subscriptions.length === 0 ? (
               <div className="text-center py-20">
                 <Award className="w-16 h-16 text-slate-200 mx-auto mb-4" />
@@ -1781,8 +1782,17 @@ const PaymentsManagement = () => {
       )}
       {/* Record Offline Payment Modal */}
       {isManualModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 overflow-y-auto">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-xl shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden border border-slate-100">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 overflow-y-auto"
+          onClick={() => {
+            setIsStudentDropdownOpen(false);
+            setIsMethodDropdownOpen(false);
+          }}
+        >
+          <div
+            className="bg-white rounded-[2.5rem] w-full max-w-xl shadow-2xl animate-in zoom-in-95 duration-200 border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex justify-between items-center p-6 border-b border-slate-100 shrink-0">
               <div>
                 <h2 className="text-2xl font-bold text-slate-800">Record Offline Payment</h2>
@@ -1846,25 +1856,96 @@ const PaymentsManagement = () => {
                 </div>
               </div>
 
-              {/* Row 2: Student Input / Selector */}
+              {/* Row 2: Student Input / Custom Searchable Dropdown */}
               {manualFormData.isRegistered ? (
-                <div>
+                <div className="relative">
                   <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-widest">
                     Select Student
                   </label>
-                  <select
-                    value={manualFormData.studentId}
-                    onChange={(e) => setManualFormData({ ...manualFormData, studentId: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
-                    required
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMethodDropdownOpen(false);
+                      setIsStudentDropdownOpen((prev) => !prev);
+                    }}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700 flex items-center justify-between gap-2 hover:bg-slate-100/70 transition-all"
                   >
-                    <option value="">Choose Student...</option>
-                    {users.map((u) => (
-                      <option key={u._id} value={u._id}>
-                        {u.name} ({u.email})
-                      </option>
-                    ))}
-                  </select>
+                    <span className={manualFormData.studentId ? "text-slate-800 truncate" : "text-slate-400 font-medium"}>
+                      {(() => {
+                        const selected = users.find((u) => u._id === manualFormData.studentId);
+                        return selected ? `${selected.name} (${selected.email})` : "Choose Student...";
+                      })()}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                        isStudentDropdownOpen ? "rotate-180 text-indigo-600" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isStudentDropdownOpen && (
+                    <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                      <div className="p-2 border-b border-slate-100 bg-slate-50/70">
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            placeholder="Search student by name or email..."
+                            value={studentSearchQuery}
+                            onChange={(e) => setStudentSearchQuery(e.target.value)}
+                            autoFocus
+                            className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-indigo-500"
+                          />
+                        </div>
+                      </div>
+                      <div className="max-h-52 overflow-y-auto py-1">
+                        {users
+                          .filter((u) => {
+                            if (!studentSearchQuery.trim()) return true;
+                            const q = studentSearchQuery.toLowerCase();
+                            return (
+                              (u.name || "").toLowerCase().includes(q) ||
+                              (u.email || "").toLowerCase().includes(q)
+                            );
+                          })
+                          .map((u) => {
+                            const isSelected = manualFormData.studentId === u._id;
+                            return (
+                              <button
+                                key={u._id}
+                                type="button"
+                                onClick={() => {
+                                  setManualFormData({ ...manualFormData, studentId: u._id });
+                                  setIsStudentDropdownOpen(false);
+                                  setStudentSearchQuery("");
+                                }}
+                                className={`w-full px-4 py-2.5 text-left flex items-center justify-between gap-2 text-sm transition-colors ${
+                                  isSelected
+                                    ? "bg-indigo-50 text-indigo-700 font-bold"
+                                    : "text-slate-700 hover:bg-slate-50"
+                                }`}
+                              >
+                                <div className="truncate">
+                                  <div className="font-bold truncate">{u.name}</div>
+                                  <div className="text-[11px] text-slate-400 truncate">{u.email}</div>
+                                </div>
+                                {isSelected && <Check className="w-4 h-4 text-indigo-600 shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        {users.filter((u) => {
+                          if (!studentSearchQuery.trim()) return true;
+                          const q = studentSearchQuery.toLowerCase();
+                          return (
+                            (u.name || "").toLowerCase().includes(q) ||
+                            (u.email || "").toLowerCase().includes(q)
+                          );
+                        }).length === 0 && (
+                          <p className="text-xs text-slate-400 text-center py-4">No matching students</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="animate-in fade-in duration-200">
@@ -1929,21 +2010,63 @@ const PaymentsManagement = () => {
                   />
                 </div>
 
-                <div>
+                <div className="relative">
                   <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-widest">
                     Payment Method
                   </label>
-                  <select
-                    value={manualFormData.paymentMethod}
-                    onChange={(e) => setManualFormData({ ...manualFormData, paymentMethod: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
-                    required
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsStudentDropdownOpen(false);
+                      setIsMethodDropdownOpen((prev) => !prev);
+                    }}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700 flex items-center justify-between gap-2 hover:bg-slate-100/70 transition-all"
                   >
-                    <option value="Cash">Cash</option>
-                    <option value="UPI">UPI / GPay / PhonePe</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="Other">Other</option>
-                  </select>
+                    <span>
+                      {{
+                        Cash: "Cash",
+                        UPI: "UPI / GPay / PhonePe",
+                        "Bank Transfer": "Bank Transfer",
+                        Other: "Other",
+                      }[manualFormData.paymentMethod] || manualFormData.paymentMethod}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                        isMethodDropdownOpen ? "rotate-180 text-indigo-600" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isMethodDropdownOpen && (
+                    <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 py-1.5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                      {[
+                        { value: "Cash", label: "Cash" },
+                        { value: "UPI", label: "UPI / GPay / PhonePe" },
+                        { value: "Bank Transfer", label: "Bank Transfer" },
+                        { value: "Other", label: "Other" },
+                      ].map((opt) => {
+                        const isSelected = manualFormData.paymentMethod === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              setManualFormData({ ...manualFormData, paymentMethod: opt.value });
+                              setIsMethodDropdownOpen(false);
+                            }}
+                            className={`w-full px-4 py-2.5 text-left text-sm flex items-center justify-between transition-colors ${
+                              isSelected
+                                ? "bg-indigo-50 text-indigo-700 font-bold"
+                                : "text-slate-700 font-medium hover:bg-slate-50"
+                            }`}
+                          >
+                            <span>{opt.label}</span>
+                            {isSelected && <Check className="w-4 h-4 text-indigo-600" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1954,12 +2077,9 @@ const PaymentsManagement = () => {
                     <Calendar className="w-3.5 h-3.5" />
                     Payment Date
                   </label>
-                  <input
-                    type="date"
+                  <CustomDatePicker
                     value={manualFormData.paymentDate}
-                    onChange={(e) => setManualFormData({ ...manualFormData, paymentDate: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
-                    required
+                    onChange={(val) => setManualFormData({ ...manualFormData, paymentDate: val })}
                   />
                 </div>
 

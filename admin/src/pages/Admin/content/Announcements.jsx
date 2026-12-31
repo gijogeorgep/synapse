@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import {
@@ -158,7 +159,7 @@ const Announcements = () => {
 
       {loading ? (
         <div className="flex justify-center py-24">
-          <div className="w-10 h-10 border-[3px] border-slate-100 border-t-cyan-500 rounded-full animate-spin shadow-inner"></div>
+          <LottieLoader size="md" />
         </div>
       ) : announcements.length === 0 ? (
         <div className="text-center py-40 bg-white rounded-[2.5rem] border border-slate-50 shadow-sm">

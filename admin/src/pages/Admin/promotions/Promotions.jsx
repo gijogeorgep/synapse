@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from 'react';
 import { ArrowUpCircle, GraduationCap, CheckCircle2, AlertCircle, ChevronRight, Users, Loader2 } from 'lucide-react';
 import { getAdminClassrooms, promoteClassroom } from '../../../api/services';
@@ -71,7 +72,7 @@ const Promotions = () => {
                     </h2>
                     {loading ? (
                         <div className="flex justify-center py-10">
-                            <Loader2 className="w-8 h-8 text-cyan-600 animate-spin" />
+                            <LottieLoader size="md" />
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import {
   Award,
   PlusCircle,
@@ -812,9 +813,7 @@ const ExamsManagement = () => {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="w-10 h-10 border-4 border-[#CBE0F7] border-t-[#1F5A96] rounded-full animate-spin"></div>
-        </div>
+        <LottieLoader size="md" className="py-16" />
       ) : filteredExams.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-[#CBE0F7]">
           <Award className="w-14 h-14 text-slate-300 mx-auto mb-3" />
@@ -992,7 +991,7 @@ const ExamsManagement = () => {
           <div className="bg-slate-50 rounded-[2.5rem] w-full max-w-5xl shadow-2xl animate-in zoom-in-95 duration-200 my-8 overflow-hidden border border-white/20">
             {loadingDetails ? (
               <div className="flex flex-col items-center justify-center py-40 space-y-4">
-                <Loader2 className="w-12 h-12 text-indigo-600 animate-spin" />
+                <LottieLoader size="md" />
                 <p className="text-slate-500 font-medium">
                   Generating exam analytics...
                 </p>

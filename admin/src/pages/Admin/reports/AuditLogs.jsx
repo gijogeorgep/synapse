@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from 'react';
 import { History, Search, Filter, Calendar, Terminal } from 'lucide-react';
 import { getAuditLogs } from '../../../api/services';
@@ -83,7 +84,7 @@ const AuditLogs = () => {
 
                 {loading ? (
                     <div className="flex justify-center items-center py-20">
-                        <div className="w-8 h-8 border-4 border-cyan-200 border-t-cyan-600 rounded-full animate-spin"></div>
+                        <LottieLoader size="md" />
                     </div>
                 ) : logs.length === 0 ? (
                     <div className="text-center py-16 bg-slate-50 rounded-2xl border border-slate-100 border-dashed">

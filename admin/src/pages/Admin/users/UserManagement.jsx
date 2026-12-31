@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import {
   UserPlus,
   GraduationCap,
@@ -66,9 +67,8 @@ const CustomSelect = ({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-slate-700 font-semibold text-sm transition-all shadow-sm outline-none focus:ring-2 focus:ring-cyan-500/20 ${
-          disabled ? "opacity-50 cursor-not-allowed bg-slate-50" : "cursor-pointer"
-        }`}
+        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-slate-700 font-semibold text-sm transition-all shadow-sm outline-none focus:ring-2 focus:ring-cyan-500/20 ${disabled ? "opacity-50 cursor-not-allowed bg-slate-50" : "cursor-pointer"
+          }`}
       >
         <div className="flex items-center gap-2 truncate">
           {Icon && <Icon className="w-4 h-4 text-slate-400 shrink-0" />}
@@ -77,9 +77,8 @@ const CustomSelect = ({
           </span>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${
-            isOpen ? "rotate-180 text-cyan-600" : ""
-          }`}
+          className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-cyan-600" : ""
+            }`}
         />
       </button>
 
@@ -95,11 +94,10 @@ const CustomSelect = ({
                   onChange(opt.value);
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-left transition-colors ${
-                  isSelected
-                    ? "bg-cyan-50 text-cyan-700 font-bold"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
+                className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-left transition-colors ${isSelected
+                  ? "bg-cyan-50 text-cyan-700 font-bold"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
               >
                 <span className="truncate">{opt.label}</span>
                 {isSelected && (
@@ -156,6 +154,7 @@ const UserManagement = () => {
   const [classFilter, setClassFilter] = useState("all");
   const [programFilter, setProgramFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("latest");
 
   const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
@@ -165,7 +164,7 @@ const UserManagement = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, roleFilter, classFilter, programFilter, statusFilter, itemsPerPage]);
+  }, [searchTerm, roleFilter, classFilter, programFilter, statusFilter, sortBy, itemsPerPage]);
 
   const fetchUsers = async () => {
     try {
@@ -499,8 +498,19 @@ const UserManagement = () => {
       }
 
       return matchesSearch && matchesRole && matchesClass && matchesProgram && matchesStatus;
+    }).sort((a, b) => {
+      if (sortBy === "oldest") {
+        return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+      }
+      if (sortBy === "name_asc") {
+        return (a.name || "").localeCompare(b.name || "");
+      }
+      if (sortBy === "name_desc") {
+        return (b.name || "").localeCompare(a.name || "");
+      }
+      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
     });
-  }, [users, searchTerm, roleFilter, classFilter, programFilter, statusFilter]);
+  }, [users, searchTerm, roleFilter, classFilter, programFilter, statusFilter, sortBy]);
 
   // Pagination Logic
   const paginatedUsers = useMemo(() => {
@@ -523,7 +533,7 @@ const UserManagement = () => {
 
     const doc = new jsPDF();
     doc.text("User Management Report", 14, 15);
-    
+
     const tableColumn = ["User ID", "Name", "Email", "Role", "Status", "Program", "Class", "Joined"];
     const tableRows = [];
 
@@ -531,7 +541,7 @@ const UserManagement = () => {
       const status = user.isBlocked ? "Blocked" : user.isCourseCompleted ? "Completed" : "Active";
       const joined = new Date(user.createdAt).toLocaleDateString();
       const uProg = (user.programType === "NEET" || user.programType === "JEE" || user.programType === "PSC") ? "E-Zone" : user.programType || "N/A";
-      
+
       const userData = [
         user.uniqueId || "N/A",
         user.name || "Unknown",
@@ -584,22 +594,45 @@ const UserManagement = () => {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-7xl mx-auto p-4 md:p-8 pb-24">
       {/* Modal Components */}
-      {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-slate-800">Edit User</h2>
+      {isEditModalOpen && selectedUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto"
+          onClick={() => setIsEditModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl p-6 md:p-7 w-full max-w-lg shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200 my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-start gap-3 pb-4 mb-5 border-b border-slate-100">
+              <div>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h2 className="text-xl font-bold text-slate-800">Edit User</h2>
+                  {selectedUser.uniqueId && (
+                    <span className="font-mono text-[11px] font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-100">
+                      {selectedUser.uniqueId}
+                    </span>
+                  )}
+                  <span className="text-[11px] font-bold capitalize px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                    {selectedUser.role}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 font-medium mt-1">
+                  Update account details and academic status.
+                </p>
+              </div>
               <button
+                type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                className="p-2 hover:bg-slate-100 rounded-xl transition-colors"
               >
                 <X className="w-5 h-5 text-slate-400" />
               </button>
             </div>
+
             <form onSubmit={handleUpdateUser} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Name
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  Full Name
                 </label>
                 <input
                   type="text"
@@ -607,13 +640,14 @@ const UserManagement = () => {
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, name: e.target.value })
                   }
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500"
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 text-sm font-medium text-slate-800"
                   required
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Email
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  Email Address
                 </label>
                 <input
                   type="email"
@@ -621,35 +655,38 @@ const UserManagement = () => {
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, email: e.target.value })
                   }
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500"
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 text-sm font-medium text-slate-800"
                   required
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Phone
-                </label>
-                <input
-                  type="text"
-                  maxLength={10}
-                  title="10-digit phone number"
-                  value={editFormData.phoneNumber}
-                  onChange={(e) => {
-                    const numericValue = e.target.value
-                      .replace(/\D/g, "")
-                      .slice(0, 10);
-                    setEditFormData({
-                      ...editFormData,
-                      phoneNumber: numericValue,
-                    });
-                  }}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500"
-                />
-              </div>
-              {selectedUser.role === "student" && (
-                <>
+
+              <div className={`grid grid-cols-1 ${selectedUser?.role === "student" ? "sm:grid-cols-2" : ""} gap-4`}>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={10}
+                    title="10-digit phone number"
+                    placeholder="10-digit mobile"
+                    value={editFormData.phoneNumber}
+                    onChange={(e) => {
+                      const numericValue = e.target.value
+                        .replace(/\D/g, "")
+                        .slice(0, 10);
+                      setEditFormData({
+                        ...editFormData,
+                        phoneNumber: numericValue,
+                      });
+                    }}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-cyan-500 text-sm font-medium text-slate-800"
+                  />
+                </div>
+
+                {selectedUser?.role === "student" && (
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
                       Class
                     </label>
                     <CustomSelect
@@ -665,41 +702,51 @@ const UserManagement = () => {
                         label: `Class ${c}`,
                       }))}
                       icon={GraduationCap}
+                      className="w-full"
                     />
                   </div>
-                  <div className="flex items-center gap-3 pt-2">
-                    <input
-                      type="checkbox"
-                      id="editIsCourseCompleted"
-                      checked={editFormData.isCourseCompleted}
-                      onChange={(e) =>
-                        setEditFormData({
-                          ...editFormData,
-                          isCourseCompleted: e.target.checked,
-                        })
-                      }
-                      className="w-4 h-4 text-cyan-600 border-slate-200 rounded focus:ring-cyan-500 cursor-pointer"
-                    />
-                    <label
-                      htmlFor="editIsCourseCompleted"
-                      className="text-sm font-semibold text-slate-700 cursor-pointer select-none"
-                    >
+                )}
+              </div>
+
+              {selectedUser?.role === "student" && (
+                <label
+                  htmlFor="editIsCourseCompleted"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none hover:bg-slate-100/70 transition-colors"
+                >
+                  <input
+                    type="checkbox"
+                    id="editIsCourseCompleted"
+                    checked={editFormData.isCourseCompleted}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        isCourseCompleted: e.target.checked,
+                      })
+                    }
+                    className="w-4 h-4 text-cyan-600 border-slate-300 rounded focus:ring-cyan-500 cursor-pointer"
+                  />
+                  <div>
+                    <span className="text-sm font-bold text-slate-700 block">
                       Course Completed
-                    </label>
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      Mark this student as having finished their course
+                    </span>
                   </div>
-                </>
+                </label>
               )}
-              <div className="flex gap-3 pt-4">
+
+              <div className="flex gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition-colors"
+                  className="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-50 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-medium hover:bg-[#164677] shadow-sm transition-colors"
+                  className="flex-1 py-2.5 bg-[#1F5A96] text-white rounded-xl font-bold text-sm hover:bg-[#164677] shadow-sm transition-colors"
                 >
                   Save Changes
                 </button>
@@ -843,7 +890,7 @@ const UserManagement = () => {
               <p className="text-sm text-slate-500">
                 Select a target classroom to bulk enroll <span className="font-bold text-slate-700">{selectedUserIds.length} users</span>:
               </p>
-              
+
               {/* Custom Classroom Cards List */}
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
@@ -861,11 +908,10 @@ const UserManagement = () => {
                         <div
                           key={cls._id}
                           onClick={() => setSelectedTargetClassroom(cls._id)}
-                          className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
-                            isSelected
-                              ? "bg-indigo-50/80 border-indigo-500 shadow-sm"
-                              : "bg-slate-50/70 border-slate-200/80 hover:bg-slate-100/60"
-                          }`}
+                          className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${isSelected
+                            ? "bg-indigo-50/80 border-indigo-500 shadow-sm"
+                            : "bg-slate-50/70 border-slate-200/80 hover:bg-slate-100/60"
+                            }`}
                         >
                           <div className="flex items-center gap-3">
                             <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${isSelected ? 'bg-[#1F5A96] text-white' : 'bg-slate-200 text-slate-600'}`}>
@@ -900,22 +946,20 @@ const UserManagement = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <div
                     onClick={() => setTargetAssignRole("student")}
-                    className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
-                      targetAssignRole === "student"
-                        ? "bg-cyan-50 border-cyan-500 text-cyan-900 font-bold"
-                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                    }`}
+                    className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${targetAssignRole === "student"
+                      ? "bg-cyan-50 border-cyan-500 text-cyan-900 font-bold"
+                      : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                      }`}
                   >
                     <span className="text-xs font-bold">Student</span>
                     {targetAssignRole === "student" && <Check className="w-4 h-4 text-cyan-600" />}
                   </div>
                   <div
                     onClick={() => setTargetAssignRole("teacher")}
-                    className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
-                      targetAssignRole === "teacher"
-                        ? "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold"
-                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                    }`}
+                    className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${targetAssignRole === "teacher"
+                      ? "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold"
+                      : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                      }`}
                   >
                     <span className="text-xs font-bold">Teacher</span>
                     {targetAssignRole === "teacher" && <Check className="w-4 h-4 text-emerald-600" />}
@@ -967,7 +1011,7 @@ const UserManagement = () => {
               <p className="text-sm text-slate-500">
                 Select target class/grade for <span className="font-bold text-slate-700">{selectedUserIds.length} users</span>:
               </p>
-              
+
               {/* Custom Grid Selector */}
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
@@ -981,11 +1025,10 @@ const UserManagement = () => {
                         type="button"
                         key={c}
                         onClick={() => setBulkTargetClass(c)}
-                        className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all border ${
-                          isSelected
-                            ? "bg-[#1F5A96] text-white border-cyan-600 shadow-md shadow-cyan-200 scale-[1.02]"
-                            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                        }`}
+                        className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all border ${isSelected
+                          ? "bg-[#1F5A96] text-white border-cyan-600 shadow-md shadow-cyan-200 scale-[1.02]"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                          }`}
                       >
                         {["NEET", "JEE", "PSC"].includes(c) ? c : `Class ${c}`}
                       </button>
@@ -1038,7 +1081,7 @@ const UserManagement = () => {
               <p className="text-sm text-slate-500">
                 Select target program for <span className="font-bold text-slate-700">{selectedUserIds.length} users</span>:
               </p>
-              
+
               {/* Custom Program Option Cards */}
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
@@ -1056,11 +1099,10 @@ const UserManagement = () => {
                       <div
                         key={prog.id}
                         onClick={() => setBulkTargetProgram(prog.id)}
-                        className={`p-4 rounded-2xl border cursor-pointer transition-all ${
-                          isSelected
-                            ? "bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]"
-                            : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100"
-                        }`}
+                        className={`p-4 rounded-2xl border cursor-pointer transition-all ${isSelected
+                          ? "bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]"
+                          : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100"
+                          }`}
                       >
                         <div className="flex justify-between items-center mb-1">
                           <span className={`text-xs font-black uppercase tracking-wider ${isSelected ? 'text-cyan-400' : 'text-slate-700'}`}>
@@ -1119,15 +1161,14 @@ const UserManagement = () => {
               <p className="text-sm text-slate-500">
                 Set completion status for <span className="font-bold text-slate-700">{selectedUserIds.length} users</span>:
               </p>
-              
+
               <div className="grid grid-cols-2 gap-3">
                 <div
                   onClick={() => setBulkCompletionStatus(true)}
-                  className={`p-4 rounded-2xl border cursor-pointer transition-all text-center ${
-                    bulkCompletionStatus === true
-                      ? "bg-[#1F5A96] text-white border-emerald-600 shadow-lg shadow-emerald-200 scale-[1.02]"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                  }`}
+                  className={`p-4 rounded-2xl border cursor-pointer transition-all text-center ${bulkCompletionStatus === true
+                    ? "bg-[#1F5A96] text-white border-emerald-600 shadow-lg shadow-emerald-200 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
                 >
                   <CheckCircle2 className="w-6 h-6 mx-auto mb-1.5" />
                   <p className="font-bold text-sm">Course Completed</p>
@@ -1136,11 +1177,10 @@ const UserManagement = () => {
 
                 <div
                   onClick={() => setBulkCompletionStatus(false)}
-                  className={`p-4 rounded-2xl border cursor-pointer transition-all text-center ${
-                    bulkCompletionStatus === false
-                      ? "bg-[#1F5A96] text-white border-cyan-600 shadow-lg shadow-cyan-200 scale-[1.02]"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                  }`}
+                  className={`p-4 rounded-2xl border cursor-pointer transition-all text-center ${bulkCompletionStatus === false
+                    ? "bg-[#1F5A96] text-white border-cyan-600 shadow-lg shadow-cyan-200 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
                 >
                   <div className="w-6 h-6 rounded-full border-2 border-current mx-auto mb-1.5 flex items-center justify-center font-bold text-xs">A</div>
                   <p className="font-bold text-sm">Active Student</p>
@@ -1309,7 +1349,7 @@ const UserManagement = () => {
               <p className="text-sm text-slate-500">
                 Select the target role for <span className="font-bold text-slate-700">{selectedUserIds.length} users</span>:
               </p>
-              
+
               {/* Custom Role Option Cards */}
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
@@ -1329,11 +1369,10 @@ const UserManagement = () => {
                       <div
                         key={role.id}
                         onClick={() => setBulkTargetRole(role.id)}
-                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
-                          isSelected
-                            ? "bg-cyan-50 border-cyan-500 shadow-sm"
-                            : "bg-slate-50 border-slate-200 hover:bg-slate-100"
-                        }`}
+                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${isSelected
+                          ? "bg-cyan-50 border-cyan-500 shadow-sm"
+                          : "bg-slate-50 border-slate-200 hover:bg-slate-100"
+                          }`}
                       >
                         <div className="flex items-center gap-3">
                           <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-[#1F5A96] text-white' : 'bg-slate-200 text-slate-600'}`}>
@@ -1426,11 +1465,10 @@ const UserManagement = () => {
         {status.message && (
           <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-top-5 fade-in duration-300">
             <div
-              className={`px-4 py-3 rounded-2xl shadow-xl border flex items-center space-x-3 ${
-                status.type === "success"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-100 shadow-blue-100/50"
-                  : "bg-rose-50 text-rose-700 border-rose-100 shadow-rose-100/50"
-              }`}
+              className={`px-4 py-3 rounded-2xl shadow-xl border flex items-center space-x-3 ${status.type === "success"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-100 shadow-blue-100/50"
+                : "bg-rose-50 text-rose-700 border-rose-100 shadow-rose-100/50"
+                }`}
             >
               {status.type === "success" ? (
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -1449,19 +1487,51 @@ const UserManagement = () => {
         )}
 
         {/* Filters and Search Bar */}
-        <div className="bg-slate-50/50 p-4 rounded-2xl mb-6 border border-slate-100 flex flex-col lg:flex-row gap-4">
-          <div className="flex-1 relative">
-            <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search by Name or User ID..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all outline-none shadow-sm"
-            />
+        <div className="bg-slate-50/70 p-4 rounded-2xl mb-6 border border-slate-100 space-y-3">
+          {/* Row 1: Search + Found Count + Clear */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 relative">
+              <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search by Name or User ID..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all outline-none shadow-sm text-sm"
+              />
+            </div>
+
+            {(searchTerm ||
+              roleFilter !== "all" ||
+              classFilter !== "all" ||
+              programFilter !== "all" ||
+              statusFilter !== "all" ||
+              sortBy !== "latest") && (
+                <button
+                  onClick={() => {
+                    setSearchTerm("");
+                    setRoleFilter("all");
+                    setClassFilter("all");
+                    setProgramFilter("all");
+                    setStatusFilter("all");
+                    setSortBy("latest");
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors border border-rose-100 whitespace-nowrap"
+                  title="Clear filters"
+                >
+                  <X className="w-4 h-4" />
+                  <span className="hidden sm:inline">Clear</span>
+                </button>
+              )}
+
+            <div className="px-4 py-2.5 bg-white text-slate-600 text-sm font-bold rounded-xl border border-slate-200 shadow-sm whitespace-nowrap">
+              {filteredUsers.length}{" "}
+              <span className="font-normal text-slate-500">Found</span>
+            </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
+          {/* Row 2: Filter & Sort Dropdowns */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             <CustomSelect
               value={roleFilter}
               onChange={(val) => {
@@ -1477,7 +1547,7 @@ const UserManagement = () => {
                   : []),
               ]}
               icon={Filter}
-              className="min-w-[150px]"
+              className="w-full"
             />
 
             <CustomSelect
@@ -1492,7 +1562,7 @@ const UserManagement = () => {
                 })),
               ]}
               icon={GraduationCap}
-              className="min-w-[140px]"
+              className="w-full"
             />
 
             <CustomSelect
@@ -1506,7 +1576,7 @@ const UserManagement = () => {
                 { value: "E-Zone", label: "E-Zone" },
               ]}
               icon={Layers}
-              className="min-w-[140px]"
+              className="w-full"
             />
 
             <CustomSelect
@@ -1519,41 +1589,26 @@ const UserManagement = () => {
                 { value: "blocked", label: "Blocked Users" },
               ]}
               icon={Filter}
-              className="min-w-[150px]"
+              className="w-full"
             />
 
-            <div className="flex items-center gap-3">
-              {(searchTerm ||
-                roleFilter !== "all" ||
-                classFilter !== "all" ||
-                programFilter !== "all" ||
-                statusFilter !== "all") && (
-                <button
-                  onClick={() => {
-                    setSearchTerm("");
-                    setRoleFilter("all");
-                    setClassFilter("all");
-                    setProgramFilter("all");
-                    setStatusFilter("all");
-                  }}
-                  className="flex items-center justify-center p-2.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors border border-transparent hover:border-rose-100"
-                  title="Clear filters"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              )}
-              <div className="px-4 py-2 bg-white text-slate-600 text-sm font-bold rounded-xl border border-slate-200 shadow-sm whitespace-nowrap hidden sm:block">
-                {filteredUsers.length}{" "}
-                <span className="font-normal text-slate-500">Found</span>
-              </div>
-            </div>
+            <CustomSelect
+              value={sortBy}
+              onChange={(val) => setSortBy(val)}
+              options={[
+                { value: "latest", label: "Latest Created" },
+                { value: "oldest", label: "First Created" },
+                { value: "name_asc", label: "Name (A → Z)" },
+                { value: "name_desc", label: "Name (Z → A)" },
+              ]}
+              icon={Filter}
+              className="w-full"
+            />
           </div>
         </div>
 
         {loading ? (
-          <div className="flex justify-center items-center py-20">
-            <div className="w-8 h-8 border-4 border-cyan-200 border-t-cyan-600 rounded-full animate-spin"></div>
-          </div>
+          <LottieLoader size="md" className="py-16" />
         ) : filteredUsers.length === 0 ? (
           <div className="text-center py-16 bg-slate-50 rounded-2xl border border-slate-100 border-dashed">
             <Search className="w-12 h-12 text-slate-300 mx-auto mb-3" />
@@ -1573,10 +1628,10 @@ const UserManagement = () => {
           </div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-slate-100">
-            <table className="w-full text-left border-collapse min-w-[900px]">
+            <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100">
-                  <th className="py-4 px-4 w-10 text-center">
+                  <th className="py-3.5 px-4 w-10 text-center">
                     <input
                       type="checkbox"
                       checked={
@@ -1587,31 +1642,19 @@ const UserManagement = () => {
                       className="w-4 h-4 rounded text-cyan-600 border-slate-300 focus:ring-cyan-500 cursor-pointer"
                     />
                   </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
-                    User Id
+                  <th className="py-3.5 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    User
                   </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
-                    Name
+                  <th className="py-3.5 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Role & Academic
                   </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
-                    Role
-                  </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
+                  <th className="py-3.5 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
-                    Program
+                  <th className="py-3.5 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Activity
                   </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
-                    Class
-                  </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
-                    Joined
-                  </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6">
-                    Last Login
-                  </th>
-                  <th className="py-4 text-sm font-semibold text-slate-600 px-6 text-right">
+                  <th className="py-3.5 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">
                     Actions
                   </th>
                 </tr>
@@ -1619,12 +1662,22 @@ const UserManagement = () => {
               <tbody className="divide-y divide-slate-100">
                 {paginatedUsers.map((user) => {
                   const isSelected = selectedUserIds.includes(user._id);
+                  const colorMap = {
+                    PrimeOne: "bg-violet-50 text-violet-700 border-violet-100",
+                    Cluster: "bg-blue-50 text-blue-700 border-blue-100",
+                    PlanB: "bg-amber-50 text-amber-700 border-amber-100",
+                    "E-Zone": "bg-emerald-50 text-emerald-700 border-emerald-100",
+                    "Deep Roots": "bg-teal-50 text-teal-700 border-teal-100",
+                    NEET: "bg-emerald-50 text-emerald-700 border-emerald-100",
+                    JEE: "bg-cyan-50 text-cyan-700 border-cyan-100",
+                    PSC: "bg-rose-50 text-rose-700 border-rose-100",
+                  };
+
                   return (
                     <tr
                       key={user._id}
-                      className={`hover:bg-slate-50/80 transition-colors group ${
-                        isSelected ? "bg-cyan-50/30" : ""
-                      }`}
+                      className={`hover:bg-slate-50/80 transition-colors group ${isSelected ? "bg-cyan-50/30" : ""
+                        }`}
                     >
                       <td className="py-4 px-4 text-center">
                         <input
@@ -1634,132 +1687,74 @@ const UserManagement = () => {
                           className="w-4 h-4 rounded text-cyan-600 border-slate-300 focus:ring-cyan-500 cursor-pointer"
                         />
                       </td>
-                      <td className="py-4 px-6">
-                        <span className="font-mono text-xs font-bold text-cyan-600 bg-cyan-50 px-2.5 py-1 rounded-md border border-cyan-100">
-                          {user.uniqueId || "N/A"}
-                        </span>
-                      </td>
-                      <td className="py-4 px-6">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
                             {user.name ? user.name.charAt(0).toUpperCase() : "U"}
                           </div>
-                          <div className="flex flex-col">
-                            <span className="font-semibold text-slate-800 text-sm whitespace-nowrap">
-                              {user.name || "Unknown User"}
-                            </span>
-                            <span className="text-[10px] text-slate-400 truncate max-w-[120px]">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold text-slate-800 text-sm">
+                                {user.name || "Unknown User"}
+                              </span>
+                              <span className="font-mono text-[10px] font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-100">
+                                {user.uniqueId || "N/A"}
+                              </span>
+                            </div>
+                            <div className="text-xs text-slate-400 truncate max-w-[240px]">
                               {user.email}
-                            </span>
+                            </div>
                           </div>
                         </div>
                       </td>
-                      <td className="py-4 px-6">
-                        <span
-                          className={`px-2.5 py-1 text-xs font-semibold rounded-md border ${
-                            user.role === "student"
+                      <td className="py-4 px-4">
+                        <div className="flex items-center flex-wrap gap-1.5">
+                          <span
+                            className={`px-2.5 py-0.5 text-xs font-semibold rounded-md border ${user.role === "student"
                               ? "bg-blue-50 text-blue-700 border-blue-100"
                               : "bg-emerald-50 text-emerald-700 border-emerald-100"
-                          }`}
-                        >
-                          {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                        </span>
-                      </td>
-                      <td className="py-4 px-6">
-                        {user.isBlocked ? (
-                          <span className="px-2.5 py-1 text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100 rounded-full flex items-center gap-1 w-fit">
-                            <Ban className="w-3 h-3" /> Blocked
+                              }`}
+                          >
+                            {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                           </span>
-                        ) : user.isCourseCompleted ? (
-                          <span className="px-2.5 py-1 text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-full flex items-center gap-1 w-fit">
-                            <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full" />{" "}
-                            Completed
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full flex items-center gap-1 w-fit">
-                            <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />{" "}
-                            Active
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-4 px-6 text-sm text-slate-600">
-                        {user.programType ? (
-                          (() => {
-                            const colorMap = {
-                              PrimeOne:
-                                "bg-violet-50 text-violet-700 border-violet-100",
-                              Cluster: "bg-blue-50 text-blue-700 border-blue-100",
-                              PlanB:
-                                "bg-amber-50 text-amber-700 border-amber-100",
-                              "E-Zone":
-                                "bg-emerald-50 text-emerald-700 border-emerald-100",
-                              "Deep Roots":
-                                "bg-teal-50 text-teal-700 border-teal-100",
-                              NEET: "bg-emerald-50 text-emerald-700 border-emerald-100",
-                              JEE: "bg-cyan-50 text-cyan-700 border-cyan-100",
-                              PSC: "bg-rose-50 text-rose-700 border-rose-100",
-                            };
-                            return (
-                              <span
-                                className={`px-2 py-0.5 text-[9px] font-black rounded border uppercase tracking-tight w-fit ${colorMap[user.programType] || "bg-slate-100 text-slate-700 border-slate-200"}`}
-                              >
-                                {user.programType === "NEET" ||
+
+                          {user.programType ? (
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-black rounded border uppercase tracking-tight ${colorMap[user.programType] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                            >
+                              {user.programType === "NEET" ||
                                 user.programType === "JEE" ||
                                 user.programType === "PSC"
-                                  ? "E-Zone"
-                                  : user.programType}
-                              </span>
-                            );
-                          })()
-                        ) : user.enrolledClassrooms?.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {[
+                                ? "E-Zone"
+                                : user.programType}
+                            </span>
+                          ) : user.enrolledClassrooms?.length > 0 ? (
+                            [
                               ...new Set(
                                 user.enrolledClassrooms.map((c) => c.programType),
                               ),
                             ]
                               .filter(Boolean)
-                              .map((prog) => {
-                                const colorMap = {
-                                  PrimeOne:
-                                    "bg-violet-50 text-violet-700 border-violet-100",
-                                  Cluster:
-                                    "bg-blue-50 text-blue-700 border-blue-100",
-                                  PlanB:
-                                    "bg-amber-50 text-amber-700 border-amber-100",
-                                  "E-Zone":
-                                    "bg-emerald-50 text-emerald-700 border-emerald-100",
-                                  "Deep Roots":
-                                    "bg-teal-50 text-teal-700 border-teal-100",
-                                };
-                                return (
-                                  <span
-                                    key={prog}
-                                    className={`px-2 py-0.5 text-[9px] font-black rounded border uppercase tracking-tight w-fit ${colorMap[prog] || "bg-slate-100 text-slate-700 border-slate-200"}`}
-                                  >
-                                    {prog}
-                                  </span>
-                                );
-                              })}
-                          </div>
-                        ) : (
-                          <span className="text-[10px] text-slate-400 italic font-medium">
-                            Unassigned
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-4 px-6 text-sm text-slate-600">
-                        {user.class ? (
-                          <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded border border-slate-200 whitespace-nowrap">
-                            {["NEET", "JEE", "PSC"].includes(
-                              user.class?.toUpperCase?.(),
-                            )
-                              ? user.class
-                              : `Class ${user.class}`}
-                          </span>
-                        ) : user.enrolledClassrooms?.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {[
+                              .map((prog) => (
+                                <span
+                                  key={prog}
+                                  className={`px-2 py-0.5 text-[10px] font-black rounded border uppercase tracking-tight ${colorMap[prog] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                                >
+                                  {prog}
+                                </span>
+                              ))
+                          ) : null}
+
+                          {user.class ? (
+                            <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap">
+                              {["NEET", "JEE", "PSC"].includes(
+                                user.class?.toUpperCase?.(),
+                              )
+                                ? user.class
+                                : `Class ${user.class}`}
+                            </span>
+                          ) : user.enrolledClassrooms?.length > 0 ? (
+                            [
                               ...new Set(
                                 user.enrolledClassrooms.map((c) => {
                                   if (!c.className || c.className === "N/A") {
@@ -1777,21 +1772,36 @@ const UserManagement = () => {
                                 >
                                   {cls}
                                 </span>
-                              ))}
-                          </div>
+                              ))
+                          ) : null}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        {user.isBlocked ? (
+                          <span className="px-2.5 py-1 text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100 rounded-full flex items-center gap-1 w-fit">
+                            <Ban className="w-3 h-3" /> Blocked
+                          </span>
+                        ) : user.isCourseCompleted ? (
+                          <span className="px-2.5 py-1 text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-full flex items-center gap-1 w-fit">
+                            <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full" />{" "}
+                            Completed
+                          </span>
                         ) : (
-                          <span className="text-[10px] font-bold text-slate-400">
-                            —
+                          <span className="px-2.5 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full flex items-center gap-1 w-fit">
+                            <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />{" "}
+                            Active
                           </span>
                         )}
                       </td>
-                      <td className="py-4 px-6 text-sm text-slate-500 whitespace-nowrap">
-                        {new Date(user.createdAt).toLocaleDateString()}
+                      <td className="py-4 px-4 text-xs text-slate-500 whitespace-nowrap">
+                        <div className="font-semibold text-slate-700">
+                          Joined {new Date(user.createdAt).toLocaleDateString()}
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          Last: {formatLastLogin(user.lastLoginAt)}
+                        </div>
                       </td>
-                      <td className="py-4 px-6 text-sm text-slate-500 whitespace-nowrap">
-                        {formatLastLogin(user.lastLoginAt)}
-                      </td>
-                      <td className="py-4 px-6">
+                      <td className="py-4 px-4">
                         <div className="flex items-center justify-end space-x-2">
                           <button
                             onClick={() => handleEdit(user)}
@@ -1802,11 +1812,10 @@ const UserManagement = () => {
                           </button>
                           <button
                             onClick={() => handleBlockClick(user)}
-                            className={`p-2 rounded-xl transition-colors border border-transparent ${
-                              user.isBlocked
-                                ? "text-rose-600 bg-rose-50 border-rose-100 hover:bg-rose-100"
-                                : "text-slate-400 hover:text-rose-600 hover:bg-rose-50 focus:text-rose-600 focus:bg-rose-50 hover:border-rose-100"
-                            }`}
+                            className={`p-2 rounded-xl transition-colors border border-transparent ${user.isBlocked
+                              ? "text-rose-600 bg-rose-50 border-rose-100 hover:bg-rose-100"
+                              : "text-slate-400 hover:text-rose-600 hover:bg-rose-50 focus:text-rose-600 focus:bg-rose-50 hover:border-rose-100"
+                              }`}
                             title={user.isBlocked ? "Unblock User" : "Block User"}
                           >
                             <Ban className="w-4 h-4" />
@@ -1868,11 +1877,10 @@ const UserManagement = () => {
                         <button
                           key={pageNum}
                           onClick={() => handlePageChange(pageNum)}
-                          className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
-                            currentPage === pageNum
-                              ? "bg-[#1F5A96] text-white shadow-sm"
-                              : "border border-slate-200 text-slate-600 hover:bg-slate-100"
-                          }`}
+                          className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
+                            ? "bg-[#1F5A96] text-white shadow-sm"
+                            : "border border-slate-200 text-slate-600 hover:bg-slate-100"
+                            }`}
                         >
                           {pageNum}
                         </button>

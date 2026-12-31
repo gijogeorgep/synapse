@@ -5,6 +5,7 @@ import {
 } from "recharts";
 import { getLessonStats } from "../../../api/services";
 import { Activity, Users, BookOpen, GraduationCap, Clock } from "lucide-react";
+import LottieLoader from "../../../components/Shared/LottieLoader";
 
 const COLORS = ["#0ea5e9", "#6366f1", "#06b6d4", "#10b981", "#f59e0b", "#ef4444"];
 
@@ -26,7 +27,7 @@ const LessonAnalytics = () => {
         fetchStats();
     }, []);
 
-    if (loading) return <div className="p-8 text-center text-slate-500">Loading Analytics...</div>;
+    if (loading) return <LottieLoader size="md" text="Loading Analytics..." className="py-12" />;
     if (!stats) return <div className="p-8 text-center text-slate-500">No data available</div>;
 
     return (

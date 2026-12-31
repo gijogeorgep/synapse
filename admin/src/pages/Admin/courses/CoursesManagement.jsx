@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -189,7 +190,7 @@ const CoursesManagement = () => {
 
             {loading ? (
                 <div className="flex items-center justify-center py-20">
-                    <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                    <LottieLoader size="md" />
                 </div>
             ) : filtered.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">

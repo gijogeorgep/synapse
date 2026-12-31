@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import {
@@ -447,7 +448,7 @@ const LibraryManagement = () => {
 
             {loading ? (
                 <div className="flex justify-center py-20">
-                    <div className="w-10 h-10 border-4 border-[#CBE0F7] border-t-[#1F5A96] rounded-full animate-spin"></div>
+                    <LottieLoader size="md" />
                 </div>
             ) : filteredResources.length === 0 ? (
                 <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-[#CBE0F7]">

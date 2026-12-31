@@ -176,7 +176,8 @@ export const getAdminUsers = async (req, res) => {
 
     const users = await User.find(query)
       .select("-password")
-      .populate("enrolledClassrooms");
+      .populate("enrolledClassrooms")
+      .sort({ createdAt: -1 });
 
     // Migration: Generate uniqueId for users who don't have it
     const migratedUsers = await Promise.all(

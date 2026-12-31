@@ -1,3 +1,4 @@
+import LottieLoader from "../../../components/Shared/LottieLoader";
 import React, { useState, useEffect } from 'react';
 import { Settings, Shield, AlertCircle, Terminal, HardDrive } from 'lucide-react';
 import { getAuditLogs, getSettings, updateSettings } from '../../../api/services';
@@ -124,7 +125,7 @@ const AdminSettings = () => {
                     </div>
                     {loading ? (
                         <div className="flex justify-center py-20">
-                            <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
+                            <LottieLoader size="md" />
                         </div>
                     ) : logs.length === 0 ? (
                         <div className="text-center py-20">
@@ -195,7 +196,7 @@ const AdminSettings = () => {
                         {/* Card Body */}
                         {loading ? (
                             <div className="flex justify-center py-16">
-                                <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
+                                <LottieLoader size="sm" />
                             </div>
                         ) : (
                             <div className="p-8 space-y-6">
