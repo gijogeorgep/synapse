@@ -13,7 +13,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { sendOtpAPI } from "../../api/authService";
+import { sendOtpAPI, forgotPasswordAPI, verifyResetOtpAPI, resetPasswordAPI } from "../../api/authService";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 
@@ -23,6 +23,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
   const [mode, setMode] = useState(initialMode); // 'login', 'register', 'verify'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -38,6 +39,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
     if (!isOpen) return;
     setMode(initialMode);
     setError("");
+    setSuccessMsg("");
     setShowPassword(false);
     setShowConfirmPassword(false);
   }, [isOpen, initialMode]);
@@ -54,6 +56,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
       setFormData({ ...formData, [name]: value });
     }
     if (error) setError("");
+    if (successMsg) setSuccessMsg("");
   };
 
   const calculateStrength = (password) => {
@@ -135,6 +138,61 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
         phoneNumber: formData.phoneNumber,
         otp: formData.otp,
       });
+    } else if (mode === "forgot") {
+      try {
+        await forgotPasswordAPI(formData.email);
+        toast.success("Reset OTP sent to your email!");
+        setFormData((prev) => ({ ...prev, otp: "", password: "", confirmPassword: "" }));
+        setMode("reset-otp");
+      } catch (err) {
+        const msg = typeof err === "string" ? err : err?.message || "Failed to send reset OTP";
+        setError(msg);
+        toast.error(msg);
+      }
+      setLoading(false);
+      return;
+    } else if (mode === "reset-otp") {
+      try {
+        await verifyResetOtpAPI(formData.email, formData.otp);
+        toast.success("OTP verified! Now set your new password.");
+        setMode("reset");
+      } catch (err) {
+        const msg = typeof err === "string" ? err : err?.message || "Invalid or expired OTP";
+        setError(msg);
+        toast.error(msg);
+      }
+      setLoading(false);
+      return;
+    } else if (mode === "reset") {
+      if (formData.password !== formData.confirmPassword) {
+        const msg = "Passwords do not match";
+        setError(msg);
+        toast.error(msg);
+        setLoading(false);
+        return;
+      }
+      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+      if (!passwordRegex.test(formData.password)) {
+        const msg = "Password must be at least 8 characters and contain both letters and numbers";
+        setError(msg);
+        toast.error(msg);
+        setLoading(false);
+        return;
+      }
+      try {
+        const res = await resetPasswordAPI(formData.email, formData.otp, formData.password);
+        const msg = res?.message || "Password reset successful. You can now sign in with your new password.";
+        toast.success(msg);
+        setSuccessMsg(msg);
+        setFormData((prev) => ({ ...prev, otp: "", password: "", confirmPassword: "" }));
+        setMode("login");
+      } catch (err) {
+        const msg = typeof err === "string" ? err : err?.message || "Invalid or expired OTP";
+        setError(msg);
+        toast.error(msg);
+      }
+      setLoading(false);
+      return;
     }
 
     if (result.success) {
@@ -171,14 +229,35 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
         <div className="p-6 overflow-y-auto">
           <div className="text-center mb-5">
             <h2 className="text-3xl font-bold text-logo-gradient font-['Outfit']">
-              {mode === "login" ? "Welcome Back" : "Join Synapse"}
+              {mode === "login"
+                ? "Welcome Back"
+                : mode === "forgot"
+                  ? "Forgot Password"
+                  : mode === "reset-otp"
+                    ? "Verify Reset OTP"
+                    : mode === "reset"
+                      ? "Set New Password"
+                      : "Join Synapse"}
             </h2>
             <p className="text-[#3B4E66] mt-2 text-sm font-medium">
               {mode === "login"
                 ? "Sign in to access your dashboard"
-                : "Create an account to start learning"}
+                : mode === "forgot"
+                  ? "Enter your registered email to receive a 6-digit reset OTP"
+                  : mode === "reset-otp"
+                    ? `Enter the 6-digit code sent to ${formData.email}`
+                    : mode === "reset"
+                      ? "Create a strong new password for your account"
+                      : "Create an account to start learning"}
             </p>
           </div>
+
+          {/* Success Message */}
+          {successMsg && (
+            <div className="mb-6 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-xl text-center font-medium">
+              {successMsg}
+            </div>
+          )}
 
           {/* Error Message */}
           {error && (
@@ -202,28 +281,30 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
           )}
 
           {/* Mode Switcher */}
-          <div className="flex p-1.5 mb-5 bg-[#EEF5FE] border border-[#DCE7F5] rounded-full gap-1">
-            <button
-              disabled={loading || mode === "verify"}
-              onClick={() => setMode("login")}
-              className={`flex-1 py-2 text-sm font-bold rounded-full transition-all cursor-pointer ${mode === "login"
-                ? "btn-primary-blue shadow-sm"
-                : "text-[#3B4E66] hover:text-[#0B1F3A]"
-                } disabled:opacity-50`}
-            >
-              Login
-            </button>
-            <button
-              disabled={loading || mode === "verify"}
-              onClick={() => setMode("register")}
-              className={`flex-1 py-2 text-sm font-bold rounded-full transition-all cursor-pointer ${mode === "register" || mode === "verify"
-                ? "btn-primary-blue shadow-sm"
-                : "text-[#3B4E66] hover:text-[#0B1F3A]"
-                } disabled:opacity-50`}
-            >
-              Register
-            </button>
-          </div>
+          {(mode === "login" || mode === "register" || mode === "verify") && (
+            <div className="flex p-1.5 mb-5 bg-[#EEF5FE] border border-[#DCE7F5] rounded-full gap-1">
+              <button
+                disabled={loading || mode === "verify"}
+                onClick={() => setMode("login")}
+                className={`flex-1 py-2 text-sm font-bold rounded-full transition-all cursor-pointer ${mode === "login"
+                  ? "btn-primary-blue shadow-sm"
+                  : "text-[#3B4E66] hover:text-[#0B1F3A]"
+                  } disabled:opacity-50`}
+              >
+                Login
+              </button>
+              <button
+                disabled={loading || mode === "verify"}
+                onClick={() => setMode("register")}
+                className={`flex-1 py-2 text-sm font-bold rounded-full transition-all cursor-pointer ${mode === "register" || mode === "verify"
+                  ? "btn-primary-blue shadow-sm"
+                  : "text-[#3B4E66] hover:text-[#0B1F3A]"
+                  } disabled:opacity-50`}
+              >
+                Register
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "verify" && (
@@ -272,7 +353,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
               </div>
             )}
 
-            {mode !== "verify" && (
+            {mode !== "verify" && mode !== "reset-otp" && mode !== "reset" && (
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input
@@ -305,14 +386,31 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
               </div>
             )}
 
-            {mode !== "verify" && (
+            {mode === "reset-otp" && (
+              <div className="relative">
+                <CheckCircle className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <input
+                  type="text"
+                  name="otp"
+                  placeholder="6-Digit Reset OTP"
+                  required
+                  disabled={loading}
+                  value={formData.otp}
+                  onChange={handleChange}
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all disabled:opacity-50 tracking-widest text-center text-lg font-bold text-slate-700"
+                  maxLength={6}
+                />
+              </div>
+            )}
+
+            {mode !== "verify" && mode !== "forgot" && mode !== "reset-otp" && (
               <div className="space-y-2">
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
-                    placeholder="Password"
+                    placeholder={mode === "reset" ? "New Password" : "Password"}
                     required
                     disabled={loading}
                     value={formData.password}
@@ -327,7 +425,22 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                {mode === "register" && formData.password && (
+                {mode === "login" && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setError("");
+                        setMode("forgot");
+                      }}
+                      className="text-xs font-semibold text-[#1F5A96] hover:underline"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+                )}
+                {(mode === "register" || mode === "reset") && formData.password && (
                   <div className="mt-2 px-1">
                     <div className="flex justify-between items-center mb-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -352,13 +465,13 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
               </div>
             )}
 
-            {mode !== "verify" && mode === "register" && (
+            {(mode === "register" || mode === "reset") && (
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   name="confirmPassword"
-                  placeholder="Confirm Password"
+                  placeholder={mode === "reset" ? "Confirm New Password" : "Confirm Password"}
                   required
                   disabled={loading}
                   value={formData.confirmPassword}
@@ -386,10 +499,32 @@ const AuthModal = ({ isOpen, onClose, initialMode = "login" }) => {
                   ? "Sign In"
                   : mode === "verify"
                     ? "Verify & Register"
-                    : "Continue"}
+                    : mode === "forgot"
+                      ? "Send Reset OTP"
+                      : mode === "reset-otp"
+                        ? "Verify OTP"
+                        : mode === "reset"
+                          ? "Reset Password"
+                          : "Continue"}
               </span>
             </button>
           </form>
+
+          {(mode === "forgot" || mode === "reset-otp" || mode === "reset") && (
+            <p className="text-center text-sm text-slate-500 mt-6">
+              Remembered your password?{" "}
+              <button
+                disabled={loading}
+                onClick={() => {
+                  setError("");
+                  setMode("login");
+                }}
+                className="text-[#1F5A96] font-semibold hover:underline disabled:opacity-50"
+              >
+                Back to Sign In
+              </button>
+            </p>
+          )}
 
           {mode === "login" && (
             <p className="text-center text-sm text-slate-500 mt-6">

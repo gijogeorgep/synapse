@@ -2,7 +2,7 @@ import User from "../models/User.js";
 import OTP from "../models/OTP.js";
 import generateToken from "../utils/generateToken.js";
 import { generateUniqueId } from "../utils/idGenerator.js";
-import { sendRegistrationEmail, sendOTPEmail } from "../utils/emailService.js";
+import { sendRegistrationEmail, sendOTPEmail, sendPasswordResetOTPEmail } from "../utils/emailService.js";
 import crypto from "crypto";
 
 // @desc    Send OTP for Registration
@@ -393,5 +393,127 @@ export const logoutUser = async (req, res) => {
     res.status(200).json({ message: "Logged out successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Send Password Reset OTP via Email (all user roles)
+// @route   POST /api/auth/forgot-password
+// @access  Public
+export const forgotPassword = async (req, res) => {
+  const rawEmail = String(req.body?.email || "").trim();
+  if (!rawEmail) {
+    return res.status(400).json({ message: "Email is required" });
+  }
+
+  try {
+    const escaped = rawEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const user = await User.findOne({ email: new RegExp(`^${escaped}$`, "i") });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "No account found with this email address. Please check for typos or sign up.",
+      });
+    }
+
+    if (user.isBlocked) {
+      return res.status(403).json({
+        message: "Your account has been blocked. Please contact support.",
+      });
+    }
+
+    const normalizedEmail = rawEmail.toLowerCase();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    await OTP.deleteMany({ email: normalizedEmail });
+    await OTP.create({ email: normalizedEmail, otp });
+
+    sendPasswordResetOTPEmail(user.email, user.name, otp).catch((err) =>
+      console.error("Error sending password reset OTP email:", err)
+    );
+
+    return res.status(200).json({
+      message: "If an account with that email exists, a reset code has been sent.",
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    return res.status(500).json({ message: "Failed to process password reset request" });
+  }
+};
+
+// @desc    Verify Password Reset OTP before showing new password fields
+// @route   POST /api/auth/verify-reset-otp
+// @access  Public
+export const verifyResetOTP = async (req, res) => {
+  const rawEmail = String(req.body?.email || "").trim();
+  const otp = String(req.body?.otp || "").trim();
+
+  if (!rawEmail || !otp) {
+    return res.status(400).json({ message: "Email and 6-digit OTP are required" });
+  }
+
+  try {
+    const normalizedEmail = rawEmail.toLowerCase();
+    const otpRecord = await OTP.findOne({ email: normalizedEmail, otp });
+
+    if (!otpRecord) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+
+    return res.status(200).json({ message: "OTP verified successfully" });
+  } catch (error) {
+    console.error("Verify reset OTP error:", error);
+    return res.status(500).json({ message: "Failed to verify OTP" });
+  }
+};
+
+// @desc    Verify OTP and Reset Password
+// @route   POST /api/auth/reset-password
+// @access  Public
+export const resetPassword = async (req, res) => {
+  const rawEmail = String(req.body?.email || "").trim();
+  const otp = String(req.body?.otp || "").trim();
+  const newPassword = String(req.body?.newPassword || "");
+
+  if (!rawEmail || !otp || !newPassword) {
+    return res.status(400).json({
+      message: "Email, 6-digit OTP, and new password are required",
+    });
+  }
+
+  const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+  if (!passwordRegex.test(newPassword)) {
+    return res.status(400).json({
+      message:
+        "Password must be at least 8 characters long and contain both letters and numbers",
+    });
+  }
+
+  try {
+    const normalizedEmail = rawEmail.toLowerCase();
+    const otpRecord = await OTP.findOne({ email: normalizedEmail, otp });
+
+    if (!otpRecord) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+
+    const escaped = rawEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const user = await User.findOne({ email: new RegExp(`^${escaped}$`, "i") });
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    user.password = newPassword;
+    user.sessionToken = null;
+    await user.save();
+
+    await OTP.deleteMany({ email: normalizedEmail });
+
+    return res.status(200).json({
+      message: "Password reset successful. You can now sign in with your new password.",
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    return res.status(500).json({ message: "Failed to reset password" });
   }
 };

@@ -277,6 +277,32 @@ export const sendOTPEmail = async (email, otp) => {
   }
 };
 
+// 2b. Password Reset OTP Email
+export const sendPasswordResetOTPEmail = async (email, userName, otp) => {
+  try {
+    await sendViaResend({
+      from: `"Synapse Edu Hub" <${process.env.EMAIL_NOREPLY || 'noreply@synapseeduhub.com'}>`,
+      to: email,
+      subject: 'Synapse Edu Hub - Password Reset Code',
+      html: emailLayout(
+        'Reset Your Password',
+        `
+                <p style="margin:0 0 16px 0;font-size:14px;color:#334155;">Hello ${escapeHtml(userName || 'Learner')},</p>
+                <p style="margin:0 0 16px 0;font-size:14px;color:#334155;">We received a request to reset your Synapse Edu Hub password. Please use the following 6-digit security code:</p>
+                <div style="background-color:#f0f7ff;border:2px solid #1a7fd4;border-radius:14px;padding:24px;text-align:center;margin:24px 0;">
+                    <span style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#1a7fd4;letter-spacing:0.08em;margin-bottom:8px;">Password Reset Code</span>
+                    <span style="display:block;font-size:38px;font-weight:800;color:#0d2640;letter-spacing:10px;font-family:Arial,Helvetica,sans-serif;line-height:1.2;">${escapeHtml(otp)}</span>
+                </div>
+                <p style="margin:0;font-size:13px;color:#475569;">This code will expire in 10 minutes. If you did not request a password reset, you can safely ignore this email.</p>
+                `
+      ),
+    });
+    console.log(`Password reset OTP email sent to ${email}`);
+  } catch (error) {
+    console.error('Error sending password reset OTP email:', error);
+  }
+};
+
 // 3. Study Material Email (Uses Name - Send individually or customize loop)
 export const sendStudyMaterialEmail = async (studentEmail, studentName, materialTitle, classroomName, type) => {
   try {

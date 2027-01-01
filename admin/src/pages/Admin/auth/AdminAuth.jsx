@@ -11,14 +11,103 @@ const AdminAuth = () => {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
+    const [successMsg, setSuccessMsg] = useState("");
+    const [resetMode, setResetMode] = useState(null); // null | 'forgot' | 'verify-otp' | 'reset'
+    const [resetData, setResetData] = useState({
+        email: "",
+        otp: "",
+        newPassword: "",
+        confirmPassword: "",
+    });
     const [formData, setFormData] = useState({
         email: "",
         password: "",
     });
 
+    const handleSendResetOtp = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
+        try {
+            await apiClient("/auth/forgot-password", {
+                method: "POST",
+                body: { email: resetData.email },
+            });
+            toast.success("Reset OTP sent to your email!");
+            setResetMode("verify-otp");
+        } catch (err) {
+            const msg = typeof err === "string" ? err : err?.message || "Failed to send reset OTP";
+            setError(msg);
+            toast.error(msg);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleVerifyResetOtp = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
+        try {
+            await apiClient("/auth/verify-reset-otp", {
+                method: "POST",
+                body: { email: resetData.email, otp: resetData.otp },
+            });
+            toast.success("OTP verified! Now set your new password.");
+            setResetMode("reset");
+        } catch (err) {
+            const msg = typeof err === "string" ? err : err?.message || "Invalid or expired OTP";
+            setError(msg);
+            toast.error(msg);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleResetPassword = async (e) => {
+        e.preventDefault();
+        if (resetData.newPassword !== resetData.confirmPassword) {
+            const msg = "Passwords do not match";
+            setError(msg);
+            toast.error(msg);
+            return;
+        }
+        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+        if (!passwordRegex.test(resetData.newPassword)) {
+            const msg = "Password must be at least 8 characters and contain both letters and numbers";
+            setError(msg);
+            toast.error(msg);
+            return;
+        }
+        setLoading(true);
+        setError("");
+        try {
+            const res = await apiClient("/auth/reset-password", {
+                method: "POST",
+                body: {
+                    email: resetData.email,
+                    otp: resetData.otp,
+                    newPassword: resetData.newPassword,
+                },
+            });
+            const msg = res?.message || "Password reset successful. You can now sign in with your new password.";
+            toast.success(msg);
+            setSuccessMsg(msg);
+            setResetMode(null);
+            setResetData({ email: "", otp: "", newPassword: "", confirmPassword: "" });
+        } catch (err) {
+            const msg = typeof err === "string" ? err : err?.message || "Invalid or expired OTP";
+            setError(msg);
+            toast.error(msg);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
         if (error) setError("");
+        if (successMsg) setSuccessMsg("");
     };
 
     const handleSubmit = async (e) => {
@@ -137,12 +226,31 @@ const AdminAuth = () => {
                             Administrator Access
                         </span>
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] tracking-tight">
-                            Welcome back
+                            {resetMode === "forgot"
+                                ? "Forgot Password"
+                                : resetMode === "verify-otp"
+                                    ? "Verify Reset OTP"
+                                    : resetMode === "reset"
+                                        ? "Set New Password"
+                                        : "Welcome back"}
                         </h1>
                         <p className="text-sm text-slate-500 mt-1.5">
-                            Sign in with your admin credentials to continue.
+                            {resetMode === "forgot"
+                                ? "Enter your admin email to receive a 6-digit reset OTP."
+                                : resetMode === "verify-otp"
+                                    ? `Enter the 6-digit OTP sent to ${resetData.email}`
+                                    : resetMode === "reset"
+                                        ? "Create a strong new password for your admin account."
+                                        : "Sign in with your admin credentials to continue."}
                         </p>
                     </div>
+
+                    {/* Success Box */}
+                    {successMsg && (
+                        <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm text-center font-medium">
+                            {successMsg}
+                        </div>
+                    )}
 
                     {/* Error Box */}
                     {error && (
@@ -152,6 +260,124 @@ const AdminAuth = () => {
                     )}
 
                     {/* Form */}
+                    {resetMode === "forgot" ? (
+                        <form onSubmit={handleSendResetOtp} className="space-y-5">
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                                    Email Address
+                                </label>
+                                <div className="relative">
+                                    <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <input
+                                        type="email"
+                                        required
+                                        disabled={loading}
+                                        placeholder="admin@synapseeduhub.com"
+                                        value={resetData.email}
+                                        onChange={(e) => setResetData({ ...resetData, email: e.target.value })}
+                                        className="w-full h-12 pl-11 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-[#0B1F3A] focus:outline-none focus:bg-white focus:border-[#1F5A96] focus:ring-2 focus:ring-[#1F5A96]/20"
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full h-12 rounded-xl bg-[#1F5A96] text-white text-sm font-bold hover:bg-[#164677] flex items-center justify-center shadow-md shadow-blue-100 disabled:opacity-50"
+                            >
+                                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send Reset OTP"}
+                            </button>
+                            <div className="text-center">
+                                <button
+                                    type="button"
+                                    onClick={() => { setError(""); setResetMode(null); }}
+                                    className="text-xs font-semibold text-[#1F5A96] hover:underline"
+                                >
+                                    Back to Sign In
+                                </button>
+                            </div>
+                        </form>
+                    ) : resetMode === "verify-otp" ? (
+                        <form onSubmit={handleVerifyResetOtp} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    6-Digit OTP
+                                </label>
+                                <input
+                                    type="text"
+                                    required
+                                    maxLength={6}
+                                    disabled={loading}
+                                    placeholder="000000"
+                                    value={resetData.otp}
+                                    onChange={(e) => setResetData({ ...resetData, otp: e.target.value })}
+                                    className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-center text-lg font-bold tracking-widest text-[#0B1F3A] focus:outline-none focus:bg-white focus:border-[#1F5A96]"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full h-12 rounded-xl bg-[#1F5A96] text-white text-sm font-bold hover:bg-[#164677] flex items-center justify-center shadow-md shadow-blue-100 disabled:opacity-50"
+                            >
+                                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify OTP"}
+                            </button>
+                            <div className="text-center">
+                                <button
+                                    type="button"
+                                    onClick={() => { setError(""); setResetMode(null); }}
+                                    className="text-xs font-semibold text-[#1F5A96] hover:underline"
+                                >
+                                    Back to Sign In
+                                </button>
+                            </div>
+                        </form>
+                    ) : resetMode === "reset" ? (
+                        <form onSubmit={handleResetPassword} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    New Password
+                                </label>
+                                <input
+                                    type="password"
+                                    required
+                                    disabled={loading}
+                                    placeholder="Min 8 chars, letters & numbers"
+                                    value={resetData.newPassword}
+                                    onChange={(e) => setResetData({ ...resetData, newPassword: e.target.value })}
+                                    className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-[#0B1F3A] focus:outline-none focus:bg-white focus:border-[#1F5A96]"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Confirm New Password
+                                </label>
+                                <input
+                                    type="password"
+                                    required
+                                    disabled={loading}
+                                    placeholder="Repeat new password"
+                                    value={resetData.confirmPassword}
+                                    onChange={(e) => setResetData({ ...resetData, confirmPassword: e.target.value })}
+                                    className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-[#0B1F3A] focus:outline-none focus:bg-white focus:border-[#1F5A96]"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full h-12 rounded-xl bg-[#1F5A96] text-white text-sm font-bold hover:bg-[#164677] flex items-center justify-center shadow-md shadow-blue-100 disabled:opacity-50"
+                            >
+                                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Reset Password"}
+                            </button>
+                            <div className="text-center">
+                                <button
+                                    type="button"
+                                    onClick={() => { setError(""); setResetMode(null); }}
+                                    className="text-xs font-semibold text-[#1F5A96] hover:underline"
+                                >
+                                    Back to Sign In
+                                </button>
+                            </div>
+                        </form>
+                    ) : (
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div>
                             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
@@ -206,6 +432,21 @@ const AdminAuth = () => {
                             </div>
                         </div>
 
+                        <div className="flex justify-end -mt-2">
+                            <button
+                                type="button"
+                                disabled={loading}
+                                onClick={() => {
+                                    setError("");
+                                    setResetData((prev) => ({ ...prev, email: formData.email || "" }));
+                                    setResetMode("forgot");
+                                }}
+                                className="text-xs font-semibold text-[#1F5A96] hover:underline"
+                            >
+                                Forgot Password?
+                            </button>
+                        </div>
+
                         <button
                             type="submit"
                             disabled={loading}
@@ -214,6 +455,7 @@ const AdminAuth = () => {
                             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Sign In to Admin Portal"}
                         </button>
                     </form>
+                    )}
 
                     <div className="mt-6 pt-5 border-t border-slate-100 text-center">
                         <p className="text-[11px] text-slate-400 tracking-wider uppercase flex items-center justify-center gap-1.5 font-semibold">
