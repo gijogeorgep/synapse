@@ -129,7 +129,7 @@ const TeacherSettings = () => {
         setSaving(true);
         try {
             // Updated to send both name and phoneNumber
-            await updateProfile({ 
+            await updateProfile({
                 name: profile.name,
                 phoneNumber: profile.phoneNumber
             });
@@ -261,11 +261,10 @@ const TeacherSettings = () => {
                                             value={profile.name}
                                             onChange={handleProfileChange}
                                             readOnly={!isEditingProfile}
-                                            className={`w-full pl-11 pr-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${
-                                                isEditingProfile 
-                                                    ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500" 
-                                                    : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
-                                            }`}
+                                            className={`w-full pl-11 pr-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${isEditingProfile
+                                                ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500"
+                                                : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
+                                                }`}
                                         />
                                     </div>
                                 </div>
@@ -298,11 +297,10 @@ const TeacherSettings = () => {
                                             onChange={handleProfileChange}
                                             readOnly={!isEditingProfile}
                                             maxLength={10}
-                                            className={`w-full pl-11 pr-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${
-                                                isEditingProfile 
-                                                    ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500" 
-                                                    : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
-                                            }`}
+                                            className={`w-full pl-11 pr-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${isEditingProfile
+                                                ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500"
+                                                : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
+                                                }`}
                                         />
                                     </div>
                                 </div>
@@ -373,11 +371,10 @@ const TeacherSettings = () => {
                                     readOnly={!isEditingPassword}
                                     value={passwords.currentPassword}
                                     onChange={handlePasswordChange}
-                                    className={`w-full pl-11 pr-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${
-                                        isEditingPassword 
-                                            ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500" 
-                                            : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
-                                    }`}
+                                    className={`w-full pl-11 pr-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${isEditingPassword
+                                        ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500"
+                                        : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
+                                        }`}
                                 />
                             </div>
                         </div>
@@ -393,11 +390,10 @@ const TeacherSettings = () => {
                                 readOnly={!isEditingPassword}
                                 value={passwords.newPassword}
                                 onChange={handlePasswordChange}
-                                className={`w-full px-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${
-                                    isEditingPassword 
-                                        ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500" 
-                                        : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
-                                }`}
+                                className={`w-full px-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${isEditingPassword
+                                    ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500"
+                                    : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
+                                    }`}
                             />
                             {isEditingPassword && passwords.newPassword && (
                                 <div className="mt-2 px-1">
@@ -410,7 +406,7 @@ const TeacherSettings = () => {
                                         </span>
                                     </div>
                                     <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                                        <div 
+                                        <div
                                             className={`h-full ${strengthConfig.color} transition-all duration-500 ease-out`}
                                             style={{ width: strengthConfig.width }}
                                         />
@@ -434,11 +430,10 @@ const TeacherSettings = () => {
                                 readOnly={!isEditingPassword}
                                 value={passwords.confirmPassword}
                                 onChange={handlePasswordChange}
-                                className={`w-full px-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${
-                                    isEditingPassword 
-                                        ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500" 
-                                        : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
-                                }`}
+                                className={`w-full px-4 py-3 rounded-2xl border transition-all text-sm font-medium focus:outline-none ${isEditingPassword
+                                    ? "border-cyan-200 bg-white focus:ring-4 focus:ring-cyan-500/10 focus:border-cyan-500"
+                                    : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
+                                    }`}
                             />
                         </div>
 

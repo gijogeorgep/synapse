@@ -12,6 +12,7 @@ import {
     BarChart3,
     GraduationCap,
     Megaphone,
+    Mail,
     Award,
     ArrowUpCircle,
     BookCopy,
@@ -72,6 +73,7 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
             label: "Content & Events",
             items: [
                 { name: "Announcements", icon: Megaphone, path: "/admin/announcements" },
+                { name: "Email Campaigns", icon: Mail, path: "/admin/email-campaigns" },
                 { name: "Calendar Events", icon: Calendar, path: "/admin/events" },
                 { name: "Programs", icon: Sparkles, path: "/admin/programs" },
                 { name: "Blogs", icon: FileText, path: "/admin/blogs" },

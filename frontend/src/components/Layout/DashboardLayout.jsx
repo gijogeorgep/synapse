@@ -62,8 +62,8 @@ const DashboardLayout = () => {
                     </div>
 
                     <div className="flex items-center gap-4 ml-auto">
-                        <Link 
-                            to="/notifications" 
+                        <Link
+                            to="/notifications"
                             className="relative flex h-11 w-11 items-center justify-center rounded-2xl glass-panel border-[#DCE7F5] text-[#3B4E66] transition-all hover:bg-white hover:text-[#1F5A96] group"
                         >
                             <Bell className="h-5 w-5 transition-transform group-hover:scale-110" />
@@ -71,7 +71,7 @@ const DashboardLayout = () => {
                                 <span className="absolute top-2.5 right-2.5 flex h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500 shadow-sm animate-pulse"></span>
                             )}
                         </Link>
-                        <Link 
+                        <Link
                             to={user.role === 'teacher' ? '/teacher/settings' : user.role === 'student' ? '/student/settings' : '/settings'}
                             className="flex items-center gap-3 px-4 py-2 rounded-2xl glass-panel border-[#DCE7F5] transition-all hover:bg-white/90 hover:scale-[1.02] active:scale-95 cursor-pointer group/profile"
                         >

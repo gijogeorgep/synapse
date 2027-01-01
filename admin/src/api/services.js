@@ -416,3 +416,16 @@ export const uploadVideoDirectToCloudinary = async (file, onProgress) => {
     xhr.send(formData);
   });
 };
+
+// Email Campaign Services
+export const getEmailCampaignRecipients = () =>
+  apiClient("/admin/email-campaigns/recipients");
+
+export const previewEmailCampaign = (payload) =>
+  apiClient("/admin/email-campaigns/preview", { method: "POST", body: payload });
+
+export const sendTestEmailCampaign = (payload) =>
+  apiClient("/admin/email-campaigns/test", { method: "POST", body: payload });
+
+export const sendBulkEmailCampaign = (payload) =>
+  apiClient("/admin/email-campaigns/send", { method: "POST", body: payload });

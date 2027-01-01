@@ -381,9 +381,9 @@ const TeacherAnalytics = () => {
                                     />
                                     <Bar dataKey="score" radius={[8, 8, 0, 0]} barSize={40}>
                                         {classroomChartData.map((entry, index) => (
-                                            <Cell 
-                                                key={`cell-${index}`} 
-                                                fill={entry.score >= 70 ? '#10b981' : entry.score >= 40 ? '#1F5A96' : '#f43f5e'} 
+                                            <Cell
+                                                key={`cell-${index}`}
+                                                fill={entry.score >= 70 ? '#10b981' : entry.score >= 40 ? '#1F5A96' : '#f43f5e'}
                                             />
                                         ))}
                                     </Bar>

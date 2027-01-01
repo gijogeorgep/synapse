@@ -118,10 +118,9 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
                                                 to={link.path}
                                                 onClick={() => setIsMobileOpen?.(false)}
                                                 className={({ isActive }) =>
-                                                    `group flex items-center space-x-3 rounded-2xl px-4 py-3 font-semibold transition-all ${
-                                                        isActive
-                                                            ? "bg-[#EEF6FF] text-[#1F5A96] border border-[#CBE0F7] shadow-sm"
-                                                            : "text-[#3B4E66] hover:bg-[#F5F9FF] hover:text-[#1F5A96]"
+                                                    `group flex items-center space-x-3 rounded-2xl px-4 py-3 font-semibold transition-all ${isActive
+                                                        ? "bg-[#EEF6FF] text-[#1F5A96] border border-[#CBE0F7] shadow-sm"
+                                                        : "text-[#3B4E66] hover:bg-[#F5F9FF] hover:text-[#1F5A96]"
                                                     }`
                                                 }
                                             >
@@ -149,9 +148,8 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
 
             {/* Desktop Sticky Sidebar */}
             <aside
-                className={`hidden lg:sticky top-0 z-50 lg:flex h-screen shrink-0 flex-col overflow-y-auto border-r border-[#DCE7F5] bg-white/80 backdrop-blur-xl transition-all duration-300 ${
-                    collapsed ? "w-20" : "w-60"
-                }`}
+                className={`hidden lg:sticky top-0 z-50 lg:flex h-screen shrink-0 flex-col overflow-y-auto border-r border-[#DCE7F5] bg-white/80 backdrop-blur-xl transition-all duration-300 ${collapsed ? "w-20" : "w-60"
+                    }`}
             >
                 <div className={`flex items-center ${collapsed ? "flex-col justify-center gap-3 px-2 py-4" : "justify-between gap-3 px-6 py-5"}`}>
                     {!collapsed && (
@@ -164,7 +162,7 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
                             <img src={logoIcon} alt="Synapse" className="h-12 w-12 object-contain" />
                         </NavLink>
                     )}
-                    
+
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
@@ -185,8 +183,7 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
                                 key={link.path}
                                 to={link.path}
                                 className={({ isActive }) =>
-                                    `group flex items-center rounded-xl font-semibold transition-all ${
-                                        collapsed ? "justify-center px-3 py-3" : "space-x-3 px-4 py-3"
+                                    `group flex items-center rounded-xl font-semibold transition-all ${collapsed ? "justify-center px-3 py-3" : "space-x-3 px-4 py-3"
                                     } ${isActive
                                         ? "bg-[#EEF6FF] text-[#1F5A96] border border-[#CBE0F7] shadow-sm"
                                         : "text-[#3B4E66] hover:bg-[#F5F9FF] hover:text-[#1F5A96]"
@@ -204,9 +201,8 @@ const Sidebar = ({ role, collapsed = false, onToggleCollapse, isMobileOpen, setI
                 <div className={`mt-auto border-t border-[#DCE7F5] ${collapsed ? "p-3" : "p-6"}`}>
                     <button
                         onClick={() => setShowLogoutModal(true)}
-                        className={`w-full flex items-center rounded-xl font-semibold text-red-600 transition-all group hover:bg-red-50 ${
-                            collapsed ? "justify-center px-3 py-3" : "space-x-3 px-4 py-3"
-                        }`}
+                        className={`w-full flex items-center rounded-xl font-semibold text-red-600 transition-all group hover:bg-red-50 ${collapsed ? "justify-center px-3 py-3" : "space-x-3 px-4 py-3"
+                            }`}
                         title={collapsed ? "Logout" : undefined}
                     >
                         <LogOut className="w-5 h-5 group-hover:scale-110 transition-transform" />

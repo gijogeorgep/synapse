@@ -659,3 +659,211 @@ export const sendTutorMilestoneEmail = async (teacherEmail, teacherName, hoursAc
     console.error('Error sending tutor milestone email:', error);
   }
 };
+
+export const buildCampaignEmailHtml = ({
+  userName = 'Learner',
+  heading = 'Warm Wishes from Synapse Edu Hub',
+  message = '',
+  wishQuote = '',
+  imageUrl = '',
+  ctaText = 'Visit Synapse Edu Hub',
+  ctaUrl = 'https://synapseeduhub.com',
+  accentColor = '#1a7fd4',
+} = {}) => {
+  const safeName = escapeHtml(String(userName || 'Learner').trim() || 'Learner');
+  const safeHeading = escapeHtml(heading);
+  const safeAccent = /^#[0-9a-fA-F]{3,8}$/.test(String(accentColor || '')) ? accentColor : '#1a7fd4';
+  const safeCtaUrl = /^https?:\/\//i.test(String(ctaUrl || '')) ? ctaUrl : 'https://synapseeduhub.com';
+
+  const formattedMessage = escapeHtml(message)
+    .split(/\r?\n\r?\n+/)
+    .filter((p) => p.trim() !== '')
+    .map((p) => `<p>${p.replace(/\r?\n/g, '<br>')}</p>`)
+    .join('\n');
+
+  const imageSection = imageUrl
+    ? `<div class="hero-wrap"><img src="${escapeHtml(imageUrl)}" alt="${safeHeading}" class="hero-img"></div>`
+    : '';
+
+  const quoteSection = wishQuote && wishQuote.trim()
+    ? `<div class="wish-card" style="border-left-color: ${safeAccent};">${escapeHtml(wishQuote).replace(/\r?\n/g, '<br>')}</div>`
+    : '';
+
+  const ctaSection = ctaText && ctaText.trim()
+    ? `<div class="btn-container"><a href="${escapeHtml(safeCtaUrl)}" class="btn" style="background-color: ${safeAccent};">${escapeHtml(ctaText)}</a></div>`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${safeHeading} - Synapse Edu Hub</title>
+<style>
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #eef4fb;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .wrapper {
+    width: 100%;
+    table-layout: fixed;
+    background-color: #eef4fb;
+    padding: 40px 12px;
+    box-sizing: border-box;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #d0e4f5;
+    box-shadow: 0 8px 24px rgba(13, 38, 64, 0.08);
+  }
+  .header {
+    background-color: #ffffff;
+    padding: 24px 36px 18px 36px;
+    text-align: center;
+    border-bottom: 1px solid #e8f1fb;
+  }
+  .logo {
+    max-width: 140px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .hero-wrap {
+    background-color: #081b56;
+    line-height: 0;
+  }
+  .hero-img {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    display: block;
+    border: 0;
+  }
+  .content {
+    padding: 34px 36px;
+    color: #4a6a8a;
+    line-height: 1.75;
+  }
+  .content h2 {
+    margin-top: 0;
+    color: #0d2640;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .content p {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 15px;
+    color: #3f5c7a;
+  }
+  .wish-card {
+    background-color: #f3f8fd;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 22px 0;
+    border: 1px solid #c8dff2;
+    border-left: 4px solid ${safeAccent};
+    font-size: 14px;
+    color: #0d2640;
+  }
+  .btn-container {
+    text-align: center;
+    margin: 28px 0 8px 0;
+  }
+  .btn {
+    display: inline-block;
+    padding: 13px 30px;
+    background-color: ${safeAccent};
+    color: #ffffff !important;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .footer {
+    background-color: #f3f8fd;
+    text-align: center;
+    padding: 22px 36px;
+    font-size: 12px;
+    color: #7aaac8;
+    border-top: 1px solid #d0e4f5;
+    line-height: 1.6;
+  }
+  .footer a {
+    color: #1a7fd4;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <img src="${logoUrl}" alt="Synapse Edu Hub Logo" class="logo">
+      </div>
+      ${imageSection}
+      <div class="content">
+        <h2>${safeHeading}</h2>
+        <p>Dear <strong>${safeName}</strong>,</p>
+        ${formattedMessage}
+        ${quoteSection}
+        ${ctaSection}
+        <p style="margin-top: 26px; margin-bottom: 0;">
+          Warm regards,<br>
+          <strong>The Synapse Edu Hub Team</strong>
+        </p>
+      </div>
+      <div class="footer">
+        &copy; ${new Date().getFullYear()} Synapse Edu Hub. All rights reserved.<br>
+        <a href="https://synapseeduhub.com">synapseeduhub.com</a> &bull;
+        Sent from Synapse Edu Hub
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+};
+
+export const sendCampaignEmail = async ({
+  to,
+  userName,
+  subject,
+  heading,
+  message,
+  wishQuote,
+  imageUrl,
+  ctaText,
+  ctaUrl,
+  accentColor,
+  replyTo,
+}) => {
+  const defaultFrom = `"Synapse Edu Hub" <${process.env.EMAIL_NOREPLY || 'noreply@synapseeduhub.com'}>`;
+  const html = buildCampaignEmailHtml({
+    userName,
+    heading,
+    message,
+    wishQuote,
+    imageUrl,
+    ctaText,
+    ctaUrl,
+    accentColor,
+  });
+
+  return resend.emails.send({
+    from: defaultFrom,
+    to,
+    subject,
+    html,
+    ...(replyTo && replyTo.trim() ? { replyTo: replyTo.trim() } : {}),
+  });
+};

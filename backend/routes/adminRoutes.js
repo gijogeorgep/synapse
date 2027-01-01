@@ -43,6 +43,13 @@ import {
     updateExpense
 } from "../controllers/paymentController.js";
 
+import {
+    getCampaignRecipients,
+    previewCampaignEmail,
+    sendTestCampaign,
+    sendBulkCampaign,
+} from "../controllers/emailCampaignController.js";
+
 const router = express.Router();
 
 // Apply middleware to all routes in this file
@@ -265,5 +272,22 @@ router.route("/expenses/:id")
         }),
         updateExpense
     );
+
+// Email Campaigns
+router.get("/email-campaigns/recipients", getCampaignRecipients);
+router.post("/email-campaigns/preview", previewCampaignEmail);
+router.post(
+    "/email-campaigns/test",
+    logAdminAction("Send Test Email Campaign", (req) => `Sent test email campaign: ${req?.body?.subject || "Untitled"}`),
+    sendTestCampaign
+);
+router.post(
+    "/email-campaigns/send",
+    logAdminAction("Send Bulk Email Campaign", (req) => {
+        const count = Array.isArray(req?.body?.recipientIds) ? req.body.recipientIds.length : 0;
+        return `Sent bulk email campaign "${req?.body?.subject || "Untitled"}" to ${count} recipient(s)`;
+    }),
+    sendBulkCampaign
+);
 
 export default router;
