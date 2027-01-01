@@ -173,9 +173,14 @@ const TeacherClassroom = () => {
         return () => clearInterval(interval);
     }, [classroom?._id]);
 
-    // Calculate classroom lesson stats
+    // Filter lesson reports to the logged-in teacher and calculate their classroom stats
+    const myLessonReports = lessonReports.filter((report) => {
+        const teacherId = report?.teacher?._id || report?.teacher;
+        return user?._id && teacherId && String(teacherId) === String(user._id);
+    });
+
     let classTotalMinutes = 0;
-    lessonReports.forEach((report) => {
+    myLessonReports.forEach((report) => {
         const duration = report.duration || "";
         let minutes = 0;
         const hrMatch = duration.match(/(\d+)\s*Hr/i);
@@ -1222,7 +1227,7 @@ const TeacherClassroom = () => {
                                             <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider">Total Taught</p>
                                         </div>
                                         <div className="p-3 bg-white/75 rounded-2xl border border-[#DCE7F5] text-center">
-                                            <p className="text-lg font-black text-[#0B1F3A]">{lessonReports.length}</p>
+                                            <p className="text-lg font-black text-[#0B1F3A]">{myLessonReports.length}</p>
                                             <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider">Classes Logged</p>
                                         </div>
                                     </div>
@@ -1230,7 +1235,7 @@ const TeacherClassroom = () => {
                                     {/* Recent Timeline/Logs */}
                                     <div>
                                         <h4 className="text-[10px] font-bold text-[#3D6898] uppercase tracking-wider mb-3">Recent Lessons</h4>
-                                        {lessonReports.length === 0 ? (
+                                        {myLessonReports.length === 0 ? (
                                             <div className="text-center py-6 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
                                                 <p className="text-xs text-[#3B4E66] font-medium">No lessons logged for this class.</p>
                                                 <button
@@ -1242,7 +1247,7 @@ const TeacherClassroom = () => {
                                             </div>
                                         ) : (
                                             <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
-                                                {lessonReports.slice(0, 5).map((rep) => (
+                                                {myLessonReports.slice(0, 5).map((rep) => (
                                                     <div
                                                         key={rep._id || rep.id}
                                                         className="p-3 bg-white/75 hover:bg-[#EEF6FF]/70 border border-[#DCE7F5] rounded-xl transition-all"
