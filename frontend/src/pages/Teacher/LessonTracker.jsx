@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   FileSpreadsheet,
   FileText,
@@ -65,7 +66,7 @@ const CustomDatePicker = ({ value, onChange, label }) => {
 
   return (
     <div className="relative">
-      <div 
+      <div
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-3 pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl cursor-pointer hover:border-cyan-200 transition-all group"
       >
@@ -80,16 +81,16 @@ const CustomDatePicker = ({ value, onChange, label }) => {
 
       {isOpen && (
         <>
-          <div className="fixed inset-0 z-[60] bg-slate-900/20 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none" onClick={() => setIsOpen(false)} />
+          <div className="fixed inset-0 z-[60] sm:hidden" onClick={() => setIsOpen(false)} />
           <div className="fixed sm:absolute top-1/2 sm:top-full left-1/2 sm:left-0 -translate-x-1/2 sm:translate-x-0 -translate-y-1/2 sm:translate-y-0 sm:mt-2 z-[70] bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 w-[280px] sm:w-64 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-4">
-              <button onClick={handlePrevMonth} className="p-1 hover:bg-slate-100 rounded-lg transition-colors">
+              <button type="button" onClick={handlePrevMonth} className="p-1 hover:bg-slate-100 rounded-lg transition-colors">
                 <ChevronLeft className="w-4 h-4 text-slate-400" />
               </button>
               <div className="text-sm font-bold text-slate-800">
                 {monthNames[viewDate.getMonth()]} {viewDate.getFullYear()}
               </div>
-              <button onClick={handleNextMonth} className="p-1 hover:bg-slate-100 rounded-lg transition-colors">
+              <button type="button" onClick={handleNextMonth} className="p-1 hover:bg-slate-100 rounded-lg transition-colors">
                 <ChevronRight className="w-4 h-4 text-slate-400" />
               </button>
             </div>
@@ -102,13 +103,13 @@ const CustomDatePicker = ({ value, onChange, label }) => {
 
             <div className="grid grid-cols-7 gap-1">
               {days.map((day, i) => {
-                const isSelected = day && value && 
-                  new Date(value).getDate() === day && 
-                  new Date(value).getMonth() === viewDate.getMonth() && 
+                const isSelected = day && value &&
+                  new Date(value).getDate() === day &&
+                  new Date(value).getMonth() === viewDate.getMonth() &&
                   new Date(value).getFullYear() === viewDate.getFullYear();
-                
+
                 return (
-                  <div 
+                  <div
                     key={i}
                     onClick={() => day && selectDate(day)}
                     className={cn(
@@ -130,9 +131,13 @@ const CustomDatePicker = ({ value, onChange, label }) => {
 };
 
 const LessonTracker = () => {
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const initialClassroomName = searchParams.get('classroom') || location.state?.classroomName || 'All';
+  const initialClassroomId = searchParams.get('classroomId') || location.state?.classroomId || '';
   const [reports, setReports] = useState([]);
   const [classrooms, setClassrooms] = useState([]);
-  const [activeClassroom, setActiveClassroom] = useState('All');
+  const [activeClassroom, setActiveClassroom] = useState(initialClassroomName);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -164,7 +169,7 @@ const LessonTracker = () => {
     chapter: '',
     topic: '',
     remark: '',
-    class: ''
+    class: initialClassroomName !== 'All' ? initialClassroomName : ''
   });
 
   useEffect(() => {
@@ -190,7 +195,15 @@ const LessonTracker = () => {
   const fetchClassrooms = async () => {
     try {
       const data = await apiClient('/classrooms/my-classrooms');
-      setClassrooms(data);
+      const list = Array.isArray(data) ? data : [];
+      setClassrooms(list);
+      if (initialClassroomName === 'All' && initialClassroomId) {
+        const match = list.find((c) => c._id === initialClassroomId);
+        if (match?.name) {
+          setActiveClassroom(match.name);
+          setFormData((prev) => ({ ...prev, class: match.name }));
+        }
+      }
     } catch (error) {
       console.error('Failed to fetch classrooms');
     }
@@ -235,8 +248,8 @@ const LessonTracker = () => {
     const cls = (classroom !== undefined ? classroom : activeClassroom).trim();
     try {
       setLoading(true);
-      const url = cls === 'All' 
-        ? '/lesson-reports' 
+      const url = cls === 'All'
+        ? '/lesson-reports'
         : `/lesson-reports?class=${encodeURIComponent(cls)}`;
       const data = await apiClient(url);
       setReports(Array.isArray(data) ? data : []);
@@ -283,7 +296,7 @@ const LessonTracker = () => {
         chapter: '',
         topic: '',
         remark: '',
-        class: ''
+        class: activeClassroom !== 'All' ? activeClassroom : ''
       });
       fetchReports(activeClassroom);
     } catch (error) {
@@ -362,7 +375,7 @@ const LessonTracker = () => {
     doc.setFontSize(18);
     doc.setTextColor(68, 114, 196); // Blue color matching table header
     doc.text('LESSON TRACKER REPORT', 14, 15);
-    
+
     doc.setFontSize(12);
     doc.setTextColor(100, 116, 139); // Slate color
     doc.text(`Classroom: ${activeClassroom}`, 14, 22);
@@ -394,7 +407,7 @@ const LessonTracker = () => {
   };
 
   const filteredReports = reports.filter(r => {
-    const matchesSearch = 
+    const matchesSearch =
       r.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       r.class?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       r.faculty?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -441,17 +454,17 @@ const LessonTracker = () => {
           <p className="text-[#3B4E66] text-sm">Digital version of the teacher's lesson tracking spreadsheet</p>
         </div>
         {canManage && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={exportToExcel}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors font-semibold text-sm border border-emerald-100"
+              className="flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors font-semibold text-xs sm:text-sm border border-emerald-100"
             >
               <FileSpreadsheet className="w-4 h-4" />
               EXPORT EXCEL
             </button>
             <button
               onClick={exportToPDF}
-              className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100 transition-colors font-semibold text-sm border border-rose-100"
+              className="flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100 transition-colors font-semibold text-xs sm:text-sm border border-rose-100"
             >
               <FileText className="w-4 h-4" />
               EXPORT PDF
@@ -488,10 +501,10 @@ const LessonTracker = () => {
 
       {/* Form Section */}
       {showForm && (
-        <div className="bg-slate-50/50 p-1 border-y border-slate-200 -mx-4 md:-mx-8 animate-in fade-in slide-in-from-top-4 duration-500">
-          <div className="max-w-5xl mx-auto p-6">
-            <div className="glass-panel rounded-2xl border-[#DCE7F5] overflow-hidden">
-              <div className="bg-gradient-to-r from-[#0D356E] via-[#1F5A96] to-[#3495E6] px-6 py-4 flex items-center justify-between">
+        <div className="bg-slate-50/50 p-2 sm:p-4 rounded-2xl border border-slate-200 animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="max-w-5xl mx-auto">
+            <div className="glass-panel rounded-2xl border-[#DCE7F5]">
+              <div className="bg-gradient-to-r from-[#0D356E] via-[#1F5A96] to-[#3495E6] px-5 sm:px-6 py-4 rounded-t-2xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="bg-white/20 p-2 rounded-lg">
                     {isEditing ? <Edit className="w-5 h-5 text-white" /> : <Plus className="w-5 h-5 text-white" />}
@@ -513,8 +526,8 @@ const LessonTracker = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="p-8 space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <form onSubmit={handleSubmit} className="p-4 sm:p-6 md:p-8 space-y-6 md:space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                   {/* Group 1: General Info */}
                   <div className="space-y-5">
                     <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-100 pb-2">General Information</h3>
@@ -523,17 +536,14 @@ const LessonTracker = () => {
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
                         <Calendar className="w-3.5 h-3.5 text-cyan-500" /> Date
                       </label>
-                      <input
-                        type="date"
-                        name="date"
-                        required
+                      <CustomDatePicker
+                        label="Lesson Date"
                         value={formData.date}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm"
+                        onChange={(val) => setFormData((prev) => ({ ...prev, date: val }))}
                       />
                     </div>
 
-                     <div className="space-y-2">
+                    <div className="space-y-2">
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
                         <UserIcon className="w-3.5 h-3.5 text-cyan-500" /> Faculty Name
                       </label>
@@ -543,7 +553,7 @@ const LessonTracker = () => {
                             type="text"
                             required
                             value={formData.faculty}
-                            onChange={() => {}}
+                            onChange={() => { }}
                             className="sr-only"
                             tabIndex={-1}
                             aria-hidden="true"
@@ -581,7 +591,7 @@ const LessonTracker = () => {
                           type="text"
                           required
                           value={formData.class}
-                          onChange={() => {}}
+                          onChange={() => { }}
                           className="sr-only"
                           tabIndex={-1}
                           aria-hidden="true"
@@ -650,7 +660,7 @@ const LessonTracker = () => {
                   <div className="space-y-5">
                     <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-100 pb-2">Time & Remarks</h3>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <label className="text-xs font-bold text-[#0B1F3A] flex items-center gap-2">
                           <Clock className="w-3.5 h-3.5 text-[#1F5A96]" /> Start
@@ -726,11 +736,10 @@ const LessonTracker = () => {
       <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide">
         <button
           onClick={() => setActiveClassroom('All')}
-          className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
-            activeClassroom === 'All'
-              ? 'btn-primary-blue'
-              : 'glass-panel text-[#3B4E66] border-[#CBE0F7] hover:border-[#1F5A96] hover:text-[#1F5A96]'
-          }`}
+          className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${activeClassroom === 'All'
+            ? 'btn-primary-blue'
+            : 'glass-panel text-[#3B4E66] border-[#CBE0F7] hover:border-[#1F5A96] hover:text-[#1F5A96]'
+            }`}
         >
           All Classes
         </button>
@@ -738,11 +747,10 @@ const LessonTracker = () => {
           <button
             key={cls._id}
             onClick={() => setActiveClassroom(cls.name)}
-            className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
-              activeClassroom === cls.name
-                ? 'btn-primary-blue'
-                : 'glass-panel text-[#3B4E66] border-[#CBE0F7] hover:border-[#1F5A96] hover:text-[#1F5A96]'
-            }`}
+            className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${activeClassroom === cls.name
+              ? 'btn-primary-blue'
+              : 'glass-panel text-[#3B4E66] border-[#CBE0F7] hover:border-[#1F5A96] hover:text-[#1F5A96]'
+              }`}
           >
             {cls.name}
           </button>
@@ -799,19 +807,19 @@ const LessonTracker = () => {
                 </div>
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Filter Period</span>
               </div>
-              
+
               <div className="shrink-0">
-                <CustomDatePicker 
+                <CustomDatePicker
                   label="From Date"
                   value={dateRange.from}
                   onChange={(val) => setDateRange(prev => ({ ...prev, from: val }))}
                 />
               </div>
 
-              <div className="w-4 h-0.5 bg-slate-200 rounded-full shrink-0" />
+              <div className="hidden sm:block w-4 h-0.5 bg-slate-200 rounded-full shrink-0" />
 
               <div className="shrink-0">
-                <CustomDatePicker 
+                <CustomDatePicker
                   label="To Date"
                   value={dateRange.to}
                   onChange={(val) => setDateRange(prev => ({ ...prev, to: val }))}
@@ -819,13 +827,13 @@ const LessonTracker = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 xl:ml-auto bg-slate-50 p-1.5 rounded-2xl border border-slate-100">
+            <div className="flex flex-wrap items-center gap-2 xl:ml-auto bg-slate-50 p-1.5 rounded-2xl border border-slate-100 w-full xl:w-auto">
               <button
                 onClick={() => {
                   const today = new Date().toISOString().split('T')[0];
                   setDateRange({ from: today, to: today });
                 }}
-                className="px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-cyan-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
+                className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-cyan-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
               >
                 Today
               </button>
@@ -839,14 +847,14 @@ const LessonTracker = () => {
                   const lastDay = `${y}-${m}-${String(lastD).padStart(2, '0')}`;
                   setDateRange({ from: firstDay, to: lastDay });
                 }}
-                className="px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-blue-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
+                className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-blue-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
               >
                 This Month
               </button>
               {(dateRange.from || dateRange.to) && (
                 <button
                   onClick={() => setDateRange({ from: '', to: '' })}
-                  className="px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-rose-600 hover:bg-white hover:shadow-sm rounded-xl transition-all flex items-center gap-1.5"
+                  className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-rose-600 hover:bg-white hover:shadow-sm rounded-xl transition-all flex items-center justify-center gap-1.5"
                 >
                   <X className="w-3 h-3" />
                   Reset
@@ -1072,11 +1080,10 @@ const LessonTracker = () => {
                     <button
                       key={pageNum}
                       onClick={() => handlePageChange(pageNum)}
-                      className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
-                        currentPage === pageNum
-                          ? "btn-primary-blue"
-                          : "border border-[#CBE0F7] text-[#3B4E66] hover:bg-[#EEF6FF]"
-                      }`}
+                      className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
+                        ? "btn-primary-blue"
+                        : "border border-[#CBE0F7] text-[#3B4E66] hover:bg-[#EEF6FF]"
+                        }`}
                     >
                       {pageNum}
                     </button>

@@ -100,7 +100,12 @@ const CustomTimePicker = ({
             </button>
 
             {open && (
-                <div className="absolute left-0 top-full mt-2 z-[120] w-[240px] rounded-2xl border border-[#CBE0F7] bg-white/95 backdrop-blur-xl shadow-xl shadow-[#0D356E]/10 p-3 animate-in fade-in zoom-in-95 duration-150">
+                <>
+                    <div
+                        className="fixed inset-0 z-[110] sm:hidden"
+                        onClick={() => setOpen(false)}
+                    />
+                    <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[270px] sm:w-[240px] sm:absolute sm:left-0 sm:top-full sm:translate-x-0 sm:translate-y-0 sm:mt-2 z-[120] rounded-2xl border border-[#CBE0F7] bg-white/95 backdrop-blur-xl shadow-xl shadow-[#0D356E]/10 p-3 animate-in fade-in zoom-in-95 duration-150">
                     <div className="grid grid-cols-3 gap-1.5 text-center mb-2">
                         <span className="text-[10px] font-black text-[#3D6898] uppercase tracking-wider">Hr</span>
                         <span className="text-[10px] font-black text-[#3D6898] uppercase tracking-wider">Min</span>
@@ -185,6 +190,7 @@ const CustomTimePicker = ({
                         </button>
                     </div>
                 </div>
+                </>
             )}
         </div>
     );

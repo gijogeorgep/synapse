@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { getMyTeacherStats, getMyTeacherLessonStats } from "../../api/services";
+import CustomSelect from "../../components/Shared/CustomSelect";
 import {
     BarChart3,
     Users,
@@ -15,6 +16,8 @@ import {
     ArrowLeft,
     PieChart as PieIcon,
     FileSpreadsheet,
+    AlertCircle,
+    Filter,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -42,32 +45,59 @@ const TeacherAnalytics = () => {
     const [stats, setStats] = useState(null);
     const [lessonStats, setLessonStats] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [selectedClassroom, setSelectedClassroom] = useState("All");
+
+    const loadAnalytics = useCallback(async () => {
+        try {
+            setLoading(true);
+            setLoadError(false);
+            const [statsData, lessonStatsData] = await Promise.all([
+                getMyTeacherStats(),
+                getMyTeacherLessonStats(),
+            ]);
+            setStats(statsData);
+            setLessonStats(lessonStatsData);
+        } catch (err) {
+            console.error("Error loading analytics:", err);
+            setLoadError(true);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        const load = async () => {
-            try {
-                const [statsData, lessonStatsData] = await Promise.all([
-                    getMyTeacherStats(),
-                    getMyTeacherLessonStats(),
-                ]);
-                setStats(statsData);
-                setLessonStats(lessonStatsData);
-            } catch (err) {
-                console.error("Error loading analytics:", err);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
-    }, []);
+        loadAnalytics();
+    }, [loadAnalytics]);
 
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
                 <div className="flex flex-col items-center gap-4">
-                    <Loader2 className="w-10 h-10 animate-spin text-cyan-600" />
-                    <p className="text-sm font-semibold text-slate-500">Loading analytics…</p>
+                    <Loader2 className="w-10 h-10 animate-spin text-[#1F5A96]" />
+                    <p className="text-sm font-semibold text-[#3B4E66]">Loading analytics…</p>
                 </div>
+            </div>
+        );
+    }
+
+    if (loadError) {
+        return (
+            <div className="glass-panel rounded-3xl border-rose-200 bg-rose-50/60 p-8 flex flex-col sm:flex-row items-center justify-between gap-4 my-10">
+                <div className="flex items-center gap-3 text-rose-700">
+                    <AlertCircle className="w-6 h-6 shrink-0" />
+                    <div>
+                        <p className="text-sm font-bold">Failed to load analytics data</p>
+                        <p className="text-xs text-rose-600 mt-0.5">Please check your connection and try again.</p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    onClick={loadAnalytics}
+                    className="px-5 py-2.5 rounded-full bg-white border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 transition-colors"
+                >
+                    Retry
+                </button>
             </div>
         );
     }
@@ -95,6 +125,28 @@ const TeacherAnalytics = () => {
         byDate: lessonByDate = [],
     } = lessonStats || {};
 
+    const selectedClsObj = selectedClassroom === "All"
+        ? null
+        : classroomBreakdown.find(c => c.name === selectedClassroom);
+    const selectedTimeObj = selectedClassroom === "All"
+        ? null
+        : timeByClass.find(t => t.class === selectedClassroom);
+
+    const displayClassrooms = selectedClsObj ? 1 : totalClassrooms;
+    const displayStudents = selectedClsObj ? (selectedClsObj.studentCount ?? 0) : totalStudents;
+    const displayExams = selectedClsObj ? (selectedClsObj.examCount ?? 0) : totalExams;
+    const displayPending = selectedClsObj ? (selectedClsObj.pendingCount ?? 0) : pendingSubmissions;
+    const displayAvg = selectedClsObj ? (selectedClsObj.avgPerformance ?? 0) : avgPerformance;
+    const displayHours = selectedTimeObj ? (selectedTimeObj.hours ?? 0) : (selectedClassroom === "All" ? totalHours : 0);
+
+    const filteredTimeByClass = selectedClassroom === "All"
+        ? timeByClass
+        : timeByClass.filter(t => t.class === selectedClassroom);
+
+    const filteredClassroomBreakdown = selectedClassroom === "All"
+        ? classroomBreakdown
+        : classroomBreakdown.filter(c => c.name === selectedClassroom);
+
     const submissionRate = totalSubmissions > 0
         ? Math.round((gradedSubmissions / totalSubmissions) * 100)
         : 0;
@@ -105,8 +157,8 @@ const TeacherAnalytics = () => {
         { name: "Pending", value: pendingSubmissions, color: "#f59e0b" }, // Amber-500
     ].filter(d => d.value > 0);
 
-    const classroomChartData = classroomBreakdown.map(cls => ({
-        name: cls.name.length > 12 ? cls.name.substring(0, 10) + "..." : cls.name,
+    const classroomChartData = filteredClassroomBreakdown.map(cls => ({
+        name: cls.name.length > 14 ? cls.name.substring(0, 12) + "…" : cls.name,
         fullName: cls.name,
         score: cls.avgPerformance,
         students: cls.studentCount
@@ -123,54 +175,67 @@ const TeacherAnalytics = () => {
             {/* Header */}
             <header>
                 <button
-                    onClick={() => navigate(-1)}
+                    type="button"
+                    onClick={() => navigate("/teacher/dashboard")}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-[#3B4E66] hover:text-[#1F5A96] mb-4 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4" />Back to dashboard
                 </button>
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0D356E] via-[#1F5A96] to-[#3495E6] shadow-lg shadow-[#1F5A96]/25 flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0D356E] via-[#1F5A96] to-[#3495E6] shadow-lg shadow-[#1F5A96]/25 flex items-center justify-center shrink-0">
                             <BarChart3 className="w-6 h-6 text-white" />
                         </div>
                         <div>
                             <p className="text-xs font-bold text-[#1F5A96] uppercase tracking-[0.2em]">Live Reports</p>
-                            <h1 className="text-3xl md:text-4xl font-black text-[#0B1F3A] tracking-tight">Performance Analytics</h1>
+                            <h1 className="text-2xl md:text-3xl font-black text-[#0B1F3A] tracking-tight">Performance Analytics</h1>
                         </div>
                     </div>
-                    
-                    <div className="glass-panel px-6 py-3 rounded-2xl border-[#DCE7F5] flex items-center gap-8">
-                        <div className="text-center">
-                            <p className="text-2xl font-black text-[#0B1F3A]">{avgPerformance}%</p>
-                            <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-widest">Global Avg</p>
-                        </div>
-                        <div className="w-px h-8 bg-[#DCE7F5]" />
-                        <div className="text-center">
-                            <p className="text-2xl font-black text-emerald-600">{submissionRate}%</p>
-                            <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-widest">Graded Rate</p>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                        {classroomBreakdown.length > 0 && (
+                            <CustomSelect
+                                value={selectedClassroom}
+                                onChange={setSelectedClassroom}
+                                icon={Filter}
+                                options={[
+                                    { value: "All", label: "All Classrooms" },
+                                    ...classroomBreakdown.map(c => ({ value: c.name, label: c.name })),
+                                ]}
+                                className="min-w-[190px]"
+                                buttonClassName="py-2.5"
+                            />
+                        )}
+                        <div className="glass-panel px-5 py-2.5 rounded-2xl border-[#DCE7F5] flex items-center gap-6">
+                            <div className="text-center">
+                                <p className="text-xl font-black text-[#0B1F3A]">{displayAvg}%</p>
+                                <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-widest">Avg Score</p>
+                            </div>
+                            <div className="w-px h-7 bg-[#DCE7F5]" />
+                            <div className="text-center">
+                                <p className="text-xl font-black text-emerald-600">{submissionRate}%</p>
+                                <p className="text-[10px] font-bold text-[#3D6898] uppercase tracking-widest">Graded Rate</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </header>
 
-            {/* Top Row: Mini Stats */}
-            <div
-                className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-            >
+            {/* Top Row: 4x2 KPI Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {[
-                    { label: "Classes", value: totalClassrooms, icon: GraduationCap, color: "text-[#1F5A96]", bg: "bg-[#EEF6FF]" },
-                    { label: "Students", value: totalStudents, icon: Users, color: "text-[#0D356E]", bg: "bg-[#E1EEFD]" },
-                    { label: "Exams", value: totalExams, icon: FileText, color: "text-emerald-600", bg: "bg-emerald-50" },
+                    { label: "Classes", value: displayClassrooms, icon: GraduationCap, color: "text-[#1F5A96]", bg: "bg-[#EEF6FF]" },
+                    { label: "Students", value: displayStudents, icon: Users, color: "text-[#0D356E]", bg: "bg-[#E1EEFD]" },
+                    { label: "Exams", value: displayExams, icon: FileText, color: "text-emerald-600", bg: "bg-emerald-50" },
                     { label: "Files", value: materialsUploaded, icon: BookOpen, color: "text-rose-600", bg: "bg-rose-50" },
                     { label: "Submissions", value: totalSubmissions, icon: FileCheck, color: "text-[#1F5A96]", bg: "bg-[#DCEEFF]" },
-                    { label: "Awaiting", value: pendingSubmissions, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
-                    { label: "Hours Taught", value: `${totalHours} hrs`, icon: Clock, color: "text-[#0D356E]", bg: "bg-[#EEF6FF]" },
+                    { label: "Awaiting", value: displayPending, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
+                    { label: "Hours Taught", value: `${displayHours} hrs`, icon: Clock, color: "text-[#0D356E]", bg: "bg-[#EEF6FF]" },
                     { label: "Lessons Logged", value: totalLessons, icon: FileSpreadsheet, color: "text-emerald-700", bg: "bg-emerald-100" },
                 ].map((s) => (
                     <div
                         key={s.label}
-                        className="snap-start flex-none w-[47%] sm:w-[31.5%] md:w-[23.5%] lg:w-[21%] min-w-[165px] glass-panel rounded-[2rem] border-[#DCE7F5] p-5 hover:shadow-md transition-shadow"
+                        className="glass-panel rounded-3xl border-[#DCE7F5] p-5 hover:shadow-md transition-shadow"
                     >
                         <div className={`w-10 h-10 rounded-xl ${s.bg} ${s.color} flex items-center justify-center mb-3`}>
                             <s.icon className="w-5 h-5" />
@@ -195,25 +260,25 @@ const TeacherAnalytics = () => {
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* Time Spent per Classroom */}
-                    <div className="lg:col-span-6 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
-                        <h4 className="text-sm font-bold text-[#3D6898] uppercase tracking-wider mb-6">Teaching Hours per Classroom</h4>
-                        <div className="h-[250px] w-full">
-                            {timeByClass.length > 0 ? (
+                    <div className="lg:col-span-6 glass-panel rounded-3xl border-[#DCE7F5] p-6">
+                        <h4 className="text-sm font-bold text-[#3D6898] uppercase tracking-wider mb-5">Teaching Hours per Classroom</h4>
+                        <div className="h-[240px] w-full">
+                            {filteredTimeByClass.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={timeByClass} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                                    <BarChart data={filteredTimeByClass} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1EEFD" />
-                                        <XAxis 
-                                            dataKey="class" 
-                                            axisLine={false} 
-                                            tickLine={false} 
+                                        <XAxis
+                                            dataKey="class"
+                                            axisLine={false}
+                                            tickLine={false}
                                             tick={{ fill: '#3B4E66', fontSize: 10, fontWeight: 600 }}
                                         />
-                                        <YAxis 
-                                            axisLine={false} 
-                                            tickLine={false} 
+                                        <YAxis
+                                            axisLine={false}
+                                            tickLine={false}
                                             tick={{ fill: '#3B4E66', fontSize: 10, fontWeight: 600 }}
                                         />
-                                        <Tooltip 
+                                        <Tooltip
                                             cursor={{ fill: '#EEF6FF' }}
                                             contentStyle={{ borderRadius: '16px', border: '1px solid #CBE0F7', boxShadow: '0 10px 15px -3px rgba(15,55,110,0.1)', padding: '12px' }}
                                         />
@@ -229,25 +294,25 @@ const TeacherAnalytics = () => {
                     </div>
 
                     {/* Time Spent per Subject */}
-                    <div className="lg:col-span-6 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
-                        <h4 className="text-sm font-bold text-[#3D6898] uppercase tracking-wider mb-6">Teaching Hours per Subject</h4>
-                        <div className="h-[250px] w-full">
+                    <div className="lg:col-span-6 glass-panel rounded-3xl border-[#DCE7F5] p-6">
+                        <h4 className="text-sm font-bold text-[#3D6898] uppercase tracking-wider mb-5">Teaching Hours per Subject</h4>
+                        <div className="h-[240px] w-full">
                             {timeBySubject.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={timeBySubject} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1EEFD" />
-                                        <XAxis 
-                                            dataKey="subject" 
-                                            axisLine={false} 
-                                            tickLine={false} 
+                                        <XAxis
+                                            dataKey="subject"
+                                            axisLine={false}
+                                            tickLine={false}
                                             tick={{ fill: '#3B4E66', fontSize: 10, fontWeight: 600 }}
                                         />
-                                        <YAxis 
-                                            axisLine={false} 
-                                            tickLine={false} 
+                                        <YAxis
+                                            axisLine={false}
+                                            tickLine={false}
                                             tick={{ fill: '#3B4E66', fontSize: 10, fontWeight: 600 }}
                                         />
-                                        <Tooltip 
+                                        <Tooltip
                                             cursor={{ fill: '#EEF6FF' }}
                                             contentStyle={{ borderRadius: '16px', border: '1px solid #CBE0F7', boxShadow: '0 10px 15px -3px rgba(15,55,110,0.1)', padding: '12px' }}
                                         />
@@ -267,10 +332,10 @@ const TeacherAnalytics = () => {
 
             {/* Main Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                
+
                 {/* Classroom Comparison - Large Bar Chart */}
-                <div className="lg:col-span-8 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
-                    <div className="flex items-center justify-between mb-8">
+                <div className="lg:col-span-8 glass-panel rounded-3xl border-[#DCE7F5] p-6">
+                    <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-[#E1EEFD] flex items-center justify-center">
                                 <TrendingUp className="w-5 h-5 text-[#1F5A96]" />
@@ -281,55 +346,59 @@ const TeacherAnalytics = () => {
                             </div>
                         </div>
                     </div>
-                    
-                    <div className="h-[350px] w-full">
+
+                    <div className="h-[320px] w-full">
                         {classroomChartData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={classroomChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                    <XAxis 
-                                        dataKey="name" 
-                                        axisLine={false} 
-                                        tickLine={false} 
-                                        tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1EEFD" />
+                                    <XAxis
+                                        dataKey="name"
+                                        axisLine={false}
+                                        tickLine={false}
+                                        tick={{ fill: '#3B4E66', fontSize: 11, fontWeight: 600 }}
                                         dy={10}
                                     />
-                                    <YAxis 
-                                        axisLine={false} 
-                                        tickLine={false} 
-                                        tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                                    <YAxis
+                                        axisLine={false}
+                                        tickLine={false}
+                                        tick={{ fill: '#3B4E66', fontSize: 11, fontWeight: 600 }}
                                         domain={[0, 100]}
                                     />
-                                    <Tooltip 
-                                        cursor={{ fill: '#f8fafc' }}
-                                        contentStyle={{ 
-                                            borderRadius: '16px', 
-                                            border: 'none', 
-                                            boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
-                                            padding: '12px'
+                                    <Tooltip
+                                        cursor={{ fill: '#EEF6FF' }}
+                                        content={({ active, payload }) => {
+                                            if (!active || !payload?.length) return null;
+                                            const d = payload[0].payload;
+                                            return (
+                                                <div className="bg-white rounded-2xl border border-[#CBE0F7] shadow-lg p-3 text-xs">
+                                                    <p className="font-bold text-[#0B1F3A] mb-1">{d.fullName}</p>
+                                                    <p className="text-[#1F5A96] font-semibold">Avg Score: {d.score}%</p>
+                                                    <p className="text-[#3B4E66]">{d.students} students</p>
+                                                </div>
+                                            );
                                         }}
-                                        labelStyle={{ fontWeight: 'bold', marginBottom: '4px' }}
                                     />
                                     <Bar dataKey="score" radius={[8, 8, 0, 0]} barSize={40}>
                                         {classroomChartData.map((entry, index) => (
                                             <Cell 
                                                 key={`cell-${index}`} 
-                                                fill={entry.score >= 70 ? '#10b981' : entry.score >= 40 ? '#6366f1' : '#f43f5e'} 
+                                                fill={entry.score >= 70 ? '#10b981' : entry.score >= 40 ? '#1F5A96' : '#f43f5e'} 
                                             />
                                         ))}
                                     </Bar>
                                 </BarChart>
                             </ResponsiveContainer>
                         ) : (
-                            <div className="h-full flex flex-col items-center justify-center bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
-                                <p className="text-sm text-slate-400 font-medium">No classroom data to visualize.</p>
+                            <div className="h-full flex flex-col items-center justify-center glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                <p className="text-sm text-[#3B4E66] font-medium">No classroom data to visualize.</p>
                             </div>
                         )}
                     </div>
                 </div>
 
                 {/* Submission Status - Pie Chart */}
-                <div className="lg:col-span-4 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
+                <div className="lg:col-span-4 glass-panel rounded-3xl border-[#DCE7F5] p-6">
                     <div className="flex items-center gap-3 mb-8">
                         <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
                             <PieIcon className="w-5 h-5 text-emerald-600" />
@@ -357,7 +426,7 @@ const TeacherAnalytics = () => {
                                             <Cell key={`cell-${index}`} fill={entry.color} />
                                         ))}
                                     </Pie>
-                                    <Tooltip 
+                                    <Tooltip
                                         contentStyle={{ borderRadius: '16px', border: '1px solid #CBE0F7', boxShadow: '0 4px 6px -1px rgba(15,55,110,0.1)' }}
                                     />
                                     <Legend verticalAlign="bottom" height={36} iconType="circle" />
@@ -389,7 +458,7 @@ const TeacherAnalytics = () => {
                 </div>
 
                 {/* Subject Mastery - Radar Chart */}
-                <div className="lg:col-span-5 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
+                <div className="lg:col-span-5 glass-panel rounded-3xl border-[#DCE7F5] p-6">
                     <div className="flex items-center gap-3 mb-8">
                         <div className="w-10 h-10 rounded-xl bg-[#EEF6FF] flex items-center justify-center">
                             <TrendingUp className="w-5 h-5 text-[#1F5A96]" />
@@ -405,8 +474,8 @@ const TeacherAnalytics = () => {
                             <ResponsiveContainer width="100%" height="100%">
                                 <RadarChart cx="50%" cy="50%" outerRadius="80%" data={subjectRadarData}>
                                     <PolarGrid stroke="#DCE7F5" />
-                                    <PolarAngleAxis 
-                                        dataKey="subject" 
+                                    <PolarAngleAxis
+                                        dataKey="subject"
                                         tick={{ fill: '#3B4E66', fontSize: 10, fontWeight: 700 }}
                                     />
                                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
@@ -421,7 +490,7 @@ const TeacherAnalytics = () => {
                                 </RadarChart>
                             </ResponsiveContainer>
                         ) : subjectRadarData.length > 0 ? (
-                             <div className="space-y-4">
+                            <div className="space-y-4">
                                 {subjectPerformance.map((sub) => (
                                     <div key={sub.subject} className="p-4 rounded-2xl bg-[#EEF6FF]/70 border border-[#CBE0F7]">
                                         <div className="flex items-center justify-between mb-2">
@@ -433,19 +502,19 @@ const TeacherAnalytics = () => {
                                         </div>
                                     </div>
                                 ))}
-                             </div>
+                            </div>
                         ) : (
-                            <div className="h-full flex items-center justify-center glass-subtle rounded-[2rem] border border-dashed border-[#CBE0F7]">
-                                <p className="text-sm text-[#3B4E66]">Need at least 3 subjects for radar chart.</p>
+                            <div className="h-full flex items-center justify-center glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                <p className="text-sm text-[#3B4E66]">No subject exam data yet.</p>
                             </div>
                         )}
                     </div>
                 </div>
 
                 {/* Performance Gauge & Recent List */}
-                <div className="lg:col-span-7 glass-panel rounded-[2.5rem] border-[#DCE7F5] p-6 md:p-8">
-                    <div className="flex items-center justify-between mb-8">
-                         <div className="flex items-center gap-3">
+                <div className="lg:col-span-7 glass-panel rounded-3xl border-[#DCE7F5] p-6">
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
                                 <FileCheck className="w-5 h-5 text-amber-600" />
                             </div>
@@ -457,12 +526,15 @@ const TeacherAnalytics = () => {
                     </div>
 
                     <div className="space-y-3">
-                        {recentSubmissions.slice(0, 5).map((sub) => (
+                        {recentSubmissions.length === 0 ? (
+                            <div className="text-center py-10 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
+                                <p className="text-sm text-[#3B4E66]">No recent submissions yet.</p>
+                            </div>
+                        ) : recentSubmissions.slice(0, 5).map((sub) => (
                             <div key={sub._id} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] hover:border-[#CBE0F7] transition-colors">
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                                        sub.status === 'Graded' ? 'bg-emerald-100/50' : 'bg-amber-100/50'
-                                    }`}>
+                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${sub.status === 'Graded' ? 'bg-emerald-100/50' : 'bg-amber-100/50'
+                                        }`}>
                                         {sub.status === 'Graded'
                                             ? <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                                             : <Clock className="w-5 h-5 text-amber-600" />}
@@ -486,7 +558,7 @@ const TeacherAnalytics = () => {
                         ))}
                     </div>
 
-                    <button 
+                    <button
                         onClick={() => navigate("/teacher/classrooms")}
                         className="btn-primary-blue w-full mt-6 py-4 rounded-2xl text-sm font-bold"
                     >

@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import toast from "react-hot-toast";
 import { getThemeStyles } from "../../utils/themeUtils";
 import { getTeacherClassrooms, getMyTeacherStats, getSettings, getMyTeacherLessonStats } from "../../api/services";
 
@@ -30,6 +31,7 @@ const TeacherDashboard = () => {
     const [stats, setStats] = useState(null);
     const [lessonStats, setLessonStats] = useState(null);
     const [loadingStats, setLoadingStats] = useState(true);
+    const [statsError, setStatsError] = useState(false);
     const [settings, setSettings] = useState(null);
 
     useEffect(() => {
@@ -40,6 +42,7 @@ const TeacherDashboard = () => {
                 setClassrooms(Array.isArray(data) ? data : []);
             } catch (error) {
                 console.error("Error fetching classrooms:", error);
+                toast.error("Could not load your classrooms.");
             } finally {
                 setLoadingClassrooms(false);
             }
@@ -47,24 +50,27 @@ const TeacherDashboard = () => {
         fetchClassrooms();
     }, []);
 
-    useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                setLoadingStats(true);
-                const [statsData, lessonStatsData] = await Promise.all([
-                    getMyTeacherStats(),
-                    getMyTeacherLessonStats()
-                ]);
-                setStats(statsData);
-                setLessonStats(lessonStatsData);
-            } catch (error) {
-                console.error("Error fetching teacher stats:", error);
-            } finally {
-                setLoadingStats(false);
-            }
-        };
-        fetchStats();
+    const fetchStats = useCallback(async () => {
+        try {
+            setLoadingStats(true);
+            setStatsError(false);
+            const [statsData, lessonStatsData] = await Promise.all([
+                getMyTeacherStats(),
+                getMyTeacherLessonStats()
+            ]);
+            setStats(statsData);
+            setLessonStats(lessonStatsData);
+        } catch (error) {
+            console.error("Error fetching teacher stats:", error);
+            setStatsError(true);
+        } finally {
+            setLoadingStats(false);
+        }
     }, []);
+
+    useEffect(() => {
+        fetchStats();
+    }, [fetchStats]);
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -131,9 +137,23 @@ const TeacherDashboard = () => {
                     <Loader2 className="w-8 h-8 animate-spin text-[#1F5A96]" />
                     <span className="ml-3 text-[#3B4E66] text-sm font-medium">Loading dashboard data...</span>
                 </div>
+            ) : statsError ? (
+                <div className="glass-panel rounded-3xl border-rose-200 bg-rose-50/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 text-rose-700">
+                        <AlertCircle className="w-5 h-5 shrink-0" />
+                        <span className="text-sm font-semibold">Failed to load dashboard statistics. Please try again.</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={fetchStats}
+                        className="px-4 py-2 rounded-full bg-white border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 transition-colors"
+                    >
+                        Retry
+                    </button>
+                </div>
             ) : (
                 <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
                         {[
                             {
                                 label: "My classes",
@@ -198,14 +218,24 @@ const TeacherDashboard = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Classroom Performance Breakdown */}
                         <div className="glass-panel rounded-3xl border-[#DCE7F5] p-6 md:p-8">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-10 h-10 rounded-2xl bg-[#E1EEFD] border border-[#CBE0F7] flex items-center justify-center">
-                                    <BarChart3 className="w-5 h-5 text-[#0D356E]" />
+                            <div className="flex items-center justify-between gap-3 mb-6">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-2xl bg-[#E1EEFD] border border-[#CBE0F7] flex items-center justify-center">
+                                        <BarChart3 className="w-5 h-5 text-[#0D356E]" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-bold text-[#0B1F3A]">Classroom Performance</h3>
+                                        <p className="text-xs text-[#3B4E66]">Average student scores per classroom</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h3 className="text-base font-bold text-[#0B1F3A]">Classroom Performance</h3>
-                                    <p className="text-xs text-[#3B4E66]">Average student scores per classroom</p>
-                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => navigate("/teacher/analytics")}
+                                    className="text-xs font-semibold text-[#1F5A96] hover:underline inline-flex items-center gap-1 shrink-0"
+                                >
+                                    <span>Full analytics</span>
+                                    <ArrowRight className="w-3.5 h-3.5" />
+                                </button>
                             </div>
                             {classroomBreakdown.length === 0 ? (
                                 <div className="text-center py-10 glass-subtle rounded-2xl border border-dashed border-[#CBE0F7]">
@@ -233,11 +263,10 @@ const TeacherDashboard = () => {
                                             </div>
                                             <div className="w-full bg-[#DCE7F5] rounded-full h-2.5 overflow-hidden">
                                                 <div
-                                                    className={`h-full rounded-full transition-all duration-700 ${
-                                                        cls.avgPerformance >= 70 ? "bg-emerald-500" :
+                                                    className={`h-full rounded-full transition-all duration-700 ${cls.avgPerformance >= 70 ? "bg-emerald-500" :
                                                         cls.avgPerformance >= 40 ? "bg-amber-500" :
-                                                        cls.avgPerformance > 0 ? "bg-rose-500" : "bg-[#CBE0F7]"
-                                                    }`}
+                                                            cls.avgPerformance > 0 ? "bg-rose-500" : "bg-[#CBE0F7]"
+                                                        }`}
                                                     style={{ width: `${Math.max(cls.avgPerformance, 2)}%` }}
                                                 />
                                             </div>
@@ -336,9 +365,8 @@ const TeacherDashboard = () => {
                                 {recentSubmissions.map((sub) => (
                                     <div key={sub._id} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/75 border border-[#DCE7F5] hover:border-[#CBE0F7] transition-colors">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                                sub.status === 'Graded' ? 'bg-emerald-50' : 'bg-amber-50'
-                                            }`}>
+                                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${sub.status === 'Graded' ? 'bg-emerald-50' : 'bg-amber-50'
+                                                }`}>
                                                 {sub.status === 'Graded'
                                                     ? <CheckCircle2 className="w-4.5 h-4.5 text-emerald-600" />
                                                     : <Clock className="w-4.5 h-4.5 text-amber-600" />}
@@ -354,11 +382,10 @@ const TeacherDashboard = () => {
                                                     {sub.grade}
                                                 </span>
                                             )}
-                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                                sub.status === 'Graded'
-                                                    ? 'bg-emerald-100 text-emerald-700'
-                                                    : 'bg-amber-100 text-amber-700'
-                                            }`}>
+                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${sub.status === 'Graded'
+                                                ? 'bg-emerald-100 text-emerald-700'
+                                                : 'bg-amber-100 text-amber-700'
+                                                }`}>
                                                 {sub.status}
                                             </span>
                                             <span className="text-[10px] text-[#3D6898] font-medium">
@@ -396,9 +423,9 @@ const TeacherDashboard = () => {
                         },
                         {
                             title: "Upload materials",
-                            desc: "Add lecture notes, PPT, PDF to your classes.",
+                            desc: "Browse and manage lecture notes, PPT, and PDFs.",
                             icon: Upload,
-                            onClick: () => navigate("/teacher/classrooms"),
+                            onClick: () => navigate("/teacher/materials"),
                         },
                         {
                             title: "Update Tracker Sheet",
@@ -406,9 +433,9 @@ const TeacherDashboard = () => {
                             icon: Table,
                             onClick: () => {
                                 if (settings?.teacherTrackerLink) {
-                                    window.open(settings.teacherTrackerLink, "_blank");
+                                    window.open(settings.teacherTrackerLink, "_blank", "noopener,noreferrer");
                                 } else {
-                                    alert("Tracker link has not been set by the admin.");
+                                    toast.error("Tracker link has not been set by the admin.");
                                 }
                             },
                         },
@@ -463,13 +490,19 @@ const TeacherDashboard = () => {
                             const bd = classroomBreakdown.find(b => b._id === c._id) || {};
                             const styles = getThemeStyles(c.themeColor);
                             return (
-                                <div key={c._id} onClick={() => navigate("/teacher/classrooms")} className="p-5 border border-[#DCE7F5] rounded-3xl bg-white/80 shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden group" style={styles.borderStyle}>
-                                    <div 
+                                <button
+                                    type="button"
+                                    key={c._id}
+                                    onClick={() => navigate(`/teacher/classroom/${c._id}`, { state: { classroom: c } })}
+                                    className="text-left w-full p-5 border border-[#DCE7F5] rounded-3xl bg-white/80 shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden group"
+                                    style={styles.borderStyle}
+                                >
+                                    <div
                                         className="absolute top-0 right-0 w-32 h-32 -mr-16 -mt-16 rounded-full group-hover:scale-150 transition-transform duration-700 z-0 opacity-15"
                                         style={styles.bannerStyle}
                                     ></div>
                                     <div className="relative z-10">
-                                        <div 
+                                        <div
                                             className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
                                             style={styles.accentBgStyle}
                                         >
@@ -499,7 +532,7 @@ const TeacherDashboard = () => {
                                             <span className="text-xs font-semibold text-[#3D6898] group-hover:text-[#1F5A96] transition-colors">Manage</span>
                                         </div>
                                     </div>
-                                </div>
+                                </button>
                             );
                         })
                     )}

@@ -23,6 +23,9 @@ import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import apiClient from '../../api/apiClient';
+import SharedDatePicker from '../../components/Shared/CustomDatePicker';
+import CustomSelect from '../../components/Shared/CustomSelect';
+import CustomTimePicker from '../../components/Shared/CustomTimePicker';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -78,7 +81,7 @@ const CustomDatePicker = ({ value, onChange, label }) => {
 
       {isOpen && (
         <>
-          <div className="fixed inset-0 z-[60] bg-slate-900/20 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none" onClick={() => setIsOpen(false)} />
+          <div className="fixed inset-0 z-[60] sm:hidden" onClick={() => setIsOpen(false)} />
           <div className="fixed sm:absolute top-1/2 sm:top-full left-1/2 sm:left-0 -translate-x-1/2 sm:translate-x-0 -translate-y-1/2 sm:translate-y-0 sm:mt-2 z-[70] bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 w-[280px] sm:w-64 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-4">
               <button onClick={handlePrevMonth} className="p-1 hover:bg-slate-100 rounded-lg transition-colors">
@@ -439,17 +442,17 @@ const LessonTracker = () => {
           <p className="text-slate-500 text-sm">Digital version of the teacher's lesson tracking spreadsheet</p>
         </div>
         {canManage && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={exportToExcel}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors font-semibold text-sm border border-emerald-100"
+              className="flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors font-semibold text-xs sm:text-sm border border-emerald-100"
             >
               <FileSpreadsheet className="w-4 h-4" />
               EXPORT EXCEL
             </button>
             <button
               onClick={exportToPDF}
-              className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100 transition-colors font-semibold text-sm border border-rose-100"
+              className="flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100 transition-colors font-semibold text-xs sm:text-sm border border-rose-100"
             >
               <FileText className="w-4 h-4" />
               EXPORT PDF
@@ -486,8 +489,8 @@ const LessonTracker = () => {
 
       {/* Form Section */}
       {showForm && (
-        <div className="bg-slate-50/50 p-1 border-y border-slate-200 -mx-4 md:-mx-8 animate-in fade-in slide-in-from-top-4 duration-500">
-          <div className="max-w-5xl mx-auto p-6">
+        <div className="bg-slate-50/50 p-2 sm:p-4 rounded-2xl border border-slate-200 animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="max-w-5xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
               <div className="bg-cyan-600 px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -521,13 +524,10 @@ const LessonTracker = () => {
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
                         <Calendar className="w-3.5 h-3.5 text-cyan-500" /> Date
                       </label>
-                      <input
-                        type="date"
-                        name="date"
-                        required
+                      <SharedDatePicker
                         value={formData.date}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm"
+                        onChange={(val) => setFormData((prev) => ({ ...prev, date: val }))}
+                        placeholder="Select Date"
                       />
                     </div>
 
@@ -536,27 +536,15 @@ const LessonTracker = () => {
                         <UserIcon className="w-3.5 h-3.5 text-cyan-500" /> Faculty Name
                       </label>
                       {isAdmin ? (
-                        <div className="relative">
-                          <select
-                            name="faculty"
-                            required
-                            value={formData.faculty}
-                            onChange={handleInputChange}
-                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm appearance-none cursor-pointer pr-10"
-                          >
-                            <option value="">Select Faculty</option>
-                            {teachers.map((teacher) => (
-                              <option key={teacher._id || teacher.name} value={teacher.name}>
-                                {teacher.name}
-                              </option>
-                            ))}
-                          </select>
-                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-                            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                            </svg>
-                          </div>
-                        </div>
+                        <CustomSelect
+                          value={formData.faculty}
+                          onChange={(val) => setFormData((prev) => ({ ...prev, faculty: val }))}
+                          placeholder="Select Faculty"
+                          options={teachers.map((teacher) => ({
+                            value: teacher.name,
+                            label: teacher.name,
+                          }))}
+                        />
                       ) : (
                         <input
                           type="text"
@@ -574,18 +562,15 @@ const LessonTracker = () => {
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
                         <GraduationCap className="w-3.5 h-3.5 text-cyan-500" /> Class / Batch
                       </label>
-                      <select
-                        name="class"
-                        required
+                      <CustomSelect
                         value={formData.class}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm appearance-none cursor-pointer"
-                      >
-                        <option value="">Select Classroom</option>
-                        {classrooms.map(cls => (
-                          <option key={cls._id} value={cls.name}>{cls.name}</option>
-                        ))}
-                      </select>
+                        onChange={(val) => setFormData((prev) => ({ ...prev, class: val }))}
+                        placeholder="Select Classroom"
+                        options={classrooms.map((cls) => ({
+                          value: cls.name,
+                          label: cls.name,
+                        }))}
+                      />
                     </div>
                   </div>
 
@@ -639,31 +624,25 @@ const LessonTracker = () => {
                   <div className="space-y-5">
                     <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-100 pb-2">Time & Remarks</h3>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-cyan-500" /> Start
+                          <Clock className="w-3.5 h-3.5 text-cyan-500" /> Start Time
                         </label>
-                        <input
-                          type="time"
-                          name="startTime"
-                          required
+                        <CustomTimePicker
                           value={formData.startTime}
-                          onChange={handleInputChange}
-                          className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm"
+                          onChange={(val) => handleInputChange({ target: { name: 'startTime', value: val } })}
+                          placeholder="Start time"
                         />
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-cyan-500" /> End
+                          <Clock className="w-3.5 h-3.5 text-cyan-500" /> End Time
                         </label>
-                        <input
-                          type="time"
-                          name="endTime"
-                          required
+                        <CustomTimePicker
                           value={formData.endTime}
-                          onChange={handleInputChange}
-                          className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm"
+                          onChange={(val) => handleInputChange({ target: { name: 'endTime', value: val } })}
+                          placeholder="End time"
                         />
                       </div>
                     </div>
@@ -679,12 +658,28 @@ const LessonTracker = () => {
                       <label className="text-xs font-bold text-slate-700">Remarks</label>
                       <textarea
                         name="remark"
-                        placeholder="Optional notes..."
+                        placeholder="Optional notes or select a quick tag below..."
                         value={formData.remark}
                         onChange={handleInputChange}
                         rows="2"
-                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:bg-white outline-none transition-all text-sm resize-none"
+                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none transition-all text-sm resize-none"
                       />
+                      <div className="flex flex-wrap gap-1.5">
+                        {['Completed on time', 'Homework assigned', 'Revision done', 'Doubt clearing'].map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => setFormData((prev) => ({ ...prev, remark: tag }))}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                              formData.remark === tag
+                                ? 'bg-cyan-50 border-cyan-300 text-cyan-700'
+                                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
+                            }`}
+                          >
+                            {tag}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -801,7 +796,7 @@ const LessonTracker = () => {
                 />
               </div>
 
-              <div className="w-4 h-0.5 bg-slate-200 rounded-full shrink-0" />
+              <div className="hidden sm:block w-4 h-0.5 bg-slate-200 rounded-full shrink-0" />
 
               <div className="shrink-0">
                 <CustomDatePicker 
@@ -812,13 +807,13 @@ const LessonTracker = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 xl:ml-auto bg-slate-50 p-1.5 rounded-2xl border border-slate-100">
+            <div className="flex flex-wrap items-center gap-2 xl:ml-auto bg-slate-50 p-1.5 rounded-2xl border border-slate-100 w-full xl:w-auto">
               <button
                 onClick={() => {
                   const today = new Date().toISOString().split('T')[0];
                   setDateRange({ from: today, to: today });
                 }}
-                className="px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-cyan-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
+                className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-cyan-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
               >
                 Today
               </button>
@@ -832,14 +827,14 @@ const LessonTracker = () => {
                   const lastDay = `${y}-${m}-${String(lastD).padStart(2, '0')}`;
                   setDateRange({ from: firstDay, to: lastDay });
                 }}
-                className="px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-blue-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
+                className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-blue-600 hover:bg-white hover:shadow-sm rounded-xl transition-all"
               >
                 This Month
               </button>
               {(dateRange.from || dateRange.to) && (
                 <button
                   onClick={() => setDateRange({ from: '', to: '' })}
-                  className="px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-rose-600 hover:bg-white hover:shadow-sm rounded-xl transition-all flex items-center gap-1.5"
+                  className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-rose-600 hover:bg-white hover:shadow-sm rounded-xl transition-all flex items-center justify-center gap-1.5"
                 >
                   <X className="w-3 h-3" />
                   Reset

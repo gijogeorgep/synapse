@@ -91,7 +91,12 @@ const CustomDatePicker = ({ value, onChange, placeholder = "Select date" }) => {
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-4 animate-in fade-in zoom-in-95 duration-150">
+        <>
+          <div
+            className="fixed inset-0 z-[110] sm:hidden"
+            onClick={() => setIsOpen(false)}
+          />
+          <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-72 sm:absolute sm:left-0 sm:top-full sm:translate-x-0 sm:translate-y-0 sm:mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl z-[120] p-4 animate-in fade-in zoom-in-95 duration-150">
           {/* Month / Year Header */}
           <div className="flex items-center justify-between mb-3">
             <button
@@ -173,6 +178,7 @@ const CustomDatePicker = ({ value, onChange, placeholder = "Select date" }) => {
             </button>
           </div>
         </div>
+        </>
       )}
     </div>
   );

@@ -386,6 +386,7 @@ function AppContent() {
                 <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
                 <Route path="/teacher/classrooms" element={<TeacherClassrooms />} />
                 <Route path="/teacher/classroom" element={<TeacherClassroom />} />
+                <Route path="/teacher/classroom/:id" element={<TeacherClassroom />} />
                 <Route path="/teacher/exams" element={<TeacherExams />} />
                 <Route path="/teacher/materials" element={<TeacherMaterials />} />
                 <Route path="/teacher/lesson-tracker" element={<LessonTracker />} />

@@ -38,7 +38,7 @@ const TeacherClassrooms = () => {
     };
 
     const openClassroom = (classroom) => {
-        navigate("/teacher/classroom", {
+        navigate(`/teacher/classroom/${classroom._id}`, {
             state: {
                 classroom, // pass the entire classroom object to the child route
             },
